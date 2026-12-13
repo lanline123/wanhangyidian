@@ -1452,8 +1452,8 @@ function downloadInquiryCsv(rows: Inquiry[]) {
     ["状态", "status"], ["提交时间", "createdAt"],
   ];
   const escape = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
-  const csv = ["\\uFEFF" + columns.map(([label]) => escape(label)).join(","), ...rows.map((row) =>
-    columns.map(([, key]) => escape(row[key])).join(","))].join("\\r\\n");
+  const csv = ["\uFEFF" + columns.map(([label]) => escape(label)).join(","), ...rows.map((row) =>
+    columns.map(([, key]) => escape(row[key])).join(","))].join("\r\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
@@ -1795,7 +1795,7 @@ export function App() {
       ? bi(activeProduct.tagline, lang)
       : descriptions[page === "other" ? "home" : page];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, lang]);
+  }, [page, lang, view]);
   const dir = langMeta(lang).dir;
 
   return (
