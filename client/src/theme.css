@@ -167,8 +167,14 @@ main > section:first-child:has(h1)::after {
 h1, h2, h3 { text-wrap: balance; }
 .font-display { letter-spacing: -.025em; }
 
-/* Product catalogue cards: give product photography a premium display frame. */
-button.group.block {
+/* Image cards are scoped by explicit component classes. A generic
+   button.group.block selector previously leaked the product-catalogue frame
+   (border, bottom padding, title min-height) onto home scene cards and
+   certificate buttons, while position-based home rules missed some sections.
+   The image itself stays square-cornered inside the rounded, clipped card:
+   rounding the image too left white notches at its bottom corners. */
+.product-card,
+.home-image-card {
   border-radius: 14px;
   padding: 0 0 1.15rem;
   background: #fff;
@@ -177,22 +183,31 @@ button.group.block {
   overflow: hidden;
   transition: transform .28s cubic-bezier(.2,.7,.2,1), box-shadow .28s ease, border-color .28s ease;
 }
-button.group.block:hover {
+.product-card:hover,
+.home-image-card:hover {
   transform: translateY(-5px);
   border-color: rgba(36, 86, 166, .25);
   box-shadow: var(--shadow-hover);
 }
-button.group.block > span:first-child {
+.product-card > span:first-child,
+.home-image-card > span:first-child {
   border-radius: 0;
   background: linear-gradient(145deg, #f5f8fc, #edf2f8);
 }
-button.group.block > span:first-child img {
+.product-card > span:first-child img,
+.home-image-card > span:first-child img {
+  border-radius: 0;
   transition: transform .5s cubic-bezier(.2,.7,.2,1);
 }
-button.group.block:hover > span:first-child img { transform: scale(1.045); }
-button.group.block > span:nth-child(2) { padding-inline: 1.25rem; }
-button.group.block > span:nth-child(2) > span:first-child { min-height: 3.2rem; }
-button.group.block .tnum { color: var(--accent); }
+.product-card:hover > span:first-child img,
+.home-image-card:hover > span:first-child img { transform: scale(1.045); }
+.product-card > span:nth-child(2),
+.home-image-card > span:nth-child(2) { padding-inline: 1.25rem; }
+/* Only catalogue cards reserve two title lines so their spec lines align;
+   home scene titles are single-line and must not inherit that gap. */
+.product-card > span:nth-child(2) > span:first-child { min-height: 3.2rem; }
+.product-card .tnum,
+.home-image-card .tnum { color: var(--accent); }
 
 /* Images and content panels use a consistent restrained radius and depth. */
 main img:not(.hero-slide-img):not([aria-hidden="true"]) {
@@ -246,7 +261,8 @@ footer a:hover { opacity: .82; }
   main a:hover { text-decoration-thickness: 1.5px; }
 }
 @media (max-width: 639px) {
-  button.group.block { border-radius: 12px; }
+  .product-card,
+  .home-image-card { border-radius: 12px; }
   main > section:first-child:has(h1)::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -295,19 +311,19 @@ footer a:hover { opacity: .82; }
 }
 .page-products [role="status"] { font-weight: 600; }
 .page-products .grid > .reveal { min-width: 0; }
-.page-products button.group.block {
+.page-products .product-card {
   height: 100%; border-radius: 14px; padding: 0 0 1.25rem;
   background: #fff; border: 1px solid var(--border);
   box-shadow: var(--shadow-soft); overflow: hidden;
 }
-.page-products button.group.block > span:first-child {
+.page-products .product-card > span:first-child {
   border-radius: 0; background: linear-gradient(145deg, #f7f9fc, #edf2f8);
 }
-.page-products button.group.block > span:first-child img {
+.page-products .product-card > span:first-child img {
   padding: 1.5rem; transition: transform .45s ease;
 }
-.page-products button.group.block:hover > span:first-child img { transform: scale(1.055); }
-.page-products button.group.block > span:nth-child(2) { padding-inline: 1.25rem; }
+.page-products .product-card:hover > span:first-child img { transform: scale(1.055); }
+.page-products .product-card > span:nth-child(2) { padding-inline: 1.25rem; }
 
 /* Product detail: unify the product visual and technical information. */
 .page-product-detail > section:first-of-type {
@@ -386,7 +402,8 @@ footer a:hover { opacity: .82; }
 .page-article article > div p { max-width: 70ch; }
 
 @media (max-width: 639px) {
-  .page-products button.group.block > span:nth-child(2) { padding-inline: 1rem; }
+  .page-products .product-card > span:nth-child(2) { padding-inline: 1rem; }
+  .home-image-card > span:nth-child(2) { padding-inline: 1rem; }
   .page-resources article { padding: 1.15rem; }
   .page-article { padding-inline: 1rem; }
 }
@@ -398,44 +415,21 @@ footer a:hover { opacity: .82; }
 }
 
 
-/* Home page finishing pass: preserve the existing section order and content. */
+/* Home page finishing pass: preserve the existing section order and content.
+   Card styling is keyed to .home-image-card (business lines, main products,
+   application scenes and cases alike), never to section position: the hero
+   is the first section, so nth-of-type rules written for the sections below
+   it landed one section late and left application/case cards inconsistent. */
 .page-home > section { scroll-margin-top: 6rem; }
-.page-home > section:first-of-type > div > div > button.group.block,
-.page-home > section:nth-of-type(2) button.group.block,
-.page-home > section:nth-of-type(3) button.group.block {
-  border-radius: 14px;
-}
-.page-home > section:first-of-type > div > div > button.group.block:hover,
-.page-home > section:nth-of-type(2) button.group.block:hover,
-.page-home > section:nth-of-type(3) button.group.block:hover {
-  transform: translateY(-4px);
-}
-.page-home > section:nth-of-type(2) button.group.block > span:first-child,
-.page-home > section:nth-of-type(3) button.group.block > span:first-child {
-  border-radius: 12px;
-  background: #edf2f8;
-}
-.page-home > section:nth-of-type(2) button.group.block > span:first-child img,
-.page-home > section:nth-of-type(3) button.group.block > span:first-child img {
-  border-radius: 12px;
-}
-.page-home > section:nth-of-type(4) [class*="bg-white/[0.05]"] {
+.home-image-card:hover { transform: translateY(-4px); }
+.home-process-step {
   border: 1px solid rgba(255,255,255,.10);
   transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
 }
-.page-home > section:nth-of-type(4) [class*="bg-white/[0.05]"]:hover {
+.home-process-step:hover {
   background: rgba(255,255,255,.09);
   border-color: rgba(255,255,255,.2);
   transform: translateY(-3px);
-}
-.page-home > section:nth-of-type(5) button.group {
-  border-radius: 14px;
-  border-color: var(--border);
-  box-shadow: var(--shadow-soft);
-}
-.page-home > section:nth-of-type(5) button.group:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-hover);
 }
 .page-home details {
   border-radius: 12px;
@@ -451,8 +445,4 @@ footer a:hover { opacity: .82; }
 .page-home details summary::marker { color: var(--accent); }
 @media (max-width: 639px) {
   .page-home > section { padding-block: 3.25rem; }
-  .page-home > section:nth-of-type(2) button.group.block > span:first-child img,
-  .page-home > section:nth-of-type(3) button.group.block > span:first-child img {
-    border-radius: 10px;
-  }
 }

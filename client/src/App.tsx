@@ -285,7 +285,7 @@ function ProductCard({ lang, product, open, compact = false }: {
   const name = bi(product.name, lang);
   return (
     <button type="button" onClick={() => open(product.id)} aria-label={name}
-      className="group block h-full w-full text-start">
+      className="product-card group flex h-full w-full flex-col text-start">
       <span className={`relative block overflow-hidden rounded-[6px] bg-[#edf1f6] ${compact ? "aspect-[4/3]" : "aspect-[4/3]"}`}>
         <img src={product.image.src} alt={bi(product.image.alt, lang)} loading="lazy"
           className="absolute inset-0 h-full w-full object-contain p-6" />
@@ -541,7 +541,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
             { image: sectionStorageImg, focal: "object-[72%_50%] md:object-[68%_50%]", alt: zh ? "光伏电站旁的工商业储能柜" : "Commercial and industrial energy storage cabinets beside a solar plant", title: zh ? "储能电池系统" : "Energy Storage Systems", desc: zh ? "户用储能、工商业液冷储能、光储充及移动应急电源。" : "Residential storage, C&I liquid-cooled systems, PV-storage-charging and mobile backup power.", tags: zh ? ["户用储能", "工商业储能", "移动储能"] : ["Residential", "Commercial & industrial", "Mobile storage"] },
           ].map((line, i) => (
             <Reveal key={line.title} delay={i * 80}>
-              <button type="button" onClick={() => go("products")} aria-label={line.title} className="group block w-full text-start">
+              <button type="button" onClick={() => go("products")} aria-label={line.title} className="home-image-card group flex h-full w-full flex-col text-start">
                 <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
                   <img src={line.image} alt={line.alt} loading="lazy" className={`aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03] md:aspect-[2/1] ${line.focal}`} />
                 </span>
@@ -565,7 +565,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
               const name = bi(product.name, lang);
               return (
                 <Reveal key={product.id} delay={(i % 2) * 80}>
-                  <button type="button" onClick={() => openProduct(product.id)} aria-label={name} className="group block h-full w-full text-start">
+                  <button type="button" onClick={() => openProduct(product.id)} aria-label={name} className="home-image-card group flex h-full w-full flex-col text-start">
                     <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
                       <img src={scene?.image ?? product.image.src} alt={scene?.alt ?? bi(product.image.alt, lang)} loading="lazy"
                         className={`aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03] ${scene?.focal ?? ""}`} />
@@ -591,7 +591,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
             if (!area || !product) return null;
             return (
               <Reveal key={productId} delay={(i % 3) * 60}>
-                <button type="button" onClick={() => openProduct(product.id)} aria-label={bi(area.title, lang)} className="group block h-full w-full text-start">
+                <button type="button" onClick={() => openProduct(product.id)} aria-label={bi(area.title, lang)} className="home-image-card group flex h-full w-full flex-col text-start">
                   <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
                     <img src={image} alt={alt} loading="lazy" className={`aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03] ${focal}`} />
                   </span>
@@ -616,7 +616,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {copy.homeProcess.map((step, i) => (
               <Reveal key={step.title} delay={i * 60} className={i === copy.homeProcess.length - 1 ? "sm:col-span-2 lg:col-span-1" : ""}>
-                <div className="h-full rounded-md bg-white/[0.05] p-6">
+                <div className="home-process-step h-full rounded-md bg-white/[0.05] p-6">
                   <h3 className="font-display text-lg font-bold tracking-tight">{step.title}</h3>
                   <p className="mt-2.5 text-sm leading-6 text-white/65">{step.text}</p>
                 </div>
@@ -628,7 +628,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead index="06" kicker={t.cases} title={copy.homeCasesTitle} /></div>{sectionLink(copy.viewAllCases, () => go("cases"))}</div>
-        <div className="mt-9 grid gap-5 md:grid-cols-2">{homeCases.map((item, i) => <Reveal key={item.title.en} delay={i * 70}><button type="button" onClick={() => go("cases")} className="group block w-full overflow-hidden rounded-xl border border-[var(--border)] bg-white text-start transition hover:shadow-lg">
+        <div className="mt-9 grid gap-5 md:grid-cols-2">{homeCases.map((item, i) => <Reveal key={item.title.en} delay={i * 70}><button type="button" onClick={() => go("cases")} className="home-image-card group flex h-full w-full flex-col text-start">
           <span className="block aspect-[16/10] overflow-hidden bg-[#edf2f8]"><img src={item.image.src} alt={bi(item.image.alt, lang)} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" /></span>
           <span className="block p-5"><span className="block font-display text-xl font-bold text-[var(--ink)]">{bi(item.title, lang)}</span><span className="mt-2 block font-display text-lg font-bold text-[#1b4b96]">{item.scale}</span><span className="mt-2 block text-sm leading-6 text-[var(--dim)]">{bi(item.config, lang)}</span></span>
         </button></Reveal>)}</div>
@@ -778,13 +778,19 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
         </div>
       </section>
 
-      {/* manufacturing strength: capacity & equipment points beside selected
-          process photos; the full detail is one click away */}
+      {/* manufacturing strength: one large process photograph beside two
+          smaller ones, the four capability points in a single row and
+          the equipment list to close; the full detail is one click away.
+          The process photos are small profile extracts, so the large
+          frame stops at eight columns instead of full width. */}
       <section className="bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="min-w-64 flex-1">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+            <div className="min-w-64 max-w-2xl flex-1">
               <SectionHead title={copy.aboutMfgTitle} />
+              <Reveal delay={60}>
+                <p className="mt-4 text-[17px] leading-[1.8] text-[var(--dim)]">{copy.aboutMfgSub}</p>
+              </Reveal>
             </div>
             <Reveal delay={80}>
               <button type="button" onClick={() => go("manufacturing")}
@@ -793,38 +799,58 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
               </button>
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-14">
-            <Reveal className="lg:col-span-5">
-              <div className="space-y-8">
-                {copy.aboutMfgPoints.map((point) => (
-                  <div key={point.title}>
-                    <h3 className="font-display text-lg font-bold tracking-tight">{point.title}</h3>
-                    <p className="mt-1.5 max-w-md leading-[1.75] text-[var(--dim)]">{point.text}</p>
+
+          <div className="mt-12 grid gap-6 lg:grid-cols-12 lg:gap-8">
+            {ABOUT_PROCESS[0] && (
+              <Reveal className="lg:col-span-8">
+                <figure className="h-full">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-[14px] sm:aspect-[16/10] lg:aspect-auto lg:h-full">
+                    <img src={ABOUT_PROCESS[0][0]} alt={copy.processCaptions[ABOUT_PROCESS[0][1]] ?? ""} loading="lazy"
+                      className="absolute inset-0 h-full w-full scale-[1.05] object-cover" />
+                    <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/5"
+                      style={{ background: "linear-gradient(to top, rgba(6,20,40,0.62), rgba(6,20,40,0))" }} />
+                    <figcaption className="font-display absolute bottom-0 start-0 p-6 text-lg font-bold tracking-tight text-white sm:p-8 sm:text-xl">
+                      {copy.processCaptions[ABOUT_PROCESS[0][1]] ?? ""}
+                    </figcaption>
                   </div>
-                ))}
-              </div>
-              <p className="mt-10 max-w-md text-sm leading-[1.8] text-[var(--dim)]">
-                <span className="font-bold text-[var(--text)]">{copy.equipmentTitle}</span>
-                {" — "}{copy.equipment.join(" · ")}
-              </p>
-            </Reveal>
-            <Reveal delay={80} className="lg:col-span-7">
-              <div className="grid grid-cols-2 gap-5">
-                {ABOUT_PROCESS.map(([src, captionIndex], i) => {
-                  const caption = copy.processCaptions[captionIndex] ?? "";
-                  return (
-                    <figure key={caption} className={i === 0 ? "col-span-2" : ""}>
-                      <div className="overflow-hidden rounded-[6px]">
+                </figure>
+              </Reveal>
+            )}
+            <div className="grid grid-cols-2 gap-6 lg:col-span-4 lg:grid-cols-1 lg:gap-8">
+              {ABOUT_PROCESS.slice(1).map(([src, captionIndex], i) => {
+                const caption = copy.processCaptions[captionIndex] ?? "";
+                return (
+                  <Reveal key={caption} delay={i * 80}>
+                    <figure>
+                      <div className="overflow-hidden rounded-[14px]">
                         <img src={src} alt={caption} loading="lazy"
-                          className={`w-full object-cover ${i === 0 ? "aspect-[16/9]" : "aspect-[4/3]"}`} />
+                          className="aspect-[4/3] w-full scale-[1.05] object-cover lg:aspect-[16/10]" />
                       </div>
-                      <figcaption className="mt-2.5 text-sm font-semibold leading-snug">{caption}</figcaption>
+                      <figcaption className="font-display mt-3.5 text-base font-bold tracking-tight">{caption}</figcaption>
                     </figure>
-                  );
-                })}
-              </div>
-            </Reveal>
+                  </Reveal>
+                );
+              })}
+            </div>
           </div>
+
+          <div className="mt-14 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {copy.aboutMfgPoints.map((point, i) => (
+              <Reveal key={point.title} delay={i * 60}>
+                <div className="border-t border-[var(--border)] pt-6">
+                  <h3 className="font-display text-[17px] font-bold leading-snug tracking-tight">{point.title}</h3>
+                  <p className="mt-2.5 leading-[1.8] text-[var(--dim)]">{point.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal className="mt-14">
+            <div className="flex flex-col gap-3 border-t border-[var(--border)] pt-8 sm:flex-row sm:gap-10">
+              <h3 className="font-display shrink-0 text-base font-bold tracking-tight sm:w-52">{copy.equipmentTitle}</h3>
+              <p className="max-w-3xl leading-[1.9] text-[var(--dim)]">{copy.equipment.join(" · ")}</p>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -837,7 +863,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
               <Reveal key={cert.name} delay={(i % 4) * 60}>
                 <button type="button" onClick={() => setLightbox(i)}
                   aria-label={`${copy.aboutEnlarge}: ${cert.name}`}
-                  className="group block w-full text-start">
+                  className="certificate-card group block w-full text-start">
                   <span className="block rounded-[6px] bg-white px-4 py-6">
                     <img src={ABOUT_CERT_IMGS[i]} alt={`${cert.name} — ${cert.detail}`} loading="lazy"
                       className="mx-auto h-40 w-auto object-contain sm:h-48" />
