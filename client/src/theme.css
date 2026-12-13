@@ -104,3 +104,156 @@ body { font-family: var(--font-body); background: var(--bg); color: var(--text);
   .hero-text-in { animation: none; }
   .hero-progress { animation: none; }
 }
+
+
+/* ---------- site-wide visual refinement (Dec 2026) ----------
+   Presentation-only layer: keep routes, content, forms, API calls and
+   inquiry behaviour unchanged. */
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --text: #101d32;
+  --dim: #5c6b80;
+  --border: #e0e6ef;
+  --accent: #2456a6;
+  --volt: #16a6bd;
+  --ink: #0b1d39;
+  --ink-2: #142d52;
+  --signal: #1b4b96;
+  --radius: 12px;
+  --shadow-soft: 0 8px 28px rgba(15, 35, 65, .055);
+  --shadow-card: 0 14px 36px rgba(15, 35, 65, .09);
+  --shadow-hover: 0 20px 48px rgba(15, 35, 65, .14);
+}
+
+html { scroll-padding-top: 5.5rem; }
+body {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(36, 86, 166, .035), transparent 34rem),
+    var(--bg);
+  letter-spacing: -.008em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: rgba(22, 166, 189, .22); }
+
+/* Header: quiet, crisp and consistently elevated after scrolling. */
+header.sticky {
+  backdrop-filter: saturate(1.25) blur(14px);
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 3px 18px rgba(12, 30, 58, .035);
+}
+header.sticky nav button { transition: color .2s ease, opacity .2s ease; }
+header.sticky nav button:hover { color: var(--accent); }
+
+/* Page title bands: stronger editorial hierarchy without changing copy. */
+main > section:first-child:has(h1) {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(112deg, #fff 0%, #f7f9fc 72%, #f0f5fa 100%);
+  border-bottom: 1px solid rgba(217, 224, 234, .72);
+}
+main > section:first-child:has(h1)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-end: max(0px, calc((100vw - 80rem) / 2));
+  width: min(24vw, 20rem);
+  opacity: .48;
+  background: radial-gradient(ellipse at center, rgba(22, 166, 189, .10), transparent 68%);
+  pointer-events: none;
+}
+h1, h2, h3 { text-wrap: balance; }
+.font-display { letter-spacing: -.025em; }
+
+/* Product catalogue cards: give product photography a premium display frame. */
+button.group.block {
+  border-radius: 14px;
+  padding: 0 0 1.15rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  transition: transform .28s cubic-bezier(.2,.7,.2,1), box-shadow .28s ease, border-color .28s ease;
+}
+button.group.block:hover {
+  transform: translateY(-5px);
+  border-color: rgba(36, 86, 166, .25);
+  box-shadow: var(--shadow-hover);
+}
+button.group.block > span:first-child {
+  border-radius: 0;
+  background: linear-gradient(145deg, #f5f8fc, #edf2f8);
+}
+button.group.block > span:first-child img {
+  transition: transform .5s cubic-bezier(.2,.7,.2,1);
+}
+button.group.block:hover > span:first-child img { transform: scale(1.045); }
+button.group.block > span:nth-child(2) { padding-inline: 1.25rem; }
+button.group.block > span:nth-child(2) > span:first-child { min-height: 3.2rem; }
+button.group.block .tnum { color: var(--accent); }
+
+/* Images and content panels use a consistent restrained radius and depth. */
+main img:not(.hero-slide-img):not([aria-hidden="true"]) {
+  image-rendering: auto;
+}
+main .overflow-hidden.rounded-\[6px\] {
+  border-radius: 12px;
+}
+main .border.border-\[var\(--border\)\].bg-white {
+  border-color: #e1e7f0;
+  box-shadow: 0 5px 20px rgba(15, 35, 65, .035);
+}
+main table thead th { letter-spacing: .01em; }
+main table tbody tr { transition: background-color .18s ease; }
+main table tbody tr:hover { background-color: #f0f5fb; }
+
+/* Form controls: consistent visual feedback only; no field or submit logic changes. */
+input:not([type="checkbox"], [type="radio"]),
+select,
+textarea {
+  border-color: #d6deea;
+  border-radius: 9px;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+input:not([type="checkbox"], [type="radio"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(36, 86, 166, .10);
+}
+
+/* Buttons: retain existing colors and actions, improve tactile response. */
+button:not(:disabled) {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: .2s;
+  transition-timing-function: ease;
+}
+button:disabled { cursor: not-allowed; }
+button:not(:disabled):active { transform: translateY(1px); }
+a { text-underline-offset: 3px; }
+
+/* Keep the footer visually anchored and legible. */
+footer {
+  background-image: linear-gradient(145deg, rgba(20, 45, 82, .35), transparent 55%);
+}
+footer a { transition: color .18s ease, opacity .18s ease; }
+footer a:hover { opacity: .82; }
+
+/* Respect reduced motion and avoid hover transforms on touch-first devices. */
+@media (hover: hover) and (pointer: fine) {
+  main a:hover { text-decoration-thickness: 1.5px; }
+}
+@media (max-width: 639px) {
+  button.group.block { border-radius: 12px; }
+  main > section:first-child:has(h1)::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
