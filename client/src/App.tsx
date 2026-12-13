@@ -905,6 +905,9 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
 }) {
   const [cat, setCat] = useState<CatKey | "all">(initialCategory);
   const [query, setQuery] = useState("");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const zh = lang.startsWith("zh");
   const q = query.trim().toLowerCase();
   const shown = PRODUCTS.filter((p) => {
     if (cat !== "all" && p.category !== cat) return false;
@@ -913,7 +916,7 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
       table.title?.en ?? "", table.title?.zh ?? "",
       ...table.columns.flatMap((column) => [column.en, column.zh]),
       ...table.rows.flatMap((row) => row.map((cell) =>
-        typeof cell === "string" ? cell : `${cell.en} ${cell.zh}`)),
+        typeof cell === "string" ? cell : cell.en + " " + cell.zh)),
     ]);
     const features = (p.features ?? []).flatMap((f) => [f.en, f.zh]);
     return [
@@ -921,10 +924,23 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
       ...features, ...specifications,
     ].some((value) => value.toLowerCase().includes(q));
   });
+  const selectedProducts = PRODUCTS.filter((p) => selectedIds.includes(p.id));
+  const toggleCompare = (id: string) => {
+    setSelectedIds((current) => current.includes(id)
+      ? current.filter((value) => value !== id)
+      : current.length < 3 ? [...current, id] : current);
+    setCompareOpen(false);
+  };
   const chip = (active: boolean) =>
-    `rounded-[6px] border px-4 py-2 text-sm font-semibold transition ${active
+    "rounded-[6px] border px-4 py-2 text-sm font-semibold transition " +
+    (active
       ? "border-[var(--ink)] bg-[var(--ink)] text-white"
-      : "border-[var(--border)] bg-white text-[var(--text)] hover:border-[var(--ink)]/40"}`;
+      : "border-[var(--border)] bg-white text-[var(--text)] hover:border-[var(--ink)]/40");
+  const compareSpecs = (product: Product) => product.specTables
+    .flatMap((table) => table.rows.map((row) => row.map((cell) =>
+      typeof cell === "string" ? cell : bi(cell, lang)).join(" / ")))
+    .filter(Boolean)
+    .slice(0, 8);
   return (
     <main>
       <PageHead kicker={t.products} title={t.productsTitle} sub={t.productsSub} />
@@ -940,19 +956,66 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
             <button key={c} type="button" className={chip(cat === c)} onClick={() => setCat(c)}>{t[c]}</button>
           ))}
         </div>
-        <p className="mt-6 text-sm text-[var(--dim)]" role="status">
-          {shown.length} {t.products}
-        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-[var(--dim)]" role="status">{shown.length} {t.products}</p>
+          <p className="text-xs font-semibold text-[var(--dim)]">{zh ? "最多选择 3 款产品进行参数对比" : "Select up to 3 products to compare"}</p>
+        </div>
         {shown.length === 0 ? (
           <p className="mt-10 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-10 text-center text-[var(--dim)]">{t.noProducts}</p>
         ) : (
-          <div className="mt-9 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
-            {shown.map((p, i) => (
-              <Reveal key={p.id} delay={(i % 3) * 70}>
-                <ProductCard t={t} lang={lang} product={p} open={openProduct} />
-              </Reveal>
-            ))}
+          <div className="mt-9 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+            {shown.map((p, i) => {
+              const checked = selectedIds.includes(p.id);
+              const limitReached = selectedIds.length >= 3 && !checked;
+              return (
+                <Reveal key={p.id} delay={(i % 3) * 70}>
+                  <div className="h-full">
+                    <ProductCard t={t} lang={lang} product={p} open={openProduct} />
+                    <button type="button" aria-pressed={checked} disabled={limitReached}
+                      onClick={() => toggleCompare(p.id)}
+                      className={"mt-4 inline-flex items-center gap-2 rounded-[6px] border px-3.5 py-2 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40 " + (checked ? "border-[#1b4b96] bg-[#eaf0f8] text-[#1b4b96]" : "border-[var(--border)] bg-white text-[var(--dim)] hover:border-[#1b4b96] hover:text-[#1b4b96]")}>
+                      <span className={"grid h-4 w-4 place-items-center rounded border text-[10px] " + (checked ? "border-[#1b4b96] bg-[#1b4b96] text-white" : "border-current")}>{checked ? "✓" : ""}</span>
+                      {checked ? (zh ? "已加入对比" : "Added to compare") : (zh ? "加入参数对比" : "Add to compare")}
+                    </button>
+                  </div>
+                </Reveal>
+              );
+            })}
           </div>
+        )}
+
+        {selectedProducts.length > 0 && (
+          <section className="mt-12 overflow-hidden rounded-xl border border-[var(--border)] bg-white" aria-label={zh ? "产品对比" : "Product comparison"}>
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] bg-[#f5f7fa] px-5 py-4 sm:px-6">
+              <div>
+                <h2 className="font-display text-lg font-bold">{zh ? "产品对比清单" : "Comparison list"} <span className="text-sm font-semibold text-[var(--dim)]">({selectedProducts.length}/3)</span></h2>
+                <p className="mt-1 text-xs text-[var(--dim)]">{zh ? "可跨分类选择，最多对比三款产品。" : "Choose across categories; compare up to three products."}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" disabled={selectedProducts.length < 2} onClick={() => setCompareOpen((value) => !value)}
+                  className="rounded-[6px] bg-[var(--ink)] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1b4b96] disabled:cursor-not-allowed disabled:opacity-40">
+                  {compareOpen ? (zh ? "收起对比" : "Hide comparison") : (zh ? "开始对比" : "Compare selected")}
+                </button>
+                <button type="button" onClick={() => { setSelectedIds([]); setCompareOpen(false); }}
+                  className="rounded-[6px] border border-[var(--border)] px-4 py-2.5 text-sm font-bold text-[var(--dim)] hover:border-[var(--ink)]/40">
+                  {zh ? "清空" : "Clear"}
+                </button>
+              </div>
+            </div>
+            {compareOpen && selectedProducts.length >= 2 && (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[720px] border-collapse text-start text-sm">
+                  <thead><tr className="bg-[var(--ink)] text-white"><th scope="col" className="w-40 px-5 py-4 text-start">{zh ? "对比项目" : "Compare"}</th>{selectedProducts.map((p) => <th key={p.id} scope="col" className="min-w-52 px-5 py-4 text-start">{bi(p.name, lang)}</th>)}</tr></thead>
+                  <tbody>
+                    <tr className="bg-white"><th scope="row" className="border-t border-[var(--border)] px-5 py-4 text-start">{zh ? "产品类别" : "Category"}</th>{selectedProducts.map((p) => <td key={p.id} className="border-t border-[var(--border)] px-5 py-4">{t[p.category]}</td>)}</tr>
+                    <tr className="bg-[#f7f9fc]"><th scope="row" className="border-t border-[var(--border)] px-5 py-4 text-start">{zh ? "主要规格" : "Headline"}</th>{selectedProducts.map((p) => <td key={p.id} className="border-t border-[var(--border)] px-5 py-4 font-bold text-[#1b4b96]">{p.headline}</td>)}</tr>
+                    <tr className="bg-white"><th scope="row" className="border-t border-[var(--border)] px-5 py-4 text-start align-top">{zh ? "关键特性" : "Key features"}</th>{selectedProducts.map((p) => <td key={p.id} className="border-t border-[var(--border)] px-5 py-4 align-top"><ul className="space-y-2">{(p.features ?? []).slice(0, 5).map((feature, i) => <li key={i}>{bi(feature, lang)}</li>)}</ul></td>)}</tr>
+                    <tr className="bg-[#f7f9fc]"><th scope="row" className="border-t border-[var(--border)] px-5 py-4 text-start align-top">{zh ? "规格参数" : "Specifications"}</th>{selectedProducts.map((p) => <td key={p.id} className="border-t border-[var(--border)] px-5 py-4 align-top"><ul className="space-y-2">{compareSpecs(p).map((spec, i) => <li key={i}>{spec}</li>)}</ul><button type="button" onClick={() => openProduct(p.id)} className="mt-4 text-xs font-bold text-[#1b4b96] hover:underline">{zh ? "查看完整参数" : "View full specifications"} ↗</button></td>)}</tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         )}
       </section>
     </main>
