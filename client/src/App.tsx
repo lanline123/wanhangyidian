@@ -38,6 +38,25 @@ type Inquiry = ApiResponse<typeof api, "listInquiries">["inquiries"][number];
 type Page = "home" | "about" | "products" | "solutions" | "manufacturing" | "cases" | "resources" | "contact";
 type View = { kind: Page } | { kind: "product"; id: string } | { kind: "article"; id: number } | { kind: "admin" };
 
+const PAGE_ROUTES: Page[] = ["home", "about", "products", "solutions", "manufacturing", "cases", "resources", "contact"];
+function viewFromHash(): View {
+  let route = window.location.hash.replace(/^#\/?/, "");
+  try { route = decodeURIComponent(route); } catch { return { kind: "home" }; }
+  if (!route || route === "home") return { kind: "home" };
+  if (route === "admin") return { kind: "admin" };
+  const [kind, rawId] = route.split("/");
+  if (kind === "product" && rawId) return { kind: "product", id: rawId };
+  if (kind === "article" && rawId && /^\d+$/.test(rawId)) return { kind: "article", id: Number(rawId) };
+  if (PAGE_ROUTES.includes(route as Page)) return { kind: route as Page };
+  return { kind: "home" };
+}
+function hashFromView(view: View): string {
+  if (view.kind === "home") return "#/";
+  if (view.kind === "product") return `#/product/${encodeURIComponent(view.id)}`;
+  if (view.kind === "article") return `#/article/${view.id}`;
+  return `#/${view.kind}`;
+}
+
 const LANG_STORAGE_KEY = "uap-lang";
 const LEGACY_LANG_STORAGE_KEY = "voltpack-lang"; // pre-brand-rename key, read once for migration
 
@@ -761,10 +780,20 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
   const [cat, setCat] = useState<CatKey | "all">(initialCategory);
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  const shown = PRODUCTS.filter((p) =>
-    (cat === "all" || p.category === cat) &&
-    (!q || [p.name.en, p.name.zh, p.tagline.en, p.tagline.zh, p.headline, t[p.category]]
-      .some((v) => v.toLowerCase().includes(q))));
+  const shown = PRODUCTS.filter((p) => {
+    if (cat !== "all" && p.category !== cat) return false;
+    if (!q) return true;
+    const specifications = p.specTables.flatMap((table) => [
+      table.title?.en ?? "", table.title?.zh ?? "",
+      ...table.columns.flatMap((column) => [column.en, column.zh]),
+      ...table.rows.flatMap((row) => row.map((cell) =>
+        typeof cell === "string" ? cell : `${cell.en} ${cell.zh}`)),
+    ]);
+    return [
+      p.name.en, p.name.zh, p.tagline.en, p.tagline.zh, p.headline, t[p.category],
+      ...specifications,
+    ].some((value) => value.toLowerCase().includes(q));
+  });
   const chip = (active: boolean) =>
     `rounded-[6px] border px-4 py-2 text-sm font-semibold transition ${active
       ? "border-[var(--ink)] bg-[var(--ink)] text-white"
@@ -778,6 +807,9 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
             aria-label={t.searchProducts} placeholder={t.searchProducts}
             className="w-full rounded-[6px] border border-[var(--border)] bg-white px-5 py-3 text-base outline-none transition placeholder:text-[var(--dim)] focus:border-[#2456a6] focus:ring-2 focus:ring-[#2456a6]/20" />
         </div>
+        <p className="mt-6 text-sm text-[var(--dim)]" role="status">
+          {shown.length} {t.products}
+        </p>
         <div className="flex flex-wrap gap-2" role="group" aria-label={t.products}>
           <button type="button" className={chip(cat === "all")} onClick={() => setCat("all")}>{t.filterAll}</button>
           {CATEGORIES.map((c) => (
@@ -1167,7 +1199,7 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
 }) {
   const [form, setForm] = useState({
     name: "", email: "", company: "", country: "", application: "",
-    voltageCapacity: "", quantity: "", message: "",
+    voltageCapacity: "", quantity: "", message: "", website: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
@@ -1240,7 +1272,7 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
                 <h3 className="font-display mt-5 text-2xl font-bold">{t.fSuccessTitle}</h3>
                 <p className="mx-auto mt-2 max-w-sm text-[var(--dim)]">{t.fSuccessSub}</p>
                 <button type="button"
-                  onClick={() => { setSent(false); setForm({ name: "", email: "", company: "", country: "", application: "", voltageCapacity: "", quantity: "", message: "" }); }}
+                  onClick={() => { setSent(false); setForm({ name: "", email: "", company: "", country: "", application: "", voltageCapacity: "", quantity: "", message: "", website: "" }); }}
                   className="mt-7 rounded-[6px] border border-[var(--border)] bg-white px-6 py-3 text-sm font-bold transition hover:border-[var(--ink)]/40">
                   {t.fSendAnother}
                 </button>
@@ -1248,6 +1280,11 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
             ) : (
               <form onSubmit={onSubmit} noValidate>
                 <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+                    <label htmlFor="q-website">Leave this field empty</label>
+                    <input id="q-website" name="website" tabIndex={-1} autoComplete="off"
+                      value={form.website} onChange={set("website")} />
+                  </div>
                   <div><label className={label} htmlFor="q-name">{t.fName} *</label>
                     <input id="q-name" {...FIELDS.submitInquiry.name} className={field} autoComplete="name" value={form.name} onChange={set("name")} />{err("name")}</div>
                   <div><label className={label} htmlFor="q-email">{t.fEmail} *</label>
@@ -1370,6 +1407,18 @@ function ArticleView({ t, lang, id, back, goContact }: {
 }) {
   const articles = useQuery({ queryKey: ["articles"], queryFn: () => api.listArticles({ limit: 60 }) });
   const article = articles.data?.articles.find((a) => a.id === id);
+  useEffect(() => {
+    if (!article) return;
+    const title = `${article.title} · ${BRAND}`;
+    const descriptionText = article.excerpt || article.title;
+    document.title = title;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = descriptionText;
+    const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
+    if (ogTitle) ogTitle.content = title;
+    const ogDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
+    if (ogDescription) ogDescription.content = descriptionText;
+  }, [article]);
   const fmt = (iso: string) =>
     new Intl.DateTimeFormat(lang, { year: "numeric", month: "long", day: "numeric" }).format(new Date(iso));
   return (
@@ -1408,9 +1457,35 @@ const STATUS_STYLE: Record<Inquiry["status"], string> = {
   replied: "bg-sky-50 text-sky-700", archived: "bg-zinc-100 text-zinc-500",
 };
 
+function downloadInquiryCsv(rows: Inquiry[]) {
+  const columns: [string, keyof Inquiry][] = [
+    ["编号", "id"], ["姓名", "name"], ["邮箱", "email"], ["公司", "company"],
+    ["国家/地区", "country"], ["应用", "application"], ["电压与容量", "voltageCapacity"],
+    ["预估数量", "quantity"], ["留言", "message"], ["语言", "locale"],
+    ["状态", "status"], ["提交时间", "createdAt"],
+  ];
+  const escape = (value: unknown) => {
+    const raw = String(value ?? "");
+    const first = raw.trimStart()[0];
+    const safe = first && ["=", "+", "-", "@"].includes(first) ? "'" + raw : raw;
+    return '"' + safe.replace(/"/g, '""') + '"';
+  };
+  const csv = ["\uFEFF" + columns.map(([label]) => escape(label)).join(","), ...rows.map((row) =>
+    columns.map(([, key]) => escape(row[key])).join(","))].join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `wanhangyidian-inquiries-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 function Admin({ back }: { back: () => void }) {
   const qc = useQueryClient();
   const [tab, setTab] = useState<"inquiries" | "articles">("inquiries");
+  const [inquiryQuery, setInquiryQuery] = useState("");
   const inquiries = useQuery({ queryKey: ["admin-inquiries"], queryFn: () => api.listInquiries({ limit: 200 }) });
   const articles = useQuery({ queryKey: ["admin-articles"], queryFn: () => api.listAllArticles({ limit: 200 }) });
   const invalidate = () => {
@@ -1420,13 +1495,18 @@ function Admin({ back }: { back: () => void }) {
   };
   const setStatus = useMutation({
     mutationFn: (v: { id: number; status: Inquiry["status"] }) => api.updateInquiryStatus(v),
-    onSuccess: invalidate, onError: () => {},
+    onSuccess: () => { invalidate(); setNotice("询价状态已更新。"); },
+    onError: () => setNotice("状态更新失败，请刷新后重试。"),
   });
   const delInquiry = useMutation({
-    mutationFn: (id: number) => api.deleteInquiry({ id }), onSuccess: invalidate, onError: () => {},
+    mutationFn: (id: number) => api.deleteInquiry({ id }),
+    onSuccess: () => { invalidate(); setNotice("询价已删除。"); },
+    onError: () => setNotice("删除询价失败，请刷新后重试。"),
   });
   const delArticle = useMutation({
-    mutationFn: (id: number) => api.deleteArticle({ id }), onSuccess: invalidate, onError: () => {},
+    mutationFn: (id: number) => api.deleteArticle({ id }),
+    onSuccess: () => { invalidate(); setNotice("文章已删除。"); },
+    onError: () => setNotice("删除文章失败，请刷新后重试。"),
   });
   const saveArticle = useMutation({
     mutationFn: (v: Parameters<typeof api.saveArticle>[0]) => api.saveArticle(v),
@@ -1443,7 +1523,11 @@ function Admin({ back }: { back: () => void }) {
   const [editing, setEditing] = useState<Draft | null>(null);
 
   const rows = inquiries.data?.inquiries ?? [];
-  const shownRows = statusFilter === "all" ? rows : rows.filter((r) => r.status === statusFilter);
+  const searchTerm = inquiryQuery.trim().toLocaleLowerCase();
+  const filteredRows = statusFilter === "all" ? rows : rows.filter((r) => r.status === statusFilter);
+  const shownRows = searchTerm ? filteredRows.filter((r) =>
+    [r.name, r.email, r.company, r.country, r.application, r.voltageCapacity, r.quantity, r.message]
+      .some((value) => value.toLocaleLowerCase().includes(searchTerm))) : filteredRows;
   const newCount = rows.filter((r) => r.status === "new").length;
   const fmt = (iso: string) => new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
   const input = "w-full rounded-[6px] border border-[var(--border)] bg-white px-4 py-3 text-base outline-none focus:border-[#2456a6] focus:ring-2 focus:ring-[#2456a6]/20";
@@ -1476,6 +1560,17 @@ function Admin({ back }: { back: () => void }) {
 
       {tab === "inquiries" && (
         <section className="mt-7">
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <label className="min-w-56 flex-1">
+              <span className="sr-only">搜索询价</span>
+              <input type="search" value={inquiryQuery} onChange={(e) => setInquiryQuery(e.target.value)}
+                placeholder="搜索姓名、邮箱、公司、国家或留言" className={input} />
+            </label>
+            <button type="button" onClick={() => downloadInquiryCsv(shownRows)} disabled={shownRows.length === 0}
+              className="rounded-[6px] border border-[var(--border)] bg-white px-4 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40">
+              导出当前结果 CSV（{shownRows.length}）
+            </button>
+          </div>
           <div className="flex flex-wrap gap-2">
             {([["all", "全部"], ...Object.entries(STATUS_LABEL)] as [string, string][]).map(([v, label]) => (
               <button key={v} type="button" onClick={() => setStatusFilter(v)}
@@ -1485,7 +1580,11 @@ function Admin({ back }: { back: () => void }) {
             ))}
           </div>
           {inquiries.isPending ? <p className="mt-8 text-[var(--dim)]">加载中…</p>
-            : shownRows.length === 0 ? (
+            : inquiries.isError ? (
+              <p role="alert" className="mt-8 rounded-[6px] border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
+                无法读取询价数据。请确认当前账号具有站长权限，然后刷新页面重试。
+              </p>
+            ) : shownRows.length === 0 ? (
               <p className="mt-8 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-12 text-center text-[var(--dim)]">
                 暂无询价留言。访客在前台提交「Get a Quote」表单后，会出现在这里。
               </p>
@@ -1601,7 +1700,11 @@ function Admin({ back }: { back: () => void }) {
             </form>
           )}
           {articles.isPending ? <p className="mt-8 text-[var(--dim)]">加载中…</p>
-            : (articles.data?.articles.length ?? 0) === 0 ? (
+            : articles.isError ? (
+              <p role="alert" className="mt-8 rounded-[6px] border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
+                无法读取文章列表。请刷新页面重试。
+              </p>
+            ) : (articles.data?.articles.length ?? 0) === 0 ? (
               <p className="mt-8 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-12 text-center text-[var(--dim)]">
                 暂无文章。点击「发布新文章」，文章会出现在前台资源中心。
               </p>
@@ -1646,10 +1749,23 @@ function Admin({ back }: { back: () => void }) {
 export function App() {
   const { lang, setLang, t } = useLanguage();
   const copy = pageCopy(lang);
-  const [view, setView] = useState<View>({ kind: "home" });
+  const [view, setView] = useState<View>(() => viewFromHash());
   const [productCategory, setProductCategory] = useState<CatKey | "all">("all");
   const [prefill, setPrefill] = useState("");
   const [showStickyCta, setShowStickyCta] = useState(false);
+  useEffect(() => {
+    const syncViewFromUrl = () => setView(viewFromHash());
+    window.addEventListener("popstate", syncViewFromUrl);
+    window.addEventListener("hashchange", syncViewFromUrl);
+    return () => {
+      window.removeEventListener("popstate", syncViewFromUrl);
+      window.removeEventListener("hashchange", syncViewFromUrl);
+    };
+  }, []);
+  useEffect(() => {
+    const nextHash = hashFromView(view);
+    if (window.location.hash !== nextHash) window.history.pushState(null, "", nextHash);
+  }, [view]);
   useEffect(() => {
     const onScroll = () => setShowStickyCta(window.scrollY > 700);
     onScroll();
@@ -1677,11 +1793,35 @@ export function App() {
     manufacturing: t.manufacturing, cases: t.cases, resources: t.resources, contact: t.contact,
   };
   useEffect(() => {
-    document.title = page === "home" || page === "other"
-      ? `${BRAND} ${BRAND_CN} — Power Batteries & Energy Storage`
-      : `${pageLabel[page]} · ${BRAND}`;
+    const activeProduct = view.kind === "product" ? PRODUCTS.find((p) => p.id === view.id) : undefined;
+    const title = activeProduct
+      ? `${bi(activeProduct.name, lang)} · ${BRAND}`
+      : page === "home" || page === "other"
+        ? `${BRAND} ${BRAND_CN} — Power Batteries & Energy Storage`
+        : `${pageLabel[page]} · ${BRAND}`;
+    const descriptions: Record<Page, string> = {
+      home: "Universal Aerial Power manufactures custom lithium battery packs and energy storage systems for industrial, mobility and renewable energy applications.",
+      about: "Learn about Universal Aerial Power, our battery engineering capabilities, manufacturing facilities, quality systems and certifications.",
+      products: "Explore custom lithium battery packs, energy storage cabinets and battery solutions from Universal Aerial Power.",
+      solutions: "Discover battery and energy storage solutions for commercial and industrial storage, solar charging, mobility and off-grid applications.",
+      manufacturing: "Explore Universal Aerial Power manufacturing processes, testing capabilities, quality control and battery production facilities.",
+      cases: "Review energy storage and battery application projects delivered by Universal Aerial Power.",
+      resources: "Read company news, technical insights and battery energy storage resources from Universal Aerial Power.",
+      contact: "Contact Universal Aerial Power for custom battery pack engineering, energy storage solutions and project quotations.",
+    };
+    document.title = title;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = activeProduct
+      ? bi(activeProduct.tagline, lang)
+      : descriptions[page === "other" ? "home" : page];
+    const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
+    if (ogTitle) ogTitle.content = title;
+    const ogDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
+    if (ogDescription) ogDescription.content = activeProduct
+      ? bi(activeProduct.tagline, lang)
+      : descriptions[page === "other" ? "home" : page];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, lang]);
+  }, [page, lang, view]);
   const dir = langMeta(lang).dir;
 
   return (

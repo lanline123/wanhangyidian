@@ -56,3 +56,14 @@ body { font-family: var(--font-body); background: var(--bg); color: var(--text);
     min-height: 2.25rem;
   }
 }
+
+
+/* Accessible keyboard focus: preserve a visible indicator for keyboard users. */
+:focus-visible {
+  outline: 3px solid var(--volt);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--volt) 24%, transparent);
+}
