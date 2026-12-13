@@ -34,14 +34,14 @@ import appPvChargingImg from "./assets/applications/pv-charging.png";
 import appResidentialSolarImg from "./assets/applications/residential-solar.png";
 import appHomeBackupImg from "./assets/applications/home-backup.png";
 import appBalconySolarImg from "./assets/applications/balcony-solar.png";
-import casePvStationImg from "./assets/cases/pv-charging-station.png";
-import caseDataCenterImg from "./assets/cases/data-center-ess.png";
-import caseHotelImg from "./assets/cases/hotel-ess.png";
-import caseTextile1Img from "./assets/cases/textile-ess-1.png";
-import caseTextile2Img from "./assets/cases/textile-ess-2.png";
-import caseOverseasComplexImg from "./assets/cases/overseas-complex.png";
-import caseLowCarbonParkImg from "./assets/cases/low-carbon-park.png";
-import caseStandard215Img from "./assets/cases/standard-215.png";
+import casePvStationImg from "./assets/cases/pv-charging-station.jpg";
+import caseEssAerialImg from "./assets/cases/ess-aerial.jpg";
+import caseHotelImg from "./assets/cases/hotel-ess.jpg";
+import caseEssCabinetsImg from "./assets/cases/ess-cabinets.jpg";
+import caseTextile2Img from "./assets/cases/textile-ess-2.jpg";
+import caseOverseasComplexImg from "./assets/cases/overseas-complex.jpg";
+import caseLowCarbonParkImg from "./assets/cases/low-carbon-park.jpg";
+import caseStandard215Img from "./assets/cases/standard-215.jpg";
 
 export const BRAND = "Universal Aerial Power";
 export const BRAND_CN = "万航益电";
@@ -490,7 +490,7 @@ export const CASES: CaseStudy[] = [
               "261 kWh 储能柜 × 8 = 2,088 kWh 磷酸铁锂储能 + 1,000 kW 柴油发电机"),
     logic: L("Storage plus diesel generation provides emergency power for the facility.",
              "柴油发电与储能共同保障数据中心应急供电。"),
-    image: { src: caseDataCenterImg, alt: L("Storage cabinets installed for a data center", "数据中心储能柜") },
+    image: { src: caseEssAerialImg, alt: L("Aerial view of a containerized energy storage station", "储能电站航拍，橙白集装箱阵列") },
   },
   {
     title: L("Hotel chain energy storage", "连锁酒店储能"),
@@ -507,7 +507,7 @@ export const CASES: CaseStudy[] = [
               "261 kWh 储能柜 × 4 = 1,044 kWh，并离网运行（不间断供电）"),
     logic: L("Peak shaving and valley filling against the plant load curve.",
              "按工厂负荷曲线削峰填谷。"),
-    image: { src: caseTextile1Img, alt: L("Row of Universal Aerial Power storage cabinets at a textile plant", "纺织厂内一排万航益电储能柜") },
+    image: { src: caseEssCabinetsImg, alt: L("Row of Universal Aerial Power storage cabinets", "一排万航益电储能柜") },
   },
   {
     title: L("Textile company, Xuancheng, Anhui", "安徽宣城纺织公司"),
@@ -555,8 +555,8 @@ export interface PageCopy {
   valuesLine: string;
   homeBusinessTitle: string;
   homeBusiness: { title: string; text: string; category: CatKey }[];
-  homeFeaturedSub: string;
   homeCtaTitle: string;
+  homeCtaText: string;
   viewAllProducts: string;
   viewAllApplications: string;
   viewManufacturing: string;
@@ -573,7 +573,6 @@ export interface PageCopy {
   aboutMfgPoints: { title: string; text: string }[];
   aboutCoopTitle: string;
   aboutCoop: { title: string; text: string }[];
-  aboutIntro: string[];
   missionTitle: string;
   mission: string;
   strategyTitle: string;
@@ -635,8 +634,8 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
         category: "catCommercial",
       },
     ],
-    homeFeaturedSub: "Representative systems from the current range. Open a product for its full specification table.",
-    homeCtaTitle: "Have a vehicle, site or storage project in mind?",
+    homeCtaTitle: "Looking for a power battery or energy storage solution?",
+    homeCtaText: "Whether it's vehicle integration, equipment power supply, or an energy storage project, we provide professional product selection and customized solution support.",
     viewAllProducts: "View all products",
     viewAllApplications: "View all applications",
     viewManufacturing: "Manufacturing & quality",
@@ -675,10 +674,6 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
       { title: "Xuzhou R&D center", text: "The Xuzhou center leads overseas project development, while the Bengbu plant covers PACK design, simulation, manufacturing and testing end to end." },
       { title: "Group & university backing", text: "Backed by the Beichen Group's capital and technology resources, with university cooperation on computing-power supplies and new-type energy storage." },
       { title: "A decade of team experience", text: "The core team brings ten years of accumulation in power and storage battery development." },
-    ],
-    aboutIntro: [
-      "Anhui Universal Aerial Power Co., Ltd. was founded in August 2024 and is based in the Yuhui New Material Industrial Park, Bengbu, Anhui. The company focuses on the R&D, manufacturing, sales and technical service of power battery PACK systems.",
-      "Its systems serve new-energy agricultural machinery, logistics vehicles, low-speed vehicles, energy storage and special equipment, with a one-stop service from cell selection and system integration through to delivered, commissioned systems. Strategic cooperation with top-tier cell makers underpins cell supply, alongside in-house battery module design and pack & system design.",
     ],
     missionTitle: "Our mission",
     mission: "To go deep in new energy and provide global customers with safe, efficient and intelligent battery system solutions, supporting the energy transition and green, low-carbon development.",
@@ -807,8 +802,8 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
         category: "catCommercial",
       },
     ],
-    homeFeaturedSub: "当前产品线代表系统，点开产品查看完整规格表。",
-    homeCtaTitle: "有车辆、站点或储能项目？",
+    homeCtaTitle: "正在寻找动力电池或储能解决方案？",
+    homeCtaText: "无论是车辆配套、设备供电，还是储能项目建设，我们都能为您提供专业的产品选型与定制化方案支持。",
     viewAllProducts: "查看全部产品",
     viewAllApplications: "查看全部应用领域",
     viewManufacturing: "制造与质量",
@@ -847,10 +842,6 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
       { title: "徐州研发中心", text: "徐州研发中心主导海外项目开发，蚌埠工厂覆盖 PACK 设计、仿真、制造、测试全流程。" },
       { title: "集团与校企支持", text: "依托北辰集团资金与技术支持，与矿大合作布局算力电源与新型储能。" },
       { title: "十年团队积累", text: "核心团队在动力与储能开发领域有十年积累。" },
-    ],
-    aboutIntro: [
-      "安徽万航益电新能源有限公司成立于 2024 年 8 月，位于安徽蚌埠禹会新型材料产业园，专注动力电池 PACK 的研发、生产、销售及技术服务。",
-      "产品应用覆盖新能源农机、物流车、低速车、储能与特种装备，提供从电芯选型、系统集成到落地交付的一站式电池系统解决方案。公司与行业 TOP 电芯企业战略合作，具备电池模块设计、电池组与系统设计能力。",
     ],
     missionTitle: "我们的使命",
     mission: "深耕新能源领域，为全球客户提供安全、高效、智能化的电池系统解决方案，助力能源结构转型与绿色低碳发展。",

@@ -1,4 +1,4 @@
-// 25-language UI dictionary + country→language auto-match.
+// 25-language UI dictionary.
 // Core interface strings are fully translated for every language.
 // Long-form product/article body copy falls back to English (see App.tsx).
 
@@ -39,39 +39,52 @@ export function langMeta(code: LangCode) {
   return LANGS.find((l) => l.code === code) ?? LANGS[0];
 }
 
-// ISO country → language. Unlisted countries default to English.
+
+/* Visitor IP country (ISO 3166-1 alpha-2) → display language.
+   Multilingual countries map to their most widely used site language;
+   unmapped countries fall through to the browser language, then English. */
 export const COUNTRY_LANG: Record<string, LangCode> = {
-  CN: "zh-Hans", SG: "zh-Hans",
-  TW: "zh-Hant", HK: "zh-Hant", MO: "zh-Hant",
+  // English
+  US: "en", GB: "en", CA: "en", AU: "en", NZ: "en", IE: "en", ZA: "en",
+  NG: "en", KE: "en", GH: "en", SG: "en", JM: "en", TT: "en", BB: "en",
+  BS: "en", BZ: "en", GY: "en", MT: "en", CY: "en", FJ: "en", PG: "en",
+  // Chinese
+  CN: "zh-Hans", TW: "zh-Hant", HK: "zh-Hant", MO: "zh-Hant",
+  // Spanish
   ES: "es", MX: "es", AR: "es", CO: "es", CL: "es", PE: "es", VE: "es",
   EC: "es", GT: "es", CU: "es", BO: "es", DO: "es", HN: "es", PY: "es",
-  SV: "es", NI: "es", CR: "es", PA: "es", UY: "es", PR: "es",
-  IN: "hi",
-  SA: "ar", AE: "ar", EG: "ar", QA: "ar", KW: "ar", OM: "ar", BH: "ar",
-  JO: "ar", LB: "ar", IQ: "ar", DZ: "ar", MA: "ar", TN: "ar", LY: "ar",
-  YE: "ar", SY: "ar", PS: "ar", SD: "ar",
-  FR: "fr", BE: "fr", CH: "de", LU: "fr", MC: "fr", SN: "fr", CI: "fr",
-  CM: "fr", ML: "fr", BF: "fr", NE: "fr", TG: "fr", BJ: "fr", GA: "fr",
-  CG: "fr", CD: "fr", MG: "fr", HT: "fr",
-  BR: "pt", PT: "pt", AO: "pt", MZ: "pt",
-  RU: "ru", BY: "ru", KZ: "ru", KG: "ru", TJ: "ru",
-  JP: "ja",
-  DE: "de", AT: "de", LI: "de",
-  KR: "ko",
-  IT: "it", SM: "it",
-  TR: "tr",
-  ID: "id",
-  VN: "vi",
-  TH: "th",
-  PL: "pl",
-  NL: "nl", SR: "nl",
-  PK: "ur",
-  BD: "bn",
+  SV: "es", NI: "es", CR: "es", PA: "es", UY: "es", PR: "es", GQ: "es",
+  // Hindi / Urdu / Bengali
+  IN: "hi", PK: "ur", BD: "bn",
+  // Arabic
+  SA: "ar", AE: "ar", QA: "ar", KW: "ar", OM: "ar", BH: "ar", EG: "ar",
+  DZ: "ar", MA: "ar", TN: "ar", LY: "ar", IQ: "ar", JO: "ar", LB: "ar",
+  SY: "ar", YE: "ar", PS: "ar", SD: "ar", MR: "ar",
+  // French
+  FR: "fr", LU: "fr", MC: "fr", SN: "fr", CI: "fr", CM: "fr", ML: "fr",
+  BF: "fr", NE: "fr", TG: "fr", BJ: "fr", GA: "fr", CG: "fr", CD: "fr",
+  MG: "fr", HT: "fr", MU: "fr", DJ: "fr", KM: "fr", GN: "fr", RW: "fr",
+  // Portuguese
+  PT: "pt", BR: "pt", AO: "pt", MZ: "pt", CV: "pt", GW: "pt", ST: "pt", TL: "pt",
+  // Russian / Ukrainian
+  RU: "ru", BY: "ru", KZ: "ru", KG: "ru", TJ: "ru", UZ: "ru", TM: "ru",
+  AM: "ru", GE: "ru", MD: "ru", UA: "uk",
+  // Japanese / Korean
+  JP: "ja", KR: "ko", KP: "ko",
+  // German / Dutch
+  DE: "de", AT: "de", CH: "de", LI: "de", NL: "nl", BE: "nl", SR: "nl",
+  // Italian / Turkish / Polish
+  IT: "it", SM: "it", VA: "it", TR: "tr", PL: "pl",
+  // Southeast Asia
+  ID: "id", VN: "vi", TH: "th", MY: "ms", BN: "ms", PH: "fil",
+  // Persian
   IR: "fa", AF: "fa",
-  UA: "uk",
-  MY: "ms", BN: "ms",
-  PH: "fil",
 };
+
+export function langFromCountry(country: string | null | undefined): LangCode | null {
+  if (!country) return null;
+  return COUNTRY_LANG[country.trim().toUpperCase()] ?? null;
+}
 
 export function langFromBrowserTag(tag: string): LangCode | null {
   const t = tag.toLowerCase();

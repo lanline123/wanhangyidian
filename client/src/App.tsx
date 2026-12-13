@@ -4,7 +4,7 @@ import { api, type ApiResponse } from "./api";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import {
-  COUNTRY_LANG, LANGS, STRINGS, isLangCode, langFromBrowserTag, langMeta,
+  LANGS, STRINGS, isLangCode, langFromBrowserTag, langFromCountry, langMeta,
   type LangCode, type Strings,
 } from "./i18n";
 import {
@@ -17,6 +17,7 @@ import testingLabImg from "./assets/testing-lab.jpg";
 import logoImg from "./assets/logo.png";
 import logoWhiteImg from "./assets/logo-white.png";
 import factoryBuildingImg from "./assets/about/factory-building-new.jpg";
+import missionBackgroundImg from "./assets/about/mission-background.jpg";
 import processCellTestImg from "./assets/about/process-cell-test.jpg";
 import processStackingImg from "./assets/about/process-stacking.jpg";
 import processScanningImg from "./assets/about/process-scanning.jpg";
@@ -32,6 +33,18 @@ import certIso45001Img from "./assets/about/certificate-3.png";
 import heroVehicleImg from "./assets/hero/slide-vehicle-pack.jpg";
 import heroCiEssImg from "./assets/hero/slide-ci-ess.jpg";
 import heroResidentialImg from "./assets/hero/slide-residential-ess.jpg";
+import sectionPowerImg from "./assets/home/section-power-battery.jpg";
+import sectionStorageImg from "./assets/home/section-energy-storage.jpg";
+import sectionMainProductsImg from "./assets/home/section-main-products.jpg";
+import sectionApplicationsImg from "./assets/home/section-applications.jpg";
+import productVehicleImg from "./assets/home/product-vehicle.jpg";
+import productTractorImg from "./assets/home/product-tractor.jpg";
+import productCiStorageImg from "./assets/home/product-ci-storage.jpg";
+import applicationAgricultureImg from "./assets/home/application-agriculture.jpg";
+import applicationLogisticsImg from "./assets/home/application-logistics.jpg";
+import applicationMowerImg from "./assets/home/application-mower.jpg";
+import applicationSpecialImg from "./assets/home/application-special.jpg";
+import homeResidentialSolarImg from "./assets/hero/slide-residential-solar.jpg";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -62,7 +75,12 @@ function hashFromView(view: View): string {
 const LANG_STORAGE_KEY = "uap-lang";
 const LEGACY_LANG_STORAGE_KEY = "voltpack-lang"; // pre-brand-rename key, read once for migration
 
-/* ---------- language detection: manual > IP country > browser > English ---------- */
+/* ---------- language detection: manual > IP country > browser > English ----------
+   A manually chosen language persists in localStorage and always wins.
+   Otherwise the visitor's IP country (api.country.is, country code only —
+   the IP itself is never stored) picks the language via COUNTRY_LANG.
+   The browser language shows provisionally while the lookup runs and
+   remains the fallback if the lookup fails or the country is unmapped. */
 function useLanguage() {
   const [lang, setLangState] = useState<LangCode>(() => {
     try {
@@ -76,28 +94,22 @@ function useLanguage() {
     try {
       if (isLangCode(localStorage.getItem(LANG_STORAGE_KEY)) || isLangCode(localStorage.getItem(LEGACY_LANG_STORAGE_KEY))) { manualRef.current = true; return; }
     } catch { /* ignore */ }
-    let cancelled = false;
-    const applyBrowser = () => {
-      for (const tag of navigator.languages ?? [navigator.language]) {
-        const hit = langFromBrowserTag(tag);
-        if (hit) { if (!cancelled && !manualRef.current) setLangState(hit); return; }
-      }
-    };
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 2500);
-    // Country-level lookup only: the IP itself is never stored or displayed.
-    fetch("https://api.country.is/", { signal: ctrl.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("geo"))))
-      .then((data: { country?: string }) => {
-        clearTimeout(timer);
-        const mapped = data.country ? COUNTRY_LANG[data.country.toUpperCase()] : undefined;
-        if (!cancelled && !manualRef.current) {
-          if (mapped) setLangState(mapped);
-          else applyBrowser();
-        }
+    // Provisional: browser language, until the IP-country result lands.
+    for (const tag of navigator.languages ?? [navigator.language]) {
+      const hit = langFromBrowserTag(tag);
+      if (hit) { if (!manualRef.current) setLangState(hit); break; }
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    fetch("https://api.country.is/", { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { country?: string } | null) => {
+        const hit = langFromCountry(data?.country);
+        if (hit && !manualRef.current) setLangState(hit);
       })
-      .catch(() => { clearTimeout(timer); if (!cancelled) applyBrowser(); });
-    return () => { cancelled = true; ctrl.abort(); clearTimeout(timer); };
+      .catch(() => { /* lookup unavailable: browser language / English stands */ })
+      .finally(() => clearTimeout(timer));
+    return () => { clearTimeout(timer); controller.abort(); };
   }, []);
   const setLang = (code: LangCode) => {
     manualRef.current = true;
@@ -139,11 +151,10 @@ const I = {
   search: <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" strokeLinecap="round" /></svg>,
 };
 
-function SectionHead({ title, sub, dark = false }: { index?: string; kicker?: string; title: string; sub?: string; dark?: boolean }) {
+function SectionHead({ title, dark = false }: { index?: string; kicker?: string; title: string; dark?: boolean }) {
   return (
     <Reveal>
-      <h2 className={`font-display max-w-3xl text-3xl font-bold leading-[1.12] tracking-tight sm:text-[40px] ${dark ? "text-white" : "text-[var(--text)]"}`}>{title}</h2>
-      {sub && <p className={`mt-4 max-w-2xl text-base leading-relaxed ${dark ? "text-white/70" : "text-[var(--dim)]"}`}>{sub}</p>}
+      <h2 className={`font-display max-w-3xl text-2xl font-bold leading-[1.15] tracking-tight sm:text-[32px] ${dark ? "text-white" : "text-[var(--text)]"}`}>{title}</h2>
     </Reveal>
   );
 }
@@ -327,14 +338,17 @@ function SpecTableView({ table, lang }: { table: SpecTable; lang: LangCode }) {
   );
 }
 
-/* ---------- quote CTA band (home + about): title + button only.
+/* ---------- quote CTA band (home + about): title + supporting line + button.
    Light band so it reads as its own module above the dark footer.
    Email / phone / address appear once, in the footer (and in full on Contact). ---------- */
 function QuoteCta({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p: Page) => void }) {
   return (
     <section className="bg-[#e8eef6] py-14 text-[var(--ink)] sm:py-16">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-10 gap-y-7 px-4 sm:px-6">
-        <h2 className="font-display max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">{copy.homeCtaTitle}</h2>
+        <div className="max-w-2xl">
+          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[32px]">{copy.homeCtaTitle}</h2>
+          <p className="mt-3 text-base leading-relaxed text-[#3d4f6b]">{copy.homeCtaText}</p>
+        </div>
         <button type="button" onClick={() => go("contact")}
           className="inline-flex shrink-0 items-center gap-2 rounded-[6px] bg-[var(--ink)] px-8 py-4 text-base font-bold text-white transition hover:bg-[#1b4b96]">
           {t.getQuote}
@@ -486,19 +500,32 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
   const zh = lang.startsWith("zh");
   const featuredIds = ["vehicle-lfp-pack", "autonomous-tractor-battery", "residential-storage", "ess-261-liquid-cooled"];
   const featured = featuredIds.map((id) => PRODUCTS.find((p) => p.id === id)).filter((p): p is Product => Boolean(p));
-  const powerLead = PRODUCTS.find((p) => p.id === "vehicle-lfp-pack");
-  const storageLead = PRODUCTS.find((p) => p.id === "residential-storage");
   const homeCases = [CASES[1], CASES[3]].filter(Boolean) as typeof CASES;
+  /* home product cards use scene imagery (generated from the original
+     product photos) instead of the small catalogue cutouts, which stay on
+     the Products page and detail pages */
+  /* spec line keeps V · Ah · kWh as separate values, taken from each
+     product's spec table (tractor Ah is not published in the source
+     profile, so that card keeps its published V · kWh line) */
+  const featuredScenes: Record<string, { image: string; alt: string; focal: string; spec: string }> = {
+    "vehicle-lfp-pack": { image: productVehicleImg, focal: "object-[50%_55%]", spec: "76.8–332.8 V · 100–200 Ah · 8–34.6 kWh", alt: zh ? "电动轿车、商用货车充电与车用动力电池 PACK" : "Electric sedan and commercial van charging beside a vehicle battery PACK" },
+    "autonomous-tractor-battery": { image: productTractorImg, focal: "object-[45%_50%]", spec: "537.6 V · 123–369 kWh", alt: zh ? "田间的无人电动拖拉机与模块化电池包" : "Autonomous electric tractor and modular battery pack in a field" },
+    "residential-storage": { image: sectionMainProductsImg, focal: "object-[72%_55%]", spec: "51.2 V · 100–314 Ah · 5.12–16.076 kWh", alt: zh ? "别墅旁的壁挂户用储能与堆叠式电池模块" : "Wall-mounted home storage and stacked battery modules beside a house" },
+    "ess-261-liquid-cooled": { image: productCiStorageImg, focal: "object-[65%_50%]", spec: "702–936 V · 314 Ah · 261 kWh", alt: zh ? "工厂园区光伏旁的工商业储能柜" : "Commercial and industrial storage cabinets beside factory solar panels" },
+  };
   const homeAreaLinks = [
-    { areaIndex: 0, productId: "autonomous-tractor-battery" },
-    { areaIndex: 2, productId: "vehicle-lfp-pack" },
-    { areaIndex: 9, productId: "residential-storage" },
-    { areaIndex: 8, productId: "pv-storage-charging-unit" },
-    { areaIndex: 1, productId: "laser-mower-battery" },
-    { areaIndex: 5, productId: "parking-start-battery" },
+    { areaIndex: 0, productId: "autonomous-tractor-battery", image: applicationAgricultureImg, focal: "object-[50%_50%]", alt: zh ? "田间作业的无人电动拖拉机" : "Autonomous electric tractor working in a field" },
+    { areaIndex: 2, productId: "vehicle-lfp-pack", image: applicationLogisticsImg, focal: "object-[50%_50%]", alt: zh ? "城市充电站充电的商用物流货车" : "Commercial logistics van charging in the city" },
+    { areaIndex: 9, productId: "residential-storage", image: homeResidentialSolarImg, focal: "object-[35%_50%]", alt: zh ? "屋顶光伏住宅与壁挂户用储能" : "Rooftop solar home with wall-mounted storage batteries" },
+    { areaIndex: 8, productId: "pv-storage-charging-unit", image: sectionApplicationsImg, focal: "object-[50%_40%]", alt: zh ? "光伏电站与储能集装箱航拍" : "Aerial view of a solar plant and battery storage containers" },
+    { areaIndex: 1, productId: "laser-mower-battery", image: applicationMowerImg, focal: "object-[50%_50%]", alt: zh ? "草坪上的激光割草设备" : "Laser-guided mower vehicle on a manicured lawn" },
+    { areaIndex: 5, productId: "parking-start-battery", image: applicationSpecialImg, focal: "object-[50%_50%]", alt: zh ? "园区道路上的高尔夫球车" : "Golf cart on a landscaped grounds path" },
   ];
   const sectionLink = (label: string, onClick: () => void) => (
     <button type="button" onClick={onClick} className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">{label} <span aria-hidden="true">↗</span></button>
+  );
+  const plainSectionLink = (label: string, onClick: () => void) => (
+    <button type="button" onClick={onClick} className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">{label}</button>
   );
   return (
     <main>
@@ -506,77 +533,109 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="max-w-2xl">
-          <SectionHead index="01" kicker={zh ? "业务方向" : "WHAT WE BUILD"} title={zh ? "两大产品方向，一套工程交付能力" : "Two product lines. One engineering partner."} />
-          <p className="mt-4 text-sm leading-7 text-[var(--dim)]">{zh ? "从车用动力电池 PACK 到户用、工商业储能系统，围绕实际设备与项目需求提供电池系统设计、集成和制造。" : "From vehicle power battery PACKs to residential and commercial energy storage, we engineer and manufacture battery systems around real equipment and project requirements."}</p>
+          <SectionHead index="01" kicker={zh ? "业务方向" : "WHAT WE BUILD"} title={zh ? "覆盖动力与储能，提供一体化解决方案" : "Covering Power and Energy Storage with Integrated Solutions"} />
         </div>
-        <div className="mt-9 grid gap-5 lg:grid-cols-2">
+        <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-6 lg:gap-8">
           {[
-            { product: powerLead, number: "01", title: zh ? "动力电池 PACK" : "Power Battery PACK", desc: zh ? "车用、农机、物流车、低速车与特种设备动力系统。" : "Power systems for vehicles, agricultural machinery, logistics fleets, low-speed vehicles and special equipment.", tags: zh ? ["车用 LFP PACK", "农机电池", "工业设备电池"] : ["Vehicle LFP PACK", "Agricultural", "Industrial equipment"] },
-            { product: storageLead, number: "02", title: zh ? "储能电池系统" : "Energy Storage Systems", desc: zh ? "户用储能、工商业液冷储能、光储充及移动应急电源。" : "Residential storage, C&I liquid-cooled systems, PV-storage-charging and mobile backup power.", tags: zh ? ["户用储能", "工商业储能", "移动储能"] : ["Residential", "Commercial & industrial", "Mobile storage"] },
-          ].map((line) => line.product && (
-            <button key={line.number} type="button" onClick={() => go("products")} className="group grid min-h-[260px] overflow-hidden rounded-xl border border-[var(--border)] bg-white text-start transition hover:-translate-y-1 hover:shadow-xl sm:grid-cols-[0.9fr_1.1fr]">
-              <span className="relative flex min-h-[210px] items-center justify-center bg-[#edf2f8] p-5"><img src={line.product.image.src} alt={bi(line.product.image.alt, lang)} loading="lazy" className="max-h-[220px] w-full object-contain transition duration-500 group-hover:scale-[1.04]" /></span>
-              <span className="flex flex-col justify-center p-6 sm:p-7">
-                <span className="text-xs font-bold tracking-[0.18em] text-[#1b4b96]">{line.number} / {zh ? "核心业务" : "CORE BUSINESS"}</span>
-                <span className="mt-3 font-display text-2xl font-bold tracking-tight text-[var(--ink)]">{line.title}</span>
-                <span className="mt-3 text-sm leading-7 text-[var(--dim)]">{line.desc}</span>
-                <span className="mt-5 flex flex-wrap gap-2">{line.tags.map((tag) => <span key={tag} className="rounded-full bg-[#edf2f8] px-3 py-1.5 text-xs font-semibold text-[#28466e]">{tag}</span>)}</span>
-                <span className="mt-5 text-sm font-bold text-[#1b4b96]">{zh ? "浏览产品" : "Explore products"} ↗</span>
-              </span>
-            </button>
+            { image: sectionPowerImg, focal: "object-[50%_50%] md:object-[32%_50%]", alt: zh ? "电动轿车、动力电池 PACK 与电动拖拉机" : "Electric car, power battery PACK and electric tractor", title: zh ? "动力电池 PACK" : "Power Battery PACK", desc: zh ? "车用、农机、物流车、低速车与特种设备动力系统。" : "Power systems for vehicles, agricultural machinery, logistics fleets, low-speed vehicles and special equipment.", tags: zh ? ["车用 LFP PACK", "农机电池", "工业设备电池"] : ["Vehicle LFP PACK", "Agricultural", "Industrial equipment"] },
+            { image: sectionStorageImg, focal: "object-[72%_50%] md:object-[68%_50%]", alt: zh ? "光伏电站旁的工商业储能柜" : "Commercial and industrial energy storage cabinets beside a solar plant", title: zh ? "储能电池系统" : "Energy Storage Systems", desc: zh ? "户用储能、工商业液冷储能、光储充及移动应急电源。" : "Residential storage, C&I liquid-cooled systems, PV-storage-charging and mobile backup power.", tags: zh ? ["户用储能", "工商业储能", "移动储能"] : ["Residential", "Commercial & industrial", "Mobile storage"] },
+          ].map((line, i) => (
+            <Reveal key={line.title} delay={i * 80}>
+              <button type="button" onClick={() => go("products")} aria-label={line.title} className="group block w-full text-start">
+                <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
+                  <img src={line.image} alt={line.alt} loading="lazy" className={`aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03] md:aspect-[2/1] ${line.focal}`} />
+                </span>
+                <span className="block pt-5">
+                  <span className="block font-display text-xl font-bold tracking-tight text-[var(--ink)] transition group-hover:text-[#1b4b96] sm:text-2xl">{line.title}</span>
+                  <span className="mt-2 block max-w-md text-sm leading-6 text-[var(--dim)]">{line.desc}</span>
+                  <span className="mt-4 block text-[13px] font-semibold text-[#1b4b96]">{line.tags.join("  ·  ")}</span>
+                </span>
+              </button>
+            </Reveal>
           ))}
         </div>
       </section>
 
       <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead index="02" kicker={zh ? "产品中心" : "PRODUCT PORTFOLIO"} title={zh ? "主推电池 PACK 与储能产品" : "Featured Battery PACKs & Storage"} /><p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--dim)]">{copy.homeFeaturedSub}</p></div>{sectionLink(copy.viewAllProducts, () => go("products"))}</div>
-          <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">{featured.map((product, i) => <Reveal key={product.id} delay={i * 60}><ProductCard t={t} lang={lang} product={product} open={openProduct} compact /></Reveal>)}</div>
+          <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={zh ? "主要产品" : "Main Products"} /></div>{plainSectionLink(copy.viewAllProducts, () => go("products"))}</div>
+          <div className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2">
+            {featured.map((product, i) => {
+              const scene = featuredScenes[product.id];
+              const name = bi(product.name, lang);
+              return (
+                <Reveal key={product.id} delay={(i % 2) * 80}>
+                  <button type="button" onClick={() => openProduct(product.id)} aria-label={name} className="group block h-full w-full text-start">
+                    <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
+                      <img src={scene?.image ?? product.image.src} alt={scene?.alt ?? bi(product.image.alt, lang)} loading="lazy"
+                        className={`aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03] ${scene?.focal ?? ""}`} />
+                    </span>
+                    <span className="block pt-5">
+                      <span className="block font-display text-xl font-bold tracking-tight text-[var(--ink)] transition group-hover:text-[#1b4b96] sm:text-2xl">{name}</span>
+                      <span className="tnum mt-2 block font-display text-base font-bold text-[#1b4b96]">{scene?.spec ?? product.headline}</span>
+                      <span className="mt-2 block max-w-md text-sm leading-6 text-[var(--dim)]">{bi(product.tagline, lang)}</span>
+                    </span>
+                  </button>
+                </Reveal>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead index="03" kicker={t.applications} title={zh ? "从设备应用，找到对应电池方案" : "Start with your application"} /><p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--dim)]">{zh ? "按车辆、农机和储能场景进入对应产品，查看规格与定制选项。" : "Choose the equipment or energy application first, then open a relevant battery product to review specifications and customization options."}</p></div>{sectionLink(copy.viewAllApplications, () => go("solutions"))}</div>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {homeAreaLinks.map(({ areaIndex, productId }, i) => {
+        <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={zh ? "根据应用场景，匹配专业电池解决方案" : "Professional Battery Solutions Matched to Your Application"} /></div>{plainSectionLink(copy.viewAllApplications, () => go("solutions"))}</div>
+        <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
+          {homeAreaLinks.map(({ areaIndex, productId, image, focal, alt }, i) => {
             const area = AREAS[areaIndex]; const product = PRODUCTS.find((p) => p.id === productId);
             if (!area || !product) return null;
-            return <Reveal key={productId} delay={(i % 3) * 60}><button type="button" onClick={() => openProduct(product.id)} className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-white text-start transition hover:-translate-y-1 hover:shadow-lg">
-              <span className="relative block aspect-[16/10] w-full overflow-hidden bg-[#edf2f8]"><img src={area.image.src} alt={bi(area.image.alt, lang)} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" /></span>
-              <span className="flex flex-1 flex-col p-5"><span className="font-display text-lg font-bold text-[var(--ink)]">{bi(area.title, lang)}</span><span className="mt-2 text-sm leading-6 text-[var(--dim)]">{bi(area.text, lang)}</span><span className="mt-auto pt-5 text-xs font-bold text-[#1b4b96]">{(zh ? "查看匹配产品：" : "Matched product: ") + bi(product.name, lang)} ↗</span></span>
-            </button></Reveal>;
+            return (
+              <Reveal key={productId} delay={(i % 3) * 60}>
+                <button type="button" onClick={() => openProduct(product.id)} aria-label={bi(area.title, lang)} className="group block h-full w-full text-start">
+                  <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
+                    <img src={image} alt={alt} loading="lazy" className={`aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03] ${focal}`} />
+                  </span>
+                  <span className="block pt-5">
+                    <span className="block font-display text-xl font-bold tracking-tight text-[var(--ink)] transition group-hover:text-[#1b4b96]">{bi(area.title, lang)}</span>
+                    <span className="mt-2 block text-sm leading-6 text-[var(--dim)]">{bi(area.text, lang)}</span>
+                    <span className="mt-3 block text-[13px] font-semibold text-[#1b4b96]">{(zh ? "匹配产品：" : "Matched product: ") + bi(product.name, lang)}</span>
+                  </span>
+                </button>
+              </Reveal>
+            );
           })}
         </div>
       </section>
 
       <section className="bg-[var(--ink)] py-16 text-white sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
-          <div><SectionHead index="04" dark kicker="OEM / ODM" title={zh ? "按设备需求定制电池 PACK" : "Custom battery PACKs, built around your equipment"} />
-            <p className="mt-5 text-sm leading-7 text-white/70">{zh ? "提供从需求梳理、电芯与 BMS 选型、结构设计到样机验证和批量制造的工程协作。" : "Work with one engineering team from requirements and cell / BMS selection through mechanical design, prototype validation and production."}</p>
-            <button type="button" onClick={() => go("contact")} className="mt-7 rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] transition hover:bg-[#b8edf2]">{zh ? "提交定制需求" : "Submit your requirements"} ↗</button>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+            <SectionHead dark title={zh ? "按设备需求定制电池 PACK" : "Custom battery PACKs, built around your equipment"} />
+            <button type="button" onClick={() => go("contact")} className="shrink-0 rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] transition hover:bg-[#b8edf2]">{zh ? "提交定制需求" : "Submit your requirements"}</button>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">{copy.homeProcess.map((step, i) => <Reveal key={step.title} delay={i * 50}><div className="h-full rounded-lg border border-white/15 bg-white/[0.05] p-5"><span className="font-display text-sm font-bold tracking-[0.16em] text-[#70d8e6]">0{i + 1}</span><h3 className="mt-3 font-display text-lg font-bold">{step.title}</h3><p className="mt-2 text-sm leading-6 text-white/65">{step.text}</p></div></Reveal>)}</div>
-        </div></div>
-      </section>
-
-      <section className="bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="flex flex-wrap items-end justify-between gap-5"><div className="max-w-2xl"><SectionHead index="05" kicker={zh ? "制造与质量" : "ENGINEERING & QUALITY"} title={zh ? "从设计、仿真到生产测试" : "Engineering through manufacturing and testing"} /><p className="mt-3 text-sm leading-7 text-[var(--dim)]">{copy.aboutMfgSub}</p></div>{sectionLink(copy.viewManufacturing, () => go("manufacturing"))}</div>
-          <div className="mt-9 grid gap-5 lg:grid-cols-[1.1fr_0.9fr]"><div className="grid grid-cols-2 gap-3">
-            {[{ src: processCellTestImg, label: zh ? "电芯检测" : "Cell testing" }, { src: processStackingImg, label: zh ? "模组堆叠" : "Module stacking" }, { src: processLaserImg, label: zh ? "激光焊接" : "Laser welding" }, { src: processChargeImg, label: zh ? "充放电测试" : "Charge / discharge testing" }].map((item) => <div key={item.label} className="overflow-hidden rounded-lg bg-[#edf2f8]"><img src={item.src} alt={item.label} loading="lazy" className="aspect-[4/3] w-full object-cover" /><p className="px-3 py-2.5 text-xs font-semibold text-[var(--dim)]">{item.label}</p></div>)}
-          </div><div className="flex flex-col justify-center rounded-xl bg-[#f2f5f9] p-6 sm:p-8"><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1b4b96]">{zh ? "制造能力" : "MANUFACTURING CAPABILITY"}</p><div className="mt-5 space-y-5">{copy.aboutMfgPoints.map((point) => <div key={point.title} className="border-b border-[var(--border)] pb-4 last:border-0 last:pb-0"><h3 className="font-display text-base font-bold text-[var(--ink)]">{point.title}</h3><p className="mt-1.5 text-sm leading-6 text-[var(--dim)]">{point.text}</p></div>)}</div></div></div>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {copy.homeProcess.map((step, i) => (
+              <Reveal key={step.title} delay={i * 60} className={i === copy.homeProcess.length - 1 ? "sm:col-span-2 lg:col-span-1" : ""}>
+                <div className="h-full rounded-md bg-white/[0.05] p-6">
+                  <h3 className="font-display text-lg font-bold tracking-tight">{step.title}</h3>
+                  <p className="mt-2.5 text-sm leading-6 text-white/65">{step.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead index="06" kicker={t.cases} title={copy.homeCasesTitle} /><p className="mt-3 text-sm leading-7 text-[var(--dim)]">{zh ? "了解储能项目的系统构成与应用场景。" : "Explore selected deployments and the system configurations behind them."}</p></div>{sectionLink(copy.viewAllCases, () => go("cases"))}</div>
+        <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead index="06" kicker={t.cases} title={copy.homeCasesTitle} /></div>{sectionLink(copy.viewAllCases, () => go("cases"))}</div>
         <div className="mt-9 grid gap-5 md:grid-cols-2">{homeCases.map((item, i) => <Reveal key={item.title.en} delay={i * 70}><button type="button" onClick={() => go("cases")} className="group block w-full overflow-hidden rounded-xl border border-[var(--border)] bg-white text-start transition hover:shadow-lg">
-          <span className="block aspect-[16/9] overflow-hidden bg-[#edf2f8]"><img src={item.image.src} alt={bi(item.image.alt, lang)} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" /></span>
+          <span className="block aspect-[16/10] overflow-hidden bg-[#edf2f8]"><img src={item.image.src} alt={bi(item.image.alt, lang)} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" /></span>
           <span className="block p-5"><span className="block font-display text-xl font-bold text-[var(--ink)]">{bi(item.title, lang)}</span><span className="mt-2 block font-display text-lg font-bold text-[#1b4b96]">{item.scale}</span><span className="mt-2 block text-sm leading-6 text-[var(--dim)]">{bi(item.config, lang)}</span></span>
         </button></Reveal>)}</div>
       </section>
 
-      <section className="bg-[#f2f5f9] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="flex flex-wrap items-end justify-between gap-5"><div><SectionHead index="07" kicker={t.resources} title={zh ? "采购与工程评估常见问题" : "Questions from battery buyers and engineers"} /><p className="mt-3 text-sm leading-7 text-[var(--dim)]">{zh ? "先了解项目需求需要哪些参数，再与工程团队沟通。" : "Understand the information that helps scope a battery project before speaking with our engineering team."}</p></div>{sectionLink(zh ? "更多技术资料" : "More resources", () => go("resources"))}</div>
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="flex flex-wrap items-end justify-between gap-5"><div><SectionHead index="07" kicker={t.resources} title={zh ? "采购与工程评估常见问题" : "Questions from battery buyers and engineers"} /></div>{sectionLink(zh ? "更多技术资料" : "More resources", () => go("resources"))}</div>
           <div className="mt-8 grid gap-3 md:grid-cols-2">{copy.faq.slice(0, 4).map((item) => <details key={item.q} className="rounded-lg border border-[var(--border)] bg-white p-5"><summary className="cursor-pointer font-semibold text-[var(--ink)]">{item.q}</summary><p className="mt-3 text-sm leading-7 text-[var(--dim)]">{item.a}</p></details>)}</div>
         </div>
       </section>
@@ -585,8 +644,9 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
   );
 }
 
-/* ---------- about: redesigned as a manufacturer profile — page head,
-   factory photo with the company lead and mission, key figures, the two
+/* ---------- about: manufacturer profile — full-width factory photo with
+   the intro card floating on the right (moved from the home page),
+   key figures, the mission statement band, the two
    business lines with product imagery, manufacturing strength with selected
    process photos, the certificate wall, partnerships & customers, quote CTA.
    Full capacity / process / equipment detail stays on Manufacturing. ---------- */
@@ -609,8 +669,6 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [lightbox]);
-  const lead = copy.aboutIntro[0] ?? "";
-  const body = copy.aboutIntro[1] ?? "";
   const zh = lang.startsWith("zh");
   /* one representative product image per business line, plus a short index
      of that line's systems (full cards and spec tables live on Products) */
@@ -618,55 +676,32 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
   const lineHeroIds = ["vehicle-lfp-pack", "ess-261-liquid-cooled"];
   return (
     <main>
-      {/* page head: title and positioning, slogan & values alongside */}
+      {/* opening: full-width factory photo with a spacious intro card
+          floating on the right (moved here from the home page) */}
+      <section className="relative overflow-hidden bg-[var(--ink)]">
+        <img src={factoryBuildingImg} alt={copy.aboutFactoryCaption} loading="eager"
+          className="absolute inset-0 h-full w-full object-cover object-[30%_50%]" />
+        <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-52 sm:px-6 sm:py-20 lg:py-24">
+          <Reveal className="ms-auto max-w-xl">
+            <div className="rounded-md bg-white p-8 shadow-xl sm:p-11 lg:p-12">
+              <h1 className="font-display text-2xl font-bold leading-[1.15] tracking-tight text-[var(--ink)] sm:text-[32px]">{copy.aboutTitle}</h1>
+              <p className="mt-6 text-[17px] font-semibold leading-[1.75] text-[var(--ink)]">{copy.aboutPositioning}</p>
+              <p className="mt-5 text-[15px] leading-[1.9] text-[var(--dim)]">
+                {zh
+                  ? "公司位于安徽蚌埠禹会新型材料产业园，产品应用覆盖新能源农机、物流车、低速车、储能与特种装备，提供从电芯选型、系统集成到落地交付的一站式电池系统解决方案。"
+                  : "Based in the Yuhui New Material Industrial Park in Bengbu, Anhui, the company serves new-energy agricultural machinery, logistics and low-speed vehicles, energy storage and special equipment — one-stop, from cell selection and system integration to delivered, commissioned systems."}
+              </p>
+              <p className="mt-8 text-sm font-bold tracking-wide text-[#1b4b96]">
+                {zh ? "设计 · 仿真 · 制造 · 测试" : "Design · Simulation · Manufacturing · Testing"}
+              </p>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* key figures: one row of large numbers, separated by whitespace */}
       <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 sm:pt-20">
-          <div className="grid items-end gap-8 lg:grid-cols-12 lg:gap-14">
-            <Reveal className="lg:col-span-8">
-              <h1 className="font-display text-[40px] font-bold leading-[1.1] tracking-tight sm:text-[56px]">
-                {copy.aboutTitle}
-              </h1>
-              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--dim)] sm:text-xl sm:leading-relaxed">
-                {copy.aboutPositioning}
-              </p>
-            </Reveal>
-            <Reveal delay={80} className="lg:col-span-4">
-              <div className="lg:pb-1.5">
-                <p className="font-display text-base font-semibold leading-snug tracking-tight">{SLOGAN}</p>
-                <p className="mt-2.5 text-xs font-bold uppercase tracking-[0.22em] text-[#2456a6]">{copy.valuesLine}</p>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* first screen: factory photo beside the company lead + mission */}
-          <div className="mt-12 grid gap-10 sm:mt-16 lg:grid-cols-12 lg:gap-14">
-            <Reveal className="lg:col-span-7">
-              <figure>
-                <div className="overflow-hidden rounded-[6px]">
-                  <img src={factoryBuildingImg} alt={copy.aboutFactoryCaption}
-                    className="aspect-[16/10] w-full object-cover" loading="eager" />
-                </div>
-                <figcaption className="mt-3.5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                  <span className="text-sm font-semibold">{copy.aboutFactoryCaption}</span>
-                  <span className="text-sm text-[var(--dim)]">{zh ? ADDRESS_CN : ADDRESS_EN}</span>
-                </figcaption>
-              </figure>
-            </Reveal>
-            <Reveal delay={80} className="lg:col-span-5">
-              <p className="font-display text-[22px] font-semibold leading-[1.5] tracking-tight sm:text-2xl sm:leading-[1.45]">
-                {lead}
-              </p>
-              <p className="mt-6 leading-[1.85] text-[var(--dim)]">{body}</p>
-              <div className="mt-9 rounded-[6px] bg-[#eef3f9] p-6 sm:p-7">
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#2456a6]">{copy.missionTitle}</p>
-                <p className="font-display mt-3 text-lg font-semibold leading-[1.55] tracking-tight sm:text-xl sm:leading-[1.5]">
-                  {copy.mission}
-                </p>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* key figures: one row of large numbers, separated by whitespace */}
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <Reveal>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-9 py-14 sm:grid-cols-3 sm:py-16 lg:grid-cols-6 lg:gap-y-0">
               {copy.aboutFigures.map(([value, label]) => (
@@ -676,6 +711,29 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
                 </div>
               ))}
             </dl>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* mission: wide generated panorama (solar field, plant and ESS
+          cabinet at dusk) as a full-bleed background under a dark
+          gradient scrim that deepens on the copy side; large title and
+          a smaller statement, all left-aligned. The focal point shifts
+          on phones so the open sky sits behind the copy instead of the
+          cabinet, and the section grows with longer translations. */}
+      <section className="relative isolate overflow-hidden bg-[var(--ink)] text-white">
+        <img src={missionBackgroundImg} alt="" aria-hidden="true" loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover object-[36%_50%] sm:object-[62%_50%]" />
+        <div aria-hidden="true" className="absolute inset-0"
+          style={{ background: "linear-gradient(90deg, rgba(6,20,40,0.72) 0%, rgba(6,20,40,0.48) 42%, rgba(6,20,40,0.14) 72%, rgba(6,20,40,0.04) 100%), linear-gradient(180deg, rgba(6,20,40,0.30) 0%, rgba(6,20,40,0.18) 52%, rgba(6,20,40,0.48) 100%)" }} />
+        <div className="relative mx-auto flex min-h-[420px] max-w-7xl flex-col items-start justify-center px-4 py-20 text-left sm:min-h-[480px] sm:px-6 sm:py-24">
+          <Reveal>
+            <h2 className="font-display text-[34px] font-bold leading-[1.2] tracking-tight [text-shadow:0_2px_24px_rgba(6,20,40,0.55)] sm:text-[44px] lg:text-[48px]">{copy.missionTitle}</h2>
+          </Reveal>
+          <Reveal delay={80}>
+            <p className="mt-6 max-w-2xl text-[17px] leading-[1.9] text-white/85 [text-shadow:0_1px_16px_rgba(6,20,40,0.6)] sm:mt-7 sm:text-[19px]">
+              {copy.mission}
+            </p>
           </Reveal>
         </div>
       </section>
@@ -726,7 +784,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="min-w-64 flex-1">
-              <SectionHead title={copy.aboutMfgTitle} sub={copy.aboutMfgSub} />
+              <SectionHead title={copy.aboutMfgTitle} />
             </div>
             <Reveal delay={80}>
               <button type="button" onClick={() => go("manufacturing")}
@@ -773,7 +831,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
       {/* certifications: four certificates in a row, tap to enlarge */}
       <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SectionHead title={copy.certTitle} sub={copy.aboutCertSub} />
+          <SectionHead title={copy.certTitle} />
           <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
             {copy.aboutCerts.map((cert, i) => (
               <Reveal key={cert.name} delay={(i % 4) * 60}>
@@ -1006,7 +1064,7 @@ function SolutionsPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: Pa
     <main>
       <PageHead kicker={t.solutions} title={t.solutionsTitle} sub={t.solutionsSub} />
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-        <SectionHead index="01" kicker={t.applications} title={t.applicationsTitle} sub={t.applicationsSub} />
+        <SectionHead index="01" kicker={t.applications} title={t.applicationsTitle} />
         <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {AREAS.map((a, i) => (
             <Reveal key={a.title.en} delay={(i % 4) * 60}>
@@ -1075,7 +1133,7 @@ function ManufacturingPage({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-5">
-            <SectionHead index="01" kicker={t.manufacturing} title={copy.capacityTitle} sub={copy.capacityText} />
+            <SectionHead index="01" kicker={t.manufacturing} title={copy.capacityTitle} />
           </div>
           <Reveal delay={80} className="lg:col-span-7">
             <dl className="grid grid-cols-2">
@@ -1093,7 +1151,7 @@ function ManufacturingPage({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p
       {/* 02 inside the PACK line: all eight process steps */}
       <section className="bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SectionHead index="02" kicker={t.manufacturing} title={copy.lineGalleryTitle} sub={copy.lineGallerySub} />
+          <SectionHead index="02" kicker={t.manufacturing} title={copy.lineGalleryTitle} />
           <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
             {PROCESS_PHOTOS.map(([src, captionIndex], i) => {
               const caption = copy.processCaptions[captionIndex] ?? "";
@@ -1310,7 +1368,7 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
     <section className="bg-[var(--ink-2)] py-20 text-white sm:py-24">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.25fr]">
         <div>
-          <SectionHead dark kicker={t.contact} title={t.quoteTitle} sub={t.quoteSub} />
+          <SectionHead dark kicker={t.contact} title={t.quoteTitle} />
           <Reveal delay={100}>
             <ul className="mt-9 space-y-4 text-sm text-white/75">
               <li className="flex items-center gap-3"><span className="h-px w-4 shrink-0 bg-[var(--volt)]" aria-hidden="true" />{t.heroResponse}</li>
