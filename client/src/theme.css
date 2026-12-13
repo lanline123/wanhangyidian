@@ -66,3 +66,41 @@ body { font-family: var(--font-body); background: var(--bg); color: var(--text);
 ::selection {
   background: color-mix(in srgb, var(--volt) 24%, transparent);
 }
+
+/* Home hero slideshow: scene photos are composed with the product on the
+   right and open sky on the left, so the focal point sits right of center
+   and the scrim darkens only the copy side. On phones the crop tightens
+   further right so the product survives, and copy anchors to the bottom. */
+.hero-slide-img { object-position: var(--focal-mobile, 70%) 50%; }
+[dir="rtl"] .hero-slide-img { object-position: calc(100% - var(--focal-mobile, 70%)) 50%; }
+.hero-scrim {
+  background: linear-gradient(to top, rgba(6, 20, 40, 0.88) 0%, rgba(6, 20, 40, 0.64) 46%, rgba(6, 20, 40, 0.24) 76%, rgba(6, 20, 40, 0.06) 100%);
+}
+@media (min-width: 640px) {
+  .hero-slide-img { object-position: var(--focal-desktop, 60%) 50%; }
+  [dir="rtl"] .hero-slide-img { object-position: calc(100% - var(--focal-desktop, 60%)) 50%; }
+  .hero-scrim {
+    background:
+      linear-gradient(90deg, rgba(6, 20, 40, 0.80) 0%, rgba(6, 20, 40, 0.58) 34%, rgba(6, 20, 40, 0.16) 60%, rgba(6, 20, 40, 0) 78%),
+      linear-gradient(to top, rgba(6, 20, 40, 0.45) 0%, rgba(6, 20, 40, 0) 34%);
+  }
+  [dir="rtl"] .hero-scrim {
+    background:
+      linear-gradient(270deg, rgba(6, 20, 40, 0.80) 0%, rgba(6, 20, 40, 0.58) 34%, rgba(6, 20, 40, 0.16) 60%, rgba(6, 20, 40, 0) 78%),
+      linear-gradient(to top, rgba(6, 20, 40, 0.45) 0%, rgba(6, 20, 40, 0) 34%);
+  }
+}
+@keyframes hero-text-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-text-in { animation: hero-text-in 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes hero-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.hero-progress { animation: hero-progress linear both; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-text-in { animation: none; }
+  .hero-progress { animation: none; }
+}

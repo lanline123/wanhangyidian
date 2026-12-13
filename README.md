@@ -8,7 +8,7 @@
 
 多页面结构，每页一个重点：
 
-- **首页** — 主视觉幻灯片轮播（储能电站航拍、屋顶光伏户储两张图，5 秒淡入淡出自动轮播，底部细线可点击切换，悬停 / 键盘聚焦暂停，`prefers-reduced-motion` 时不自动播放）、关键数字与资质、主推产品、应用领域入口、五步交付简版、精选案例、询价入口
+- **首页** — 产品导向结构：三张场景图幻灯片轮播（车用动力电池系统、工商业储能、户用储能，统一固定高度 560 / 600 / 640px 不随图片跳动，图上只留标题、副标题——字号自适应各保持一行——与获取报价 / 查看产品，底部细进度线可点击切换，悬停 / 键盘聚焦暂停，`prefers-reduced-motion` 时不自动播放）、双业务线、主推产品、应用卡直达对应产品、OEM / ODM 定制流程、制造与质量、精选案例、FAQ / 资源、询价入口；产能 / 厂房面积 / 专利 / 认证等数字资质只在关于我们与制造与质量页展示，首页不放
 - **关于我们** — 公司介绍与使命、关键数字、动力 / 储能双业务、制造实力、证书、战略合作
 - **产品中心** — 10 款产品、5 大分类，支持按名称 / 型号 / 规格搜索（覆盖规格表中的电压、容量、电量、尺寸等，显示结果数）；详情页含规格表（额定电压 V、额定容量 Ah、额定能量 kWh 分列）
 - **直达链接** — hash 路由（`#/page`、`#/product/<id>`、`#/article/<id>`、`#/admin`），可直接打开、分享，支持浏览器前进 / 后退；产品与文章详情同步页面标题、描述与 Open Graph 元信息，首页含 robots / OG / Twitter Card 元信息
@@ -98,7 +98,7 @@ bun run build       # 构建服务端 actions 与客户端静态产物
 1. **替换 `@hatch/space-sdk`**：该包不在 npm 公开 registry，`bun install` 在外部环境会因本地文件路径不存在而失败。需将其替换为等价实现：客户端的 action RPC 与 QueryClient（`client/src/api.ts`、`client/src/main.tsx`）、服务端的 `defineAction` / `ctx.db` / 站长身份（`server/src/actions.ts`）、客户端构建（`client/build.mjs` 的 `buildClient`，可用 Vite 等替代）。
 2. **后端与数据库**：自建 HTTP 服务承载询价 / 文章接口，SQLite 可沿用 `drizzle/` 迁移建表；后台必须加登录鉴权（现实现依赖运行时的站长身份判断，独立部署不可裸奔），询价含访客个人信息，接口与数据库文件不得公开。
 3. **IP 语言匹配**：现实现由浏览器请求 `https://api.country.is/` 取国家码；正式部署建议改用 CDN / 反向代理的国家头（如 Cloudflare `CF-IPCountry`），并在隐私政策中说明。
-4. **图片授权**：产品 / 应用 / 案例 / 工艺 / 证书图来自企业简介与公司提供素材；关于我们厂房图（`client/src/assets/about/factory-building-new.jpg`）与首页幻灯片两张图（`client/src/assets/hero/slide-ess-solar-farm.jpg` 储能电站航拍、`client/src/assets/hero/slide-residential-solar.jpg` 屋顶光伏户储）均为公司提供。此前首页的搜索引擎产线图已移除，不再随源码导出；正式对外发布前仍建议逐张确认图片的商用授权并保留记录。
+4. **图片授权**：产品 / 应用 / 案例 / 工艺 / 证书图来自企业简介与公司提供素材；关于我们厂房图（`client/src/assets/about/factory-building-new.jpg`）与首页幻灯片三张场景图（`client/src/assets/hero/slide-vehicle-pack.jpg` 车用、`slide-ci-ess.jpg` 工商业储能、`slide-residential-ess.jpg` 户储）均为公司提供，另保留此前两张场景图文件（`slide-ess-solar-farm.jpg`、`slide-residential-solar.jpg`）备用。此前首页的搜索引擎产线图已移除，不再随源码导出；正式对外发布前仍建议逐张确认图片的商用授权并保留记录。
 5. **环境变量与密钥**：本站源码不含任何密钥；独立部署新增的密钥只放 `.env`（已在 `.gitignore` 中忽略），不要提交进仓库。
 6. **域名与 SEO**：已含 robots / Open Graph / Twitter Card 元信息与 hash 路由直达链接；独立部署时仍需补 sitemap、各语言 hreflang，并考虑 SSR / 预渲染（hash 路由的 SEO 完整度依赖服务端渲染）。
 

@@ -555,7 +555,6 @@ export interface PageCopy {
   valuesLine: string;
   homeBusinessTitle: string;
   homeBusiness: { title: string; text: string; category: CatKey }[];
-  homeFigures: [string, string][];
   homeFeaturedSub: string;
   homeCtaTitle: string;
   viewAllProducts: string;
@@ -635,12 +634,6 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
         text: "Commercial & industrial liquid-cooled systems, PV-storage-charging units, residential storage, and mobile & emergency power for sites and base stations.",
         category: "catCommercial",
       },
-    ],
-    homeFigures: [
-      ["400", "PACKs per day standard capacity"],
-      ["6,137 m²", "Manufacturing plant"],
-      ["11", "Patented technologies"],
-      ["2024.08", "Founded in Bengbu, Anhui"],
     ],
     homeFeaturedSub: "Representative systems from the current range. Open a product for its full specification table.",
     homeCtaTitle: "Have a vehicle, site or storage project in mind?",
@@ -813,12 +806,6 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
         text: "工商液冷储能、光储充一体机、户用储能，以及工地与基站用移动、应急电源。",
         category: "catCommercial",
       },
-    ],
-    homeFigures: [
-      ["400 套/天", "PACK 标准产能"],
-      ["6,137 m²", "厂房面积"],
-      ["11 项", "专利技术"],
-      ["2024.08", "成立于安徽蚌埠"],
     ],
     homeFeaturedSub: "当前产品线代表系统，点开产品查看完整规格表。",
     homeCtaTitle: "有车辆、站点或储能项目？",

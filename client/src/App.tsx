@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiResponse } from "./api";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
@@ -29,6 +29,9 @@ import certIatfImg from "./assets/about/certificate-iatf.png";
 import certIso9001Img from "./assets/about/certificate-1.png";
 import certIso14001Img from "./assets/about/certificate-2.png";
 import certIso45001Img from "./assets/about/certificate-3.png";
+import heroVehicleImg from "./assets/hero/slide-vehicle-pack.jpg";
+import heroCiEssImg from "./assets/hero/slide-ci-ess.jpg";
+import heroResidentialImg from "./assets/hero/slide-residential-ess.jpg";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -341,20 +344,78 @@ function QuoteCta({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p: Page) =
   );
 }
 
-/* ---------- home hero slideshow: add or remove slides here ---------- */
-const HOME_HERO_SLIDES: { productId: string; kicker: BiText; title: BiText; subtitle: BiText }[] = [
-  { productId: "vehicle-lfp-pack", kicker: { en: "POWER BATTERY PACK", zh: "动力电池 PACK" }, title: { en: "Battery systems engineered for mobility", zh: "面向移动设备的电池系统" }, subtitle: { en: "Vehicle LFP battery packs designed around your platform, operating conditions and integration requirements.", zh: "围绕整车平台、运行工况与集成要求，提供车用磷酸铁锂电池 PACK 方案。" } },
-  { productId: "residential-storage", kicker: { en: "RESIDENTIAL ENERGY STORAGE", zh: "户用储能电池" }, title: { en: "Reliable energy storage for the home", zh: "为家庭能源提供可靠储备" }, subtitle: { en: "Wall-mounted and floor-standing 5 / 10 / 16 kWh battery systems for residential solar and backup power.", zh: "覆盖 5 / 10 / 16 kWh 壁挂与落地产品，适配户用光伏与家庭备电场景。" } },
-  { productId: "ess-261-liquid-cooled", kicker: { en: "COMMERCIAL & INDUSTRIAL STORAGE", zh: "工商业储能系统" }, title: { en: "Storage solutions built for demanding sites", zh: "面向复杂工商业场景的储能方案" }, subtitle: { en: "Explore the 261 kWh liquid-cooled system and integrated battery solutions for commercial and industrial projects.", zh: "了解 261 kWh 液冷储能系统及面向工商业项目的电池系统方案。" } },
+/* ---------- home hero slideshow: fixed-height frame (560/600/640px), images object-cover
+   so slide switches never change the height; overlay is title + subtitle + quote only ---------- */
+const HOME_HERO_SLIDES: {
+  productId: string; image: string; alt: BiText; tab: BiText;
+  title: BiText; subtitle: BiText;
+  focalDesktop: string; focalMobile: string;
+}[] = [
+  { productId: "vehicle-lfp-pack", image: heroVehicleImg,
+    alt: { en: "Electric vehicle charging beside a vehicle battery pack", zh: "电动车充电与车用动力电池包" },
+    tab: { en: "Vehicle Power", zh: "车用动力" },
+    title: { en: "Vehicle Power Battery Systems", zh: "车用动力电池系统" }, subtitle: { en: "Vehicle LFP battery packs designed around your platform, operating conditions and integration requirements.", zh: "围绕整车平台、运行工况与集成要求，提供车用磷酸铁锂电池 PACK 方案。" },
+    focalDesktop: "60%", focalMobile: "74%" },
+  { productId: "ess-261-liquid-cooled", image: heroCiEssImg,
+    alt: { en: "Commercial and industrial energy storage cabinet at a solar-powered factory", zh: "工厂园区光伏与工商业储能柜" },
+    tab: { en: "C&I Storage", zh: "工商业储能" },
+    title: { en: "Storage solutions built for demanding sites", zh: "面向复杂工商业场景的储能方案" }, subtitle: { en: "Liquid-cooled storage systems and integrated battery solutions for commercial and industrial projects.", zh: "液冷储能系统及面向工商业项目的电池系统方案。" },
+    focalDesktop: "62%", focalMobile: "82%" },
+  { productId: "residential-storage", image: heroResidentialImg,
+    alt: { en: "Wall-mounted residential battery beside a solar-roof home", zh: "别墅屋顶光伏与壁挂户用储能电池" },
+    tab: { en: "Residential Storage", zh: "户用储能" },
+    title: { en: "Reliable energy storage for the home", zh: "为家庭能源提供可靠储备" }, subtitle: { en: "Wall-mounted and floor-standing battery systems for residential solar and backup power.", zh: "壁挂与落地户用储能产品，适配户用光伏与家庭备电场景。" },
+    focalDesktop: "64%", focalMobile: "86%" },
 ];
+const HERO_SLIDE_MS = 6500;
+
+/* One-line fit: measure the text at maxPx and shrink the font just enough to
+   keep it on a single line; below minPx (long copy on a phone) allow wrapping
+   instead of shrinking further. Re-fits on text change and container resize. */
+function useOneLineFit(text: string, maxPx: number, minPx: number) {
+  const ref = useRef<HTMLElement | null>(null);
+  const [fit, setFit] = useState<{ fontSize: number; wrap: boolean }>({ fontSize: maxPx, wrap: false });
+  const fitRef = useRef(fit);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      el.style.whiteSpace = "nowrap";
+      el.style.fontSize = `${maxPx}px`;
+      const avail = el.clientWidth;
+      const need = el.scrollWidth;
+      let next: { fontSize: number; wrap: boolean };
+      if (!avail || need <= avail) {
+        next = { fontSize: maxPx, wrap: false };
+      } else {
+        const scaled = Math.floor(((maxPx * avail) / need) * 10) / 10;
+        next = scaled >= minPx ? { fontSize: scaled, wrap: false } : { fontSize: minPx, wrap: true };
+      }
+      if (next.fontSize !== fitRef.current.fontSize || next.wrap !== fitRef.current.wrap) {
+        fitRef.current = next;
+        setFit(next);
+      } else {
+        el.style.fontSize = `${next.fontSize}px`;
+        el.style.whiteSpace = next.wrap ? "normal" : "nowrap";
+      }
+    };
+    measure();
+    const parent = el.parentElement;
+    if (!parent || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(parent);
+    return () => observer.disconnect();
+  }, [text, maxPx, minPx]);
+  return { ref, style: { fontSize: `${fit.fontSize}px`, whiteSpace: fit.wrap ? "normal" : "nowrap" } as CSSProperties };
+}
 
 function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go: (p: Page) => void; openProduct: (id: string) => void }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const zh = lang.startsWith("zh");
-  const slide = HOME_HERO_SLIDES[index];
-  const product = PRODUCTS.find((p) => p.id === slide.productId);
+  const slide = HOME_HERO_SLIDES[index] ?? HOME_HERO_SLIDES[0];
+  const product = slide ? PRODUCTS.find((p) => p.id === slide.productId) : undefined;
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(media.matches);
@@ -364,47 +425,57 @@ function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go
   }, []);
   useEffect(() => {
     if (paused || reducedMotion) return;
-    const timer = window.setInterval(() => setIndex((current) => (current + 1) % HOME_HERO_SLIDES.length), 6500);
+    const timer = window.setInterval(() => setIndex((current) => (current + 1) % HOME_HERO_SLIDES.length), HERO_SLIDE_MS);
     return () => window.clearInterval(timer);
-  }, [paused, reducedMotion]);
-  if (!product) return null;
+  }, [paused, reducedMotion, index]);
+  const titleFit = useOneLineFit(slide ? bi(slide.title, lang) : "", 52, 22);
+  const subtitleFit = useOneLineFit(slide ? bi(slide.subtitle, lang) : "", 18, 13);
+  if (!slide || !product) return null;
   return (
-    <section className="relative isolate overflow-hidden bg-[var(--ink)] text-white" role="region"
+    <section className="relative isolate h-[560px] overflow-hidden bg-[var(--ink)] text-white sm:h-[600px] lg:h-[640px]" role="region"
       aria-roledescription="carousel" aria-label={zh ? "万航益电核心电池产品" : "Universal Aerial Power battery solutions"}
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}>
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_48%,rgba(18,165,189,0.24),transparent_42%),linear-gradient(115deg,#07172e_0%,#102b50_62%,#163e67_100%)]" />
-      <div className="relative mx-auto grid min-h-[620px] max-w-7xl items-center gap-8 px-4 pb-20 pt-16 sm:px-6 sm:pb-24 lg:min-h-[650px] lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:pt-20">
-        <div className="relative z-10 max-w-2xl">
-          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#6bd3e2]"><span className="h-px w-8 bg-[#6bd3e2]" />{bi(slide.kicker, lang)}</p>
-          <p className="mt-7 text-sm font-semibold tracking-wide text-white/65">UNIVERSAL AERIAL POWER</p>
-          <h1 className="mt-4 max-w-[13ch] font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.65rem]">{bi(slide.title, lang)}</h1>
-          <p className="mt-6 max-w-xl text-base leading-8 text-white/75 sm:text-lg">{bi(slide.subtitle, lang)}</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <button type="button" onClick={() => openProduct(product.id)} className="rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] transition hover:bg-[#b8edf2]">{zh ? "查看产品规格" : "Explore this product"}</button>
-            <button type="button" onClick={() => go("contact")} className="rounded-md border border-white/35 px-6 py-3.5 text-sm font-bold text-white transition hover:border-white hover:bg-white/10">{t.getQuote}</button>
-          </div>
-          <p className="mt-8 text-sm font-semibold text-white/65"><span className="text-white">{product.headline}</span><span className="mx-2 text-white/30">·</span>{zh ? "查看技术参数与定制选项" : "Technical specifications and customization"}</p>
-        </div>
-        <div className="relative flex min-h-[300px] items-center justify-center sm:min-h-[390px] lg:min-h-[470px]">
-          <div className="absolute inset-4 rounded-full bg-[#38b8d0]/10 blur-3xl" />
-          <div className="relative flex h-[300px] w-full items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] p-5 shadow-2xl shadow-black/20 backdrop-blur-sm sm:h-[390px] lg:h-[450px]">
-            <img key={product.id} src={product.image.src} alt={bi(product.image.alt, lang)} fetchPriority="high" className="max-h-full w-full object-contain drop-shadow-[0_24px_32px_rgba(0,0,0,0.32)]" />
-            <div className="absolute bottom-4 left-4 rounded-md border border-white/15 bg-[#07172e]/75 px-4 py-2 text-xs font-semibold tracking-wide text-white/85 backdrop-blur">{bi(product.name, lang)}</div>
+      {HOME_HERO_SLIDES.map((item, i) => (
+        <img key={item.productId} src={item.image} alt={i === index ? bi(item.alt, lang) : ""} aria-hidden={i !== index}
+          fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "eager"}
+          className="hero-slide-img pointer-events-none absolute inset-0 h-full w-full object-cover"
+          style={{
+            "--focal-desktop": item.focalDesktop, "--focal-mobile": item.focalMobile,
+            opacity: i === index ? 1 : 0,
+            transform: !reducedMotion && i === index ? "scale(1.06)" : "scale(1)",
+            transformOrigin: `${item.focalDesktop} 55%`,
+            transition: reducedMotion ? "none" : `opacity 1100ms ease, transform ${HERO_SLIDE_MS}ms linear`,
+          } as CSSProperties} />
+      ))}
+      <div className="hero-scrim pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div className="relative mx-auto flex h-full max-w-7xl items-end px-4 pb-24 pt-16 sm:items-center sm:px-6 sm:pb-28">
+        <div key={index} className="w-full max-w-4xl">
+          <h1 ref={(el) => { titleFit.ref.current = el; }} style={titleFit.style} className="hero-text-in font-display font-bold leading-[1.15] tracking-tight [text-shadow:0_2px_24px_rgba(6,20,40,0.45)]">{bi(slide.title, lang)}</h1>
+          <p ref={(el) => { subtitleFit.ref.current = el; }} style={{ ...subtitleFit.style, animationDelay: "120ms" }} className="hero-text-in mt-5 leading-8 text-white/85 [text-shadow:0_1px_16px_rgba(6,20,40,0.5)]">{bi(slide.subtitle, lang)}</p>
+          <div className="hero-text-in mt-8 flex flex-wrap gap-3" style={{ animationDelay: "240ms" }}>
+            <button type="button" onClick={() => go("contact")} className="rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] shadow-lg shadow-black/20 transition hover:bg-[#b8edf2]">{t.getQuote}</button>
+            <button type="button" onClick={() => openProduct(product.id)} className="rounded-md border border-white/50 bg-[#061428]/25 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-[2px] transition hover:border-white hover:bg-white/10">{zh ? "查看产品" : "View product"}</button>
           </div>
         </div>
       </div>
-      <div className="absolute inset-x-0 bottom-5 z-20">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2" role="group" aria-label={zh ? "选择首页主视觉" : "Choose featured product"}>
+      <div className="absolute inset-x-0 bottom-0 z-20">
+        <div className="mx-auto flex max-w-7xl px-4 pb-5 sm:px-6 sm:pb-7">
+          <div className="flex items-end gap-3" role="group" aria-label={zh ? "选择首页主视觉" : "Choose featured product"}>
             {HOME_HERO_SLIDES.map((item, i) => (
-              <button key={item.productId} type="button" onClick={() => setIndex(i)} aria-label={(zh ? "第" : "Slide ") + (i + 1) + (zh ? "张" : "")} aria-current={i === index} className="flex h-8 items-center">
-                <span className={"block h-[3px] rounded-full transition-all " + (i === index ? "w-10 bg-white" : "w-6 bg-white/35 hover:bg-white/70")} />
+              <button key={item.productId} type="button" onClick={() => setIndex(i)}
+                aria-label={(zh ? "第" : "Slide ") + (i + 1) + (zh ? "张：" : ": ") + bi(item.tab, lang)} aria-current={i === index}
+                className="group flex min-h-11 items-end">
+                <span className={"block h-[3px] overflow-hidden rounded-full transition-all " + (i === index ? "w-14 bg-white/30 sm:w-20" : "w-8 bg-white/30 group-hover:bg-white/50 sm:w-10")}>
+                  {i === index && (
+                    <span key={index} className="hero-progress block h-full w-full origin-left rounded-full bg-white"
+                      style={{ animationDuration: `${HERO_SLIDE_MS}ms`, animationPlayState: paused || reducedMotion ? "paused" : "running" }} />
+                  )}
+                </span>
               </button>
             ))}
           </div>
-          <span className="text-xs font-semibold tracking-[0.16em] text-white/55">0{index + 1} <span className="mx-1">/</span> 0{HOME_HERO_SLIDES.length}</span>
         </div>
       </div>
     </section>
@@ -432,17 +503,6 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
   return (
     <main>
       <HomeHero t={t} lang={lang} go={go} openProduct={openProduct} />
-      <section className="border-b border-[var(--border)] bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          <dl className="grid grid-cols-2 gap-y-6 lg:grid-cols-4 lg:gap-y-0">
-            {copy.homeFigures.map(([value, label]) => <div key={label} className="border-s-[3px] border-[#12a5bd] ps-4 sm:ps-6"><dd className="tnum font-display text-2xl font-bold text-[var(--ink)] sm:text-[30px]">{value}</dd><dt className="mt-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">{label}</dt></div>)}
-          </dl>
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--border)] pt-4 text-xs font-semibold text-[var(--dim)]">
-            <span>{copy.aboutCerts.map((c) => c.name).join("  ·  ")}</span>
-            <button type="button" onClick={() => go("manufacturing")} className="font-bold text-[#1b4b96] hover:underline">{copy.viewManufacturing} ↗</button>
-          </div>
-        </div>
-      </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="max-w-2xl">
@@ -1822,10 +1882,10 @@ export function App() {
         ? `${BRAND} ${BRAND_CN} — Power Batteries & Energy Storage`
         : `${pageLabel[page]} · ${BRAND}`;
     const descriptions: Record<Page, string> = {
-      home: "Universal Aerial Power manufactures custom lithium battery packs and energy storage systems for industrial, mobility and renewable energy applications.",
+      home: "Universal Aerial Power manufactures custom lithium battery packs and energy storage systems for vehicle, industrial and renewable energy applications.",
       about: "Learn about Universal Aerial Power, our battery engineering capabilities, manufacturing facilities, quality systems and certifications.",
       products: "Explore custom lithium battery packs, energy storage cabinets and battery solutions from Universal Aerial Power.",
-      solutions: "Discover battery and energy storage solutions for commercial and industrial storage, solar charging, mobility and off-grid applications.",
+      solutions: "Discover battery and energy storage solutions for commercial and industrial storage, solar charging, vehicle and off-grid applications.",
       manufacturing: "Explore Universal Aerial Power manufacturing processes, testing capabilities, quality control and battery production facilities.",
       cases: "Review energy storage and battery application projects delivered by Universal Aerial Power.",
       resources: "Read company news, technical insights and battery energy storage resources from Universal Aerial Power.",
