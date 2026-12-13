@@ -38,6 +38,24 @@ type Inquiry = ApiResponse<typeof api, "listInquiries">["inquiries"][number];
 type Page = "home" | "about" | "products" | "solutions" | "manufacturing" | "cases" | "resources" | "contact";
 type View = { kind: Page } | { kind: "product"; id: string } | { kind: "article"; id: number } | { kind: "admin" };
 
+const PAGE_ROUTES: Page[] = ["home", "about", "products", "solutions", "manufacturing", "cases", "resources", "contact"];
+function viewFromHash(): View {
+  const route = decodeURIComponent(window.location.hash.replace(/^#\/?/, ""));
+  if (!route || route === "home") return { kind: "home" };
+  if (route === "admin") return { kind: "admin" };
+  const [kind, rawId] = route.split("/");
+  if (kind === "product" && rawId) return { kind: "product", id: rawId };
+  if (kind === "article" && rawId && /^\d+$/.test(rawId)) return { kind: "article", id: Number(rawId) };
+  if (PAGE_ROUTES.includes(route as Page)) return { kind: route as Page };
+  return { kind: "home" };
+}
+function hashFromView(view: View): string {
+  if (view.kind === "home") return "#/";
+  if (view.kind === "product") return `#/product/${encodeURIComponent(view.id)}`;
+  if (view.kind === "article") return `#/article/${view.id}`;
+  return `#/${view.kind}`;
+}
+
 const LANG_STORAGE_KEY = "uap-lang";
 const LEGACY_LANG_STORAGE_KEY = "voltpack-lang"; // pre-brand-rename key, read once for migration
 
@@ -1646,10 +1664,23 @@ function Admin({ back }: { back: () => void }) {
 export function App() {
   const { lang, setLang, t } = useLanguage();
   const copy = pageCopy(lang);
-  const [view, setView] = useState<View>({ kind: "home" });
+  const [view, setView] = useState<View>(() => viewFromHash());
   const [productCategory, setProductCategory] = useState<CatKey | "all">("all");
   const [prefill, setPrefill] = useState("");
   const [showStickyCta, setShowStickyCta] = useState(false);
+  useEffect(() => {
+    const syncViewFromUrl = () => setView(viewFromHash());
+    window.addEventListener("popstate", syncViewFromUrl);
+    window.addEventListener("hashchange", syncViewFromUrl);
+    return () => {
+      window.removeEventListener("popstate", syncViewFromUrl);
+      window.removeEventListener("hashchange", syncViewFromUrl);
+    };
+  }, []);
+  useEffect(() => {
+    const nextHash = hashFromView(view);
+    if (window.location.hash !== nextHash) window.history.pushState(null, "", nextHash);
+  }, [view]);
   useEffect(() => {
     const onScroll = () => setShowStickyCta(window.scrollY > 700);
     onScroll();
@@ -1677,9 +1708,26 @@ export function App() {
     manufacturing: t.manufacturing, cases: t.cases, resources: t.resources, contact: t.contact,
   };
   useEffect(() => {
-    document.title = page === "home" || page === "other"
+    const title = page === "home" || page === "other"
       ? `${BRAND} ${BRAND_CN} — Power Batteries & Energy Storage`
       : `${pageLabel[page]} · ${BRAND}`;
+    const descriptions: Record<Page, string> = {
+      home: "Universal Aerial Power manufactures custom lithium battery packs and energy storage systems for industrial, mobility and renewable energy applications.",
+      about: "Learn about Universal Aerial Power, our battery engineering capabilities, manufacturing facilities, quality systems and certifications.",
+      products: "Explore custom lithium battery packs, energy storage cabinets and battery solutions from Universal Aerial Power.",
+      solutions: "Discover battery and energy storage solutions for commercial and industrial storage, solar charging, mobility and off-grid applications.",
+      manufacturing: "Explore Universal Aerial Power manufacturing processes, testing capabilities, quality control and battery production facilities.",
+      cases: "Review energy storage and battery application projects delivered by Universal Aerial Power.",
+      resources: "Read company news, technical insights and battery energy storage resources from Universal Aerial Power.",
+      contact: "Contact Universal Aerial Power for custom battery pack engineering, energy storage solutions and project quotations.",
+    };
+    document.title = title;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = descriptions[page === "other" ? "home" : page];
+    const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
+    if (ogTitle) ogTitle.content = title;
+    const ogDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
+    if (ogDescription) ogDescription.content = descriptions[page === "other" ? "home" : page];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, lang]);
   const dir = langMeta(lang).dir;
