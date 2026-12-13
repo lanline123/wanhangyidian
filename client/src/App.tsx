@@ -1451,7 +1451,11 @@ function downloadInquiryCsv(rows: Inquiry[]) {
     ["预估数量", "quantity"], ["留言", "message"], ["语言", "locale"],
     ["状态", "status"], ["提交时间", "createdAt"],
   ];
-  const escape = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+  const escape = (value: unknown) => {
+    const raw = String(value ?? "");
+    const safe = /^[\\s]*[=+\\-@]/.test(raw) ? `\'${raw}` : raw;
+    return `"${safe.replace(/"/g, \'""\')}"`;
+  };
   const csv = ["\uFEFF" + columns.map(([label]) => escape(label)).join(","), ...rows.map((row) =>
     columns.map(([, key]) => escape(row[key])).join(","))].join("\r\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
