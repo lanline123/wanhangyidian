@@ -344,7 +344,7 @@ footer a:hover { opacity: .82; }
 
 /* Manufacturing: photography and capability figures. */
 .page-manufacturing figure > div,
-.page-manufacturing img.rounded-\\[6px\\] {
+.page-manufacturing img[class~="rounded-[6px]"] {
   overflow: hidden; border-radius: 12px; background: #edf2f8;
 }
 .page-manufacturing figure img,
