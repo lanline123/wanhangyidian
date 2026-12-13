@@ -6,22 +6,22 @@
 
 // Real product / application / case photos extracted from the company
 // profile (A06.pdf) supplied by the owner; copied into client assets.
-import vehiclePackImg from "./assets/products/vehicle-pack.png";
-import vehiclePack2Img from "./assets/products/vehicle-pack-2.png";
-import starterBatteryImg from "./assets/products/starter-battery.png";
-import mowerPackImg from "./assets/products/mower-pack.png";
-import tractorPackImg from "./assets/products/tractor-pack.png";
-import ess261CabinetImg from "./assets/products/ess-261-cabinet.png";
-import pvEssIntegratedImg from "./assets/products/pv-ess-integrated.png";
-import essInternalImg from "./assets/products/ess-internal.png";
-import mobileEssImg from "./assets/products/mobile-ess.png";
-import mobileEss2Img from "./assets/products/mobile-ess-2.png";
-import baseStationImg from "./assets/products/base-station.png";
-import baseStation2Img from "./assets/products/base-station-2.png";
-import residential5Img from "./assets/products/residential-5kwh.png";
-import residential10Img from "./assets/products/residential-10kwh.png";
-import residential16Img from "./assets/products/residential-16kwh.png";
-import residentialWallImg from "./assets/products/residential-wall.png";
+import vehiclePackImg from "./assets/products/vehicle-pack.jpg";
+import vehiclePack2Img from "./assets/products/vehicle-pack-2.jpg";
+import starterBatteryImg from "./assets/products/starter-battery.jpg";
+import mowerPackImg from "./assets/products/mower-pack.jpg";
+import tractorPackImg from "./assets/products/tractor-pack.jpg";
+import ess261CabinetImg from "./assets/products/ess-261-cabinet.jpg";
+import pvEssIntegratedImg from "./assets/products/pv-ess-integrated.jpg";
+import essInternalImg from "./assets/products/ess-internal.jpg";
+import mobileEssImg from "./assets/products/mobile-ess.jpg";
+import mobileEss2Img from "./assets/products/mobile-ess-2.jpg";
+import baseStationImg from "./assets/products/base-station.jpg";
+import baseStation2Img from "./assets/products/base-station-2.jpg";
+import residential5Img from "./assets/products/residential-5kwh.jpg";
+import residential10Img from "./assets/products/residential-10kwh.jpg";
+import residential16Img from "./assets/products/residential-16kwh.jpg";
+import residentialWallImg from "./assets/products/residential-wall.jpg";
 import appTractorImg from "./assets/applications/tractor.png";
 import appMowerImg from "./assets/applications/mower-vehicle.png";
 import appTrucksImg from "./assets/applications/trucks.png";
@@ -541,8 +541,8 @@ export const CASES: CaseStudy[] = [
     partner: true,
     title: L("215 kWh standard storage project", "园区 215 kWh 风冷标准储能项目"),
     scale: "215 kWh",
-    config: L("215 kWh liquid-cooled standard storage cabinet (as published), 280 Ah cells; 215 kWh and 261 kWh options",
-              "215 kWh 液冷标准储能柜（按简介原文），280 Ah 电芯；215 kWh、261 kWh 规格可选"),
+    config: L("215 kWh liquid-cooled standard storage cabinet, 280 Ah cells; 215 kWh and 261 kWh options",
+              "215 kWh 液冷标准储能柜，280 Ah 电芯；215 kWh、261 kWh 规格可选"),
     logic: L("Modular storage flexibly matched to small commercial & industrial sites, PV-storage-charging stations and small microgrids: better power quality, peak shaving and higher operating returns.",
              "模块化储能系统设计，灵活匹配小型工商业、光储充电站和小型微电网，解决不同场景需求，提高电能质量，削峰填谷增加运营效益。"),
     image: { src: caseStandard215Img, alt: L("Standard storage cabinets installed on site", "现场安装的标准储能柜") },
@@ -582,7 +582,6 @@ export interface PageCopy {
   figuresTitle: string;
   figures: [string, string][];
   partnersTitle: string;
-  partnersNote: string;
   partners: string[];
   aboutFactoryCaption: string;
   lineGalleryTitle: string;
@@ -613,7 +612,6 @@ export interface PageCopy {
   phoneLabel: string;
   quoteApps: { value: string; label: string }[];
   faq: { q: string; a: string }[];
-  productNote: string;
   relatedTitle: string;
   featuresTitle: string;
 }
@@ -698,7 +696,6 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
       ["4", "Enterprise qualifications"],
     ],
     partnersTitle: "Customers & partners",
-    partnersNote: "Cooperation customers named in the company profile; partner names are shown as published.",
     partners: ["宏瑞汽车", "欣鼎汽车", "雷驰汽车", "贝利华"],
     aboutFactoryCaption: "Anhui Universal Aerial Power Co., Ltd. — Yuhui New Material Industrial Park, Bengbu, Anhui",
     lineGalleryTitle: "Inside the PACK production line",
@@ -760,7 +757,7 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
       { title: "Documentation & certification", text: "Test reports and certification documentation prepared for your target market." },
       { title: "Mass production", text: "Graded cells, automated assembly on the in-house line, aging and full functional test on every pack." },
     ],
-    casesIntro: "Deployed storage projects from the company profile, described by system configuration and operating logic.",
+    casesIntro: "Energy storage projects in operation",
     caseConfigLabel: "Configuration",
     casePartnerLabel: "Partner / group project",
     caseLogicLabel: "Operating logic",
@@ -779,11 +776,10 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
     faq: [
       { q: "What information do you need for a quotation?", a: "Application, nominal voltage, capacity (Ah or kWh), continuous and peak current, size limits, connector/interface, communication protocol, estimated annual volume and target market. Drawings or a sample help but are not required to start." },
       { q: "Which products can be customized?", a: "Vehicle and machinery PACKs, commercial and residential storage, and mobile/emergency systems can be adapted in voltage, capacity, enclosure, connector and communication. Most projects start from a proven platform to shorten lead time." },
-      { q: "What certifications do you hold?", a: "The company is certified to IATF 16949 and a three-system certification scheme, with 11 patented technologies. Product-level test reports and certification routes depend on the final configuration and target market — tell us your market and we will map the route." },
+      { q: "What certifications do you hold?", a: "The company is certified to IATF 16949 and a three-system certification scheme, with 11 patented technologies." },
       { q: "What is your production capacity?", a: "The self-developed PACK line runs at a standard capacity of 400 packs per day and produces CTP products as well as small, large and double-row modules." },
       { q: "How do overseas projects work?", a: "Our Xuzhou R&D center is focused on overseas project development. Send your requirements through the inquiry form and our engineers will reply with a design direction and quotation." },
     ],
-    productNote: "Specifications as published in the company profile. Final configuration, pricing and lead time are confirmed in a written quotation.",
     relatedTitle: "More in this category",
     featuresTitle: "Product features",
   },
@@ -866,7 +862,6 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
       ["4 项", "企业资质"],
     ],
     partnersTitle: "核心客户与合作伙伴",
-    partnersNote: "企业简介中提及的合作客户，名称按原文呈现。",
     partners: ["宏瑞汽车", "欣鼎汽车", "雷驰汽车", "贝利华"],
     aboutFactoryCaption: "安徽万航益电新能源有限公司 · 蚌埠禹会新型材料产业园",
     lineGalleryTitle: "走进 PACK 生产线",
@@ -926,7 +921,7 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
       { title: "文件与认证", text: "按目标市场准备测试报告与认证文件。" },
       { title: "量产交付", text: "电芯分选、自主产线装配、老化与全功能测试，每包可追溯。" },
     ],
-    casesIntro: "企业简介中的已落地储能项目，按系统构成与运行逻辑呈现。",
+    casesIntro: "已落地运行的储能项目",
     caseConfigLabel: "项目构成",
     casePartnerLabel: "合作 / 集团项目",
     caseLogicLabel: "收益逻辑",
@@ -945,11 +940,10 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
     faq: [
       { q: "询价需要提供哪些信息？", a: "应用场景、标称电压、容量（Ah 或 kWh）、持续与峰值电流、尺寸限制、接口、通讯协议、预估年用量与目标市场。有图纸或样品更好，没有也可以先开始。" },
       { q: "哪些产品可以定制？", a: "车用与农机 PACK、工商与户用储能、移动与应急电源均可按电压、容量、壳体、接口与通讯定制，多数项目从成熟平台出发以缩短周期。" },
-      { q: "公司有哪些认证？", a: "公司通过 IATF 16949 与三体系认证，拥有专利技术 11 项。产品级测试报告与认证路径取决于最终配置与目标市场，告诉我们您的市场即可规划路径。" },
+      { q: "公司有哪些认证？", a: "公司通过 IATF 16949 与三体系认证，拥有专利技术 11 项。" },
       { q: "产能如何？", a: "自主开发 PACK 产线标准产能 400 套/天，可生产 CTP 产品及小模组、大模组、双排模组。" },
       { q: "海外项目如何对接？", a: "徐州研发中心重点投入海外项目研发。通过询价表单发送需求，工程师将回复设计方向与报价。" },
     ],
-    productNote: "规格按企业简介原文呈现，最终配置、价格与交期以书面报价为准。",
     relatedTitle: "同类产品",
     featuresTitle: "产品特点",
   },

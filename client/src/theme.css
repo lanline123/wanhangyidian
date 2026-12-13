@@ -44,11 +44,8 @@ body { font-family: var(--font-body); background: var(--bg); color: var(--text);
 .font-display { font-family: var(--font-display); }
 .tnum { font-variant-numeric: tabular-nums; }
 
-.reveal { opacity: 0; transform: translateY(10px); transition: opacity .55s ease, transform .55s cubic-bezier(.22,.61,.36,1); }
-.reveal.is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
 }
 
 @layer base {
@@ -192,7 +189,7 @@ h1, h2, h3 { text-wrap: balance; }
 .product-card > span:first-child,
 .home-image-card > span:first-child {
   border-radius: 0;
-  background: linear-gradient(145deg, #f5f8fc, #edf2f8);
+  background: #fff;
 }
 .product-card > span:first-child img,
 .home-image-card > span:first-child img {
@@ -285,7 +282,7 @@ footer a:hover { opacity: .82; }
 
 .page-about article > div:first-child {
   border-radius: 14px;
-  background: linear-gradient(145deg, #f7f9fc, #edf2f8);
+  background: #fff;
 }
 .page-about article img,
 .page-about figure img { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
@@ -303,24 +300,23 @@ footer a:hover { opacity: .82; }
 }
 
 /* Product catalogue: consistent card rhythm, filters and result count. */
-.page-products > section { padding-top: clamp(2.5rem, 5vw, 4rem); }
+.page-products > section:not(.page-head) { padding-top: clamp(2.5rem, 5vw, 4rem); }
 .page-products [role="group"][aria-label] button {
   min-height: 2.65rem;
   border-radius: 999px;
   padding-inline: 1.1rem;
 }
 .page-products [role="status"] { font-weight: 600; }
-.page-products .grid > .reveal { min-width: 0; }
 .page-products .product-card {
   height: 100%; border-radius: 14px; padding: 0 0 1.25rem;
   background: #fff; border: 1px solid var(--border);
   box-shadow: var(--shadow-soft); overflow: hidden;
 }
 .page-products .product-card > span:first-child {
-  border-radius: 0; background: linear-gradient(145deg, #f7f9fc, #edf2f8);
+  border-radius: 0; background: #fff;
 }
 .page-products .product-card > span:first-child img {
-  padding: 1.5rem; transition: transform .45s ease;
+  padding: .75rem; transition: transform .45s ease;
 }
 .page-products .product-card:hover > span:first-child img { transform: scale(1.055); }
 .page-products .product-card > span:nth-child(2) { padding-inline: 1.25rem; }
@@ -328,9 +324,6 @@ footer a:hover { opacity: .82; }
 /* Product detail: unify the product visual and technical information. */
 .page-product-detail > section:first-of-type {
   background: linear-gradient(180deg, #fff 0%, #f7f9fc 100%);
-}
-.page-product-detail > section:first-of-type > div > div > div:last-child {
-  border-radius: 16px; box-shadow: 0 18px 48px rgba(12, 30, 58, .09);
 }
 .page-product-detail > section:first-of-type img { transition: transform .35s ease; }
 .page-product-detail > section:first-of-type button[aria-label] { border-radius: 10px; }
@@ -350,12 +343,15 @@ footer a:hover { opacity: .82; }
   box-shadow: var(--shadow-hover);
 }
 .page-solutions article.group > div:first-child {
-  background: linear-gradient(145deg, #f7f9fc, #edf2f8);
+  background: #fff;
 }
-.page-solutions > section:nth-of-type(2) li { padding-block: .25rem; }
-.page-solutions > section:nth-of-type(2) > div > img {
-  border: 1px solid rgba(255,255,255,.12);
-  box-shadow: 0 18px 44px rgba(0,0,0,.18);
+.page-solutions .solution-card {
+  box-shadow: var(--shadow-soft);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.page-solutions .solution-card:hover {
+  transform: translateY(-4px); border-color: rgba(36, 86, 166, .25);
+  box-shadow: var(--shadow-hover);
 }
 
 /* Manufacturing: photography and capability figures. */
@@ -446,3 +442,11 @@ footer a:hover { opacity: .82; }
 @media (max-width: 639px) {
   .page-home > section { padding-block: 3.25rem; }
 }
+
+/* Inner-page head: deep-navy band with dot-matrix world map + route arcs.
+   Overrides the light first-section title-band rule above. */
+main > section.page-head:first-child {
+  background: var(--ink);
+  border-bottom: 0;
+}
+main > section.page-head:first-child::after { display: none; }

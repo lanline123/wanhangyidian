@@ -4,15 +4,15 @@ import { api, type ApiResponse } from "./api";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import {
-  LANGS, STRINGS, isLangCode, langFromBrowserTag, langFromCountry, langMeta,
-  type LangCode, type Strings,
+LANGS, STRINGS, isLangCode, langFromBrowserTag, langFromCountry, langMeta,
+type LangCode, type Strings,
 } from "./i18n";
 import {
-  ADDRESS_CN, ADDRESS_EN, AREAS, BRAND, BRAND_CN, CASES, CATEGORIES, COMPANY_CN, COMPANY_EN,
-  CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, SLOGAN, bi, pageCopy,
-  type BiText, type CatKey, type PageCopy, type Product, type SpecTable,
+ADDRESS_CN, ADDRESS_EN, AREAS, BRAND, BRAND_CN, CASES, CATEGORIES, COMPANY_CN, COMPANY_EN,
+CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, SLOGAN, bi, pageCopy,
+type BiText, type CatKey, type PageCopy, type Product, type SpecTable,
 } from "./content";
-import bmsEnclosureImg from "./assets/bms-enclosure.jpg";
+import solutionCompositionImg from "./assets/solutions/solution-composition.jpg";
 import testingLabImg from "./assets/testing-lab.jpg";
 import logoImg from "./assets/logo.png";
 import logoWhiteImg from "./assets/logo-white.png";
@@ -45,6 +45,17 @@ import applicationLogisticsImg from "./assets/home/application-logistics.jpg";
 import applicationMowerImg from "./assets/home/application-mower.jpg";
 import applicationSpecialImg from "./assets/home/application-special.jpg";
 import homeResidentialSolarImg from "./assets/hero/slide-residential-solar.jpg";
+import headerBatteryPackImg from "./assets/headers/header-battery-pack.jpg";
+import headerResourcesImg from "./assets/headers/header-resources-home-storage.jpg";
+import headerContactImg from "./assets/headers/header-contact.jpg";
+import leichiReachLogoImg from "./assets/partners/leichi-reach.png";
+import headerProductsImg from "./assets/headers/header-products-new.jpg";
+import headerSolutionsImg from "./assets/headers/header-solutions-new.jpg";
+import headerManufacturingImg from "./assets/headers/header-manufacturing-new.jpg";
+import headerCasesImg from "./assets/headers/header-cases-new.jpg";
+import cellsCloseupImg from "./assets/cells-closeup.jpg";
+import factoryFloorImg from "./assets/factory.jpg";
+import rdTestLabImg from "./assets/rd-test-equipment.jpg";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -124,20 +135,13 @@ function useLanguage() {
 }
 
 /* ---------- small building blocks ---------- */
-function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => { if (e.isIntersecting) { el.classList.add("is-in"); io.disconnect(); } }),
-      { threshold: 0.12 },
-    );
-    io.observe(el);
-    const fallback = setTimeout(() => el.classList.add("is-in"), 1400);
-    return () => { io.disconnect(); clearTimeout(fallback); };
-  }, []);
-  return <div ref={ref} className={`reveal ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
+/* Content renders visible immediately. The previous scroll-reveal fade
+   (opacity 0 until IntersectionObserver fired, staggered delays) left
+   whole sections blank or washed-out while scrolling — on phones the
+   contact page could open as an empty dark screen. `delay` is accepted
+   for call-site compatibility and ignored. */
+function Reveal({ children, className = "" }: { children: ReactNode; className?: string; delay?: number }) {
+  return <div className={className}>{children}</div>;
 }
 
 const I = {
@@ -159,12 +163,49 @@ function SectionHead({ title, dark = false }: { index?: string; kicker?: string;
   );
 }
 
-function PageHead({ title, sub }: { kicker?: string; title: string; sub?: string }) {
+/* Inner-page head: the wide storage / battery-pack photo IS the header
+   background (title and subtitle overlaid on it, never a separate image
+   below the title). ONE fixed height on every inner page
+   (300px phone / 360px sm / 400px lg) regardless of title/subtitle
+   length, object-cover with a per-page focal point so the subject is
+   never distorted, and a dark scrim strongest behind the copy side.
+   Title is one line; subtitle is one line from sm up with its font size
+   scaled to the estimated text width (CJK = 1em, Latin ≈ 0.52em) so it
+   never wraps or overflows — on phones it may wrap to two lines. */
+function textEm(s: string) {
+  let em = 0;
+  for (const ch of s) em += /[\u1100-\u11ff\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60]/.test(ch) ? 1 : 0.52;
+  return Math.max(em, 1);
+}
+function PageHead({ title, sub, image }: {
+  title: string; sub?: string;
+  image?: { src: string; alt: string; focal: string };
+}) {
+  const titleEm = textEm(title);
+  const subEm = sub ? textEm(sub) : 1;
   return (
-    <section className="bg-white">
-      <div className="mx-auto grid max-w-7xl items-end gap-6 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
-        <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-[52px]">{title}</h1>
-        {sub && <p className="max-w-xl text-base leading-relaxed text-[var(--dim)] lg:pb-2 lg:text-lg">{sub}</p>}
+    <section className="page-head relative isolate flex h-[300px] items-center overflow-hidden bg-[var(--ink)] text-white sm:h-[360px] lg:h-[400px]">
+      {image ? (
+        <img src={image.src} alt={image.alt} loading="eager"
+          className={`absolute inset-0 h-full w-full object-cover ${image.focal}`} />
+      ) : (
+        <div className="absolute inset-0 bg-gradient-to-br from-[#081630] via-[#0d2650] to-[#17457f]" aria-hidden="true" />
+      )}
+      <div className="absolute inset-0 bg-[#06142c]/45 sm:bg-[#06142c]/20" aria-hidden="true" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#06142c]/90 via-[#06142c]/60 to-[#06142c]/15 rtl:bg-gradient-to-l" aria-hidden="true" />
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#06142c]/55 to-transparent" aria-hidden="true" />
+      {/* Fixed title box + fixed subtitle slot on every page (the slot is
+          reserved even with no subtitle, e.g. Contact), so the title
+          baseline sits at the exact same height on all six inner pages
+          regardless of title length, subtitle length or phone wrapping.
+          Measured: head 300/360/400px, title 46px/1.12 in Chinese,
+          title-box top 87px phone / 147px desktop on every page. */}
+      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6">
+        <h1 className="font-display flex h-[58px] items-end whitespace-nowrap font-bold leading-[1.12] tracking-tight [text-shadow:0_2px_18px_rgba(3,12,28,0.45)]"
+          style={{ fontSize: `clamp(26px, min(46px, ${(880 / titleEm).toFixed(1)}px, calc((100vw - 32px) / ${titleEm.toFixed(1)})), 46px)` }}>{title}</h1>
+        <p aria-hidden={!sub || undefined}
+          className="mt-4 h-[52px] leading-relaxed text-white/90 [text-shadow:0_1px_12px_rgba(3,12,28,0.6)] sm:mt-5 sm:h-7 sm:whitespace-nowrap"
+          style={{ fontSize: `clamp(13px, min(17px, ${(900 / subEm).toFixed(1)}px, calc((100vw - 32px) / ${subEm.toFixed(1)})), 17px)` }}>{sub ?? ""}</p>
       </div>
     </section>
   );
@@ -286,9 +327,9 @@ function ProductCard({ lang, product, open, compact = false }: {
   return (
     <button type="button" onClick={() => open(product.id)} aria-label={name}
       className="product-card group flex h-full w-full flex-col text-start">
-      <span className={`relative block overflow-hidden rounded-[6px] bg-[#edf1f6] ${compact ? "aspect-[4/3]" : "aspect-[4/3]"}`}>
-        <img src={product.image.src} alt={bi(product.image.alt, lang)} loading="lazy"
-          className="absolute inset-0 h-full w-full object-contain p-6" />
+      <span className="relative block h-64 w-full shrink-0 overflow-hidden rounded-[6px] bg-white sm:h-72">
+        <img src={product.image.src} alt={bi(product.image.alt, lang)} loading="eager" decoding="async"
+          className="absolute inset-0 h-full w-full object-contain p-3" />
       </span>
       <span className="block px-1 pt-5">
         <span className={`font-display block font-bold leading-snug tracking-tight transition group-hover:text-[#1b4b96] ${compact ? "text-xl" : "text-xl"}`}>{name}</span>
@@ -314,7 +355,7 @@ function SpecTableView({ table, lang }: { table: SpecTable; lang: LangCode }) {
             <tr className="bg-[var(--ink)] text-white">
               {table.columns.map((col, i) => (
                 <th key={col.en} scope="col"
-                  className={`px-5 py-3.5 font-bold ${!wide && i === 0 ? "w-2/5" : ""}`}>
+                  className={`px-5 py-3.5 text-start font-bold ${!wide && i === 0 ? "w-2/5" : ""}`}>
                   {bi(col, lang)}
                 </th>
               ))}
@@ -635,7 +676,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
       </section>
 
       <section className="bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="flex flex-wrap items-end justify-between gap-5"><div><SectionHead index="07" kicker={t.resources} title={zh ? "采购与工程评估常见问题" : "Questions from battery buyers and engineers"} /></div>{sectionLink(zh ? "更多技术资料" : "More resources", () => go("resources"))}</div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="flex flex-wrap items-end justify-between gap-5"><div><SectionHead index="07" kicker={t.resources} title={zh ? "采购与工程评估常见问题" : "Questions from battery buyers and engineers"} /></div>{sectionLink(zh ? "更多新闻" : "More news", () => go("resources"))}</div>
           <div className="mt-8 grid gap-3 md:grid-cols-2">{copy.faq.slice(0, 4).map((item) => <details key={item.q} className="rounded-lg border border-[var(--border)] bg-white p-5"><summary className="cursor-pointer font-semibold text-[var(--ink)]">{item.q}</summary><p className="mt-3 text-sm leading-7 text-[var(--dim)]">{item.a}</p></details>)}</div>
         </div>
       </section>
@@ -651,6 +692,13 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
    process photos, the certificate wall, partnerships & customers, quote CTA.
    Full capacity / process / equipment detail stays on Manufacturing. ---------- */
 const ABOUT_CERT_IMGS = [certIatfImg, certIso9001Img, certIso14001Img, certIso45001Img];
+/* one scene image per partnership card (existing site imagery, no partner logos) */
+const ABOUT_COOP_IMGS = [
+  { src: cellsCloseupImg, focal: "object-[50%_55%]", altZh: "动力与储能电芯特写", altEn: "Close-up of power and storage battery cells" },
+  { src: testingLabImg, focal: "object-[58%_45%]", altZh: "研发测试实验室", altEn: "R&D testing laboratory" },
+  { src: sectionStorageImg, focal: "object-[72%_50%]", altZh: "光伏电站旁的工商业储能柜", altEn: "Commercial and industrial energy storage cabinets beside a solar plant" },
+  { src: headerBatteryPackImg, focal: "object-[76%_55%]", altZh: "电池 PACK 系统", altEn: "Battery PACK system" },
+];
 /* selected process photos for the manufacturing summary (full set of eight
    with the same captions lives on Manufacturing & Quality) */
 const ABOUT_PROCESS: [string, number][] = [
@@ -751,9 +799,9 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
                 <Reveal key={b.title} delay={i * 80}>
                   <article className="flex h-full flex-col">
                     {hero && (
-                      <div className="overflow-hidden rounded-[6px] bg-[#f8fafc]">
+                      <div className="overflow-hidden rounded-[6px] bg-white">
                         <img src={hero.image.src} alt={bi(hero.image.alt, lang)} loading="lazy"
-                          className="aspect-[4/3] w-full object-contain p-8 sm:p-10" />
+                          className="aspect-[4/3] w-full object-contain p-4" />
                       </div>
                     )}
                     <h3 className="font-display mt-8 text-[28px] font-bold leading-tight tracking-tight">{b.title}</h3>
@@ -804,7 +852,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
             {ABOUT_PROCESS[0] && (
               <Reveal className="lg:col-span-8">
                 <figure className="h-full">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-[14px] sm:aspect-[16/10] lg:aspect-auto lg:h-full">
+                  <div className="relative h-72 overflow-hidden rounded-[14px] sm:h-96 lg:h-full">
                     <img src={ABOUT_PROCESS[0][0]} alt={copy.processCaptions[ABOUT_PROCESS[0][1]] ?? ""} loading="lazy"
                       className="absolute inset-0 h-full w-full scale-[1.05] object-cover" />
                     <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/5"
@@ -854,25 +902,26 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
         </div>
       </section>
 
-      {/* certifications: four certificates in a row, tap to enlarge */}
+      {/* certifications: moderate four-column certificate wall on desktop
+          (two columns on phones) — certificate scans are ~256px wide, so
+          the image is capped near native size to stay crisp; tap to enlarge */}
       <section className="py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <SectionHead title={copy.certTitle} />
-          <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
+          <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-6 md:grid-cols-4">
             {copy.aboutCerts.map((cert, i) => (
               <Reveal key={cert.name} delay={(i % 4) * 60}>
                 <button type="button" onClick={() => setLightbox(i)}
                   aria-label={`${copy.aboutEnlarge}: ${cert.name}`}
-                  className="certificate-card group block w-full text-start">
-                  <span className="block rounded-[6px] bg-white px-4 py-6">
+                  className="certificate-card group block w-full text-center">
+                  <span className="block rounded-[14px] border border-[var(--border)] bg-white px-4 py-6 shadow-[0_8px_28px_rgba(15,35,65,0.055)] transition group-hover:border-[#2456a6]/30 group-hover:shadow-[0_20px_48px_rgba(15,35,65,0.14)] sm:px-5 sm:py-7">
                     <img src={ABOUT_CERT_IMGS[i]} alt={`${cert.name} — ${cert.detail}`} loading="lazy"
-                      className="mx-auto h-40 w-auto object-contain sm:h-48" />
+                      className="mx-auto h-44 w-auto max-w-full object-contain sm:h-60 lg:h-64" />
                   </span>
-                  <span className="font-display mt-5 block text-lg font-bold leading-snug tracking-tight transition group-hover:text-[#1b4b96]">
+                  <span className="font-display mt-4 block text-base font-bold leading-snug tracking-tight transition group-hover:text-[#1b4b96] sm:text-lg">
                     {cert.name}
                   </span>
                   <span className="mt-1 block text-sm leading-snug text-[var(--dim)]">{cert.detail}</span>
-                  <span className="mt-2.5 block text-sm font-bold text-[#1b4b96]">{copy.aboutEnlarge}</span>
                 </button>
               </Reveal>
             ))}
@@ -880,27 +929,51 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
         </div>
       </section>
 
-      {/* partnerships & customers */}
+      {/* partnerships & customers: image cards for the cooperation areas,
+          then a logo/name wall for core customers (雷驰汽车 uses its
+          official REACH logo; the other three have no reliable public
+          logo, so their names are typeset large on uniform cards) */}
       <section className="bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <SectionHead title={copy.aboutCoopTitle} />
-          <div className="mt-12 grid gap-x-14 gap-y-10 sm:grid-cols-2">
-            {copy.aboutCoop.map((item, i) => (
-              <Reveal key={item.title} delay={(i % 2) * 70}>
-                <h3 className="font-display text-xl font-bold tracking-tight">{item.title}</h3>
-                <p className="mt-2 max-w-lg leading-[1.8] text-[var(--dim)]">{item.text}</p>
-              </Reveal>
-            ))}
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {copy.aboutCoop.map((item, i) => {
+              const img = ABOUT_COOP_IMGS[i % ABOUT_COOP_IMGS.length];
+              return (
+                <Reveal key={item.title} delay={(i % 4) * 70} className="h-full">
+                  <article className="group h-full overflow-hidden rounded-[14px] border border-[var(--border)] bg-white shadow-[0_8px_28px_rgba(15,35,65,0.055)] transition hover:border-[#2456a6]/30 hover:shadow-[0_20px_48px_rgba(15,35,65,0.14)]">
+                    <div className="h-40 overflow-hidden sm:h-44">
+                      <img src={img?.src} alt={zh ? img?.altZh : img?.altEn} loading="lazy"
+                        className={`h-full w-full object-cover transition duration-500 group-hover:scale-[1.04] ${img?.focal ?? ""}`} />
+                    </div>
+                    <div className="p-5">
+                      <h3 className="font-display text-lg font-bold leading-snug tracking-tight">{item.title}</h3>
+                      <p className="mt-2 text-sm leading-[1.8] text-[var(--dim)]">{item.text}</p>
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
           </div>
           <Reveal>
             <div className="mt-16">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--dim)]">{copy.partnersTitle}</p>
-              <ul className="mt-5 flex flex-wrap gap-x-12 gap-y-4">
+              <h3 className="font-display text-2xl font-bold leading-[1.15] tracking-tight text-[var(--text)] sm:text-[28px]">{copy.partnersTitle}</h3>
+              <ul className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {copy.partners.map((name) => (
-                  <li key={name} className="font-display text-2xl font-bold tracking-tight">{name}</li>
+                  <li key={name}
+                    className="grid h-28 place-items-center rounded-[14px] border border-[var(--border)] bg-[#f7f9fc] px-4 text-center transition hover:border-[#2456a6]/30 hover:bg-white hover:shadow-[0_14px_36px_rgba(15,35,65,0.09)] sm:h-32">
+                    {name === "雷驰汽车" ? (
+                      <img src={leichiReachLogoImg} alt="雷驰汽车 REACH" loading="lazy"
+                        className="max-h-16 w-auto max-w-[88%] object-contain mix-blend-multiply sm:max-h-20" />
+                    ) : (
+                      <span>
+                        <span className="font-display block text-[26px] font-bold leading-tight tracking-[0.12em] text-[var(--ink)] sm:text-[34px]">{name}</span>
+                        <span aria-hidden="true" className="mx-auto mt-3 block h-[3px] w-10 rounded-full bg-[var(--volt)]" />
+                      </span>
+                    )}
+                  </li>
                 ))}
               </ul>
-              <p className="mt-4 text-sm leading-relaxed text-[var(--dim)]">{copy.partnersNote}</p>
             </div>
           </Reveal>
         </div>
@@ -916,7 +989,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
           <figure className="max-h-full" onClick={(e) => e.stopPropagation()}>
             <img src={ABOUT_CERT_IMGS[lightbox]}
               alt={`${copy.aboutCerts[lightbox].name} — ${copy.aboutCerts[lightbox].detail}`}
-              className="mx-auto max-h-[78vh] w-[min(88vw,380px)] rounded-[6px] bg-white object-contain" />
+              className="mx-auto h-[min(86vh,760px)] w-auto max-w-[92vw] rounded-[6px] bg-white object-contain" />
             <figcaption className="mt-4 text-center text-sm font-bold text-white">
               {copy.aboutCerts[lightbox].name} · {copy.aboutCerts[lightbox].detail}
             </figcaption>
@@ -959,7 +1032,9 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
       : "border-[var(--border)] bg-white text-[var(--text)] hover:border-[var(--ink)]/40"}`;
   return (
     <main className="page-products">
-      <PageHead kicker={t.products} title={t.productsTitle} sub={t.productsSub} />
+      <PageHead title={t.productsTitle} sub={t.productsSub}
+        image={{ src: headerProductsImg, focal: "object-[78%_50%]",
+          alt: lang.startsWith("zh") ? "工业园区一排工商业储能柜，最近一台开门露出电池模组" : "Row of commercial and industrial storage cabinets at an industrial park, the nearest open showing its battery modules" }} />
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="mb-5 max-w-md">
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
@@ -975,14 +1050,16 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
         <p className="mt-6 text-sm text-[var(--dim)]" role="status">
           {shown.length} {t.products}
         </p>
+        {/* No scroll-reveal wrapper on the card grid: cards must be visible,
+            images included, the moment the product center opens. */}
         {shown.length === 0 ? (
           <p className="mt-10 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-10 text-center text-[var(--dim)]">{t.noProducts}</p>
         ) : (
           <div className="mt-9 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
-            {shown.map((p, i) => (
-              <Reveal key={p.id} delay={(i % 3) * 70}>
+            {shown.map((p) => (
+              <div key={p.id} className="min-w-0">
                 <ProductCard t={t} lang={lang} product={p} open={openProduct} />
-              </Reveal>
+              </div>
             ))}
           </div>
         )}
@@ -1030,16 +1107,16 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
               </button>
             </div>
             <div>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[6px] border border-[var(--border)] bg-[#edf1f6]">
+              <div className="relative h-80 overflow-hidden rounded-[6px] border border-[var(--border)] bg-white sm:h-[28rem]">
                 <img src={current.src} alt={bi(current.alt, lang)}
-                  className="absolute inset-0 h-full w-full object-contain p-6 sm:p-8" />
+                  className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" />
               </div>
               {images.length > 1 && (
                 <div className="mt-3 flex flex-wrap gap-3">
                   {images.map((im, i) => (
                     <button key={im.src} type="button" onClick={() => setImgIdx(i)}
                       aria-label={`${name} ${i + 1}`} aria-pressed={i === imgIdx}
-                      className={`relative h-16 w-20 overflow-hidden rounded-[6px] border bg-[#edf1f6] transition ${i === imgIdx ? "border-[#2456a6] ring-2 ring-[#2456a6]/30" : "border-[var(--border)] hover:border-[var(--ink)]/40"}`}>
+                      className={`relative h-16 w-20 overflow-hidden rounded-[6px] border bg-white transition ${i === imgIdx ? "border-[#2456a6] ring-2 ring-[#2456a6]/30" : "border-[var(--border)] hover:border-[var(--ink)]/40"}`}>
                       <img src={im.src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-contain p-1.5" />
                     </button>
                   ))}
@@ -1068,7 +1145,6 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
             </ul>
           </>
         )}
-        <p className="mt-4 text-xs text-[var(--dim)]">{copy.productNote}</p>
         {related.length > 0 && (
           <>
             <h2 className="font-display mt-14 text-2xl font-bold tracking-tight">{copy.relatedTitle}</h2>
@@ -1088,14 +1164,16 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
 function SolutionsPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCopy }) {
   return (
     <main className="page-solutions">
-      <PageHead kicker={t.solutions} title={t.solutionsTitle} sub={t.solutionsSub} />
+      <PageHead title={t.solutionsTitle} sub={t.solutionsSub}
+        image={{ src: headerSolutionsImg, focal: "object-[78%_50%]",
+          alt: lang.startsWith("zh") ? "光伏车棚下的储能柜与充电桩为电动汽车充电" : "Storage cabinet and charging post under a solar canopy charging an electric car" }} />
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <SectionHead index="01" kicker={t.applications} title={t.applicationsTitle} />
         <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {AREAS.map((a, i) => (
             <Reveal key={a.title.en} delay={(i % 4) * 60}>
               <article className="group flex h-full flex-col overflow-hidden rounded-[6px] bg-white">
-                <div className="relative aspect-[4/3] shrink-0 bg-[#edf1f6]">
+                <div className="relative h-52 shrink-0 bg-white">
                   <img src={a.image.src} alt={bi(a.image.alt, lang)} loading="lazy"
                     className="absolute inset-0 h-full w-full object-contain p-5" />
                 </div>
@@ -1108,29 +1186,32 @@ function SolutionsPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: Pa
           ))}
         </div>
       </section>
-      <section className="bg-[var(--ink)] py-20 text-white sm:py-24">
+      <section className="bg-white py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SectionHead index="02" dark kicker={t.solutions} title={copy.solutionBlocksTitle} />
-          <div className="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
+          <SectionHead index="02" kicker={t.solutions} title={copy.solutionBlocksTitle} />
+          <Reveal delay={60}>
+            <div className="mt-10 overflow-hidden rounded-[14px] sm:mt-12">
+              <img src={solutionCompositionImg} loading="lazy"
+                alt={lang.startsWith("zh")
+                  ? "工业园区光伏、储能柜与充电桩为电动汽车供电"
+                  : "Solar panels, a storage cabinet and a charging post powering an electric car at an industrial park"}
+                className="aspect-[4/3] w-full object-cover object-[68%_50%] sm:aspect-[21/9] sm:object-[50%_50%]" />
+            </div>
+          </Reveal>
+          <div className="mt-6 grid gap-6 sm:mt-8 sm:grid-cols-2 xl:grid-cols-4">
             {copy.solutionBlocks.map((b, i) => (
-              <Reveal key={b.title} delay={(i % 4) * 70}>
-                <div className="h-full">
-                  <h3 className="font-display mt-2 text-lg font-bold leading-snug">{b.title}</h3>
-                  <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-white/70">
+              <Reveal key={b.title} delay={(i % 4) * 70} className="h-full">
+                <article className="solution-card flex h-full flex-col rounded-[14px] border border-[var(--border)] bg-white p-6 sm:p-7">
+                  <h3 className="font-display text-xl font-bold leading-snug">{b.title}</h3>
+                  <ul className="mt-4 text-sm leading-relaxed text-[var(--dim)]">
                     {b.points.map((p) => (
-                      <li key={p} className="flex gap-2.5">
-                        <span className="mt-[9px] h-px w-3 shrink-0 bg-[var(--volt)]" aria-hidden="true" />{p}
-                      </li>
+                      <li key={p} className="py-1.5 first:pt-0 last:pb-0">{p}</li>
                     ))}
                   </ul>
-                </div>
+                </article>
               </Reveal>
             ))}
           </div>
-          <Reveal delay={100}>
-            <img src={bmsEnclosureImg} alt="Battery management system board mounted inside an open pack enclosure"
-              className="mt-14 aspect-[16/7] w-full rounded-[6px] object-cover" loading="lazy" />
-          </Reveal>
         </div>
       </section>
     </main>
@@ -1150,28 +1231,49 @@ const PROCESS_PHOTOS: [string, number][] = [
   [processChargeImg, 7],
 ];
 
-function ManufacturingPage({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p: Page) => void }) {
+/* Production-capacity cards: one photograph behind each figure, in the
+   same order as copy.capacityStats — finished PACKs for daily output,
+   assembly workstations for staffing, the long line view for line
+   length, and a cell/module close-up for CTP + modules. */
+const CAPACITY_CARD_IMAGES: { src: string; focal: string; altZh: string; altEn: string }[] = [
+  { src: factoryFloorImg, focal: "object-[50%_62%]", altZh: "车间内成排的成品电池 PACK", altEn: "Rows of finished battery packs on the factory floor" },
+  { src: processStackingImg, focal: "object-[50%_45%]", altZh: "PACK 装配线模组堆叠工位", altEn: "Module stacking workstations on the PACK assembly line" },
+  { src: processChargeImg, focal: "object-[62%_50%]", altZh: "PACK 产线长景", altEn: "Long view down the PACK production line" },
+  { src: cellsCloseupImg, focal: "object-[50%_55%]", altZh: "电芯模组与 BMS 特写", altEn: "Close-up of battery cells, module and BMS" },
+];
+
+function ManufacturingPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; copy: PageCopy; go: (p: Page) => void }) {
   return (
     <main className="page-manufacturing">
-      <PageHead kicker={t.manufacturing} title={t.manufacturingTitle} sub={t.manufacturingSub} />
+      <PageHead title={t.manufacturingTitle} sub={t.manufacturingSub}
+        image={{ src: headerManufacturingImg, focal: "object-[75%_50%]",
+          alt: lang.startsWith("zh") ? "PACK 产线上机械臂激光焊接电池模组" : "Robotic arms laser-welding battery modules on the PACK production line" }} />
 
-      {/* 01 production capacity */}
+      {/* 01 production capacity: image cards — the photograph fills the
+          card behind the figure, a navy gradient deepens toward the
+          bottom so the white value + label stay legible on every photo */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-5">
-            <SectionHead index="01" kicker={t.manufacturing} title={copy.capacityTitle} />
-          </div>
-          <Reveal delay={80} className="lg:col-span-7">
-            <dl className="grid grid-cols-2">
-              {copy.capacityStats.map(([value, label], i) => (
-                <div key={label} className={`py-6 pe-4 ${i % 2 ? "border-s ps-6" : ""}`}>
-                  <dd className="tnum font-display text-[28px] font-bold leading-none sm:text-[32px]">{value}</dd>
-                  <dt className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--dim)]">{label}</dt>
+        <SectionHead index="01" kicker={t.manufacturing} title={copy.capacityTitle} />
+        <dl className="mt-10 grid grid-cols-2 gap-4 sm:mt-12 sm:gap-5 lg:grid-cols-4">
+          {copy.capacityStats.map(([value, label], i) => {
+            const image = CAPACITY_CARD_IMAGES[i] ?? CAPACITY_CARD_IMAGES[0];
+            if (!image) return null;
+            return (
+              <Reveal key={label} delay={i * 70}>
+                <div className="group relative isolate h-[210px] overflow-hidden rounded-[14px] bg-[var(--ink)] text-white shadow-[var(--shadow-soft)] sm:h-[260px] lg:h-[300px]">
+                  <img src={image.src} alt={lang.startsWith("zh") ? image.altZh : image.altEn} loading="lazy"
+                    className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04] ${image.focal}`} />
+                  <div aria-hidden="true" className="absolute inset-0"
+                    style={{ background: "linear-gradient(180deg, rgba(6,20,40,0.10) 0%, rgba(6,20,40,0.30) 42%, rgba(6,20,40,0.84) 100%)" }} />
+                  <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                    <dd className="tnum font-display text-[25px] font-bold leading-[1.08] tracking-tight [text-shadow:0_1px_14px_rgba(6,20,40,0.55)] sm:text-[32px] lg:text-[34px]">{value}</dd>
+                    <dt className="mt-2 min-h-[4.05em] text-[12px] font-semibold leading-[1.35] text-white/85 sm:min-h-[2.7em] sm:text-[13px]">{label}</dt>
+                  </div>
                 </div>
-              ))}
-            </dl>
-          </Reveal>
-        </div>
+              </Reveal>
+            );
+          })}
+        </dl>
       </section>
 
       {/* 02 inside the PACK line: all eight process steps */}
@@ -1184,9 +1286,13 @@ function ManufacturingPage({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p
               return (
                 <Reveal key={caption} delay={(i % 4) * 60}>
                   <figure>
-                    <div className="overflow-hidden rounded-[6px]">
+                    {/* fixed height at every breakpoint (not aspect-ratio,
+                        which collapsed in some browsers) — all eight PACK
+                        line photos share one height, object-cover crops
+                        without distortion */}
+                    <div className="h-[128px] overflow-hidden rounded-[6px] sm:h-[200px] lg:h-[180px] xl:h-[220px]">
                       <img src={src} alt={caption} loading="lazy"
-                        className="aspect-[4/3] w-full object-cover" />
+                        className="block h-full w-full object-cover" />
                     </div>
                     <figcaption className="mt-3 flex items-baseline gap-2.5">
                       <span className="text-sm font-semibold leading-snug">{caption}</span>
@@ -1199,7 +1305,7 @@ function ManufacturingPage({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p
         </div>
       </section>
 
-      {/* 03 core technology, test equipment, certification entry */}
+      {/* 03 core technology */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24">
         <SectionHead index="03" kicker={t.quality} title={copy.techTitle} />
         <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2">
@@ -1212,39 +1318,36 @@ function ManufacturingPage({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p
             </Reveal>
           ))}
         </div>
+      </section>
 
-        <div className="mt-16 grid items-start gap-12 lg:grid-cols-2">
-          <Reveal>
-            <img src={testingLabImg} alt="Technician testing battery modules at an electronics bench with oscilloscopes"
-              className="aspect-[16/11] w-full rounded-[6px] object-cover" loading="lazy" />
-          </Reveal>
-          <Reveal delay={80}>
-            <h3 className="font-display text-2xl font-bold tracking-tight">{copy.equipmentTitle}</h3>
-            <ul className="mt-5 grid gap-x-8 sm:grid-cols-2">
-              {copy.equipment.map((e) => (
-                <li key={e} className="py-3 text-sm font-semibold">
-                  {e}
-                </li>
-              ))}
-            </ul>
-            {/* certification names only here; the certificate wall lives on About */}
-            <div className="mt-9 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-              <p className="tnum text-sm font-bold text-[#1b4b96]">
-                {copy.aboutCerts.map((c) => c.name).join("  ·  ")}
-              </p>
-              <button type="button" onClick={() => go("about")}
-                className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">
-                {copy.viewCertificates}
-              </button>
-            </div>
-          </Reveal>
+      {/* 04 R&D and test equipment, its own section */}
+      <section className="bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHead index="04" kicker={t.quality} title={copy.equipmentTitle} />
+          <div className="mt-12 grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+            <Reveal>
+              <div className="overflow-hidden rounded-[14px]">
+                <img src={rdTestLabImg} alt={lang.startsWith("zh") ? "电池包测试台架经橙色高压线束连接充放电测试柜" : "Battery pack on a test bench connected by orange high-voltage cables to charge-discharge test cabinets"}
+                  className="aspect-[16/11] w-full object-cover" loading="lazy" />
+              </div>
+            </Reveal>
+            <Reveal delay={80}>
+              <ul className="grid gap-x-10 sm:grid-cols-2">
+                {copy.equipment.map((e) => (
+                  <li key={e} className="flex items-baseline gap-3 border-b border-[var(--border)] py-3.5 text-[15px] font-semibold last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0">
+                    <span className="h-1.5 w-1.5 shrink-0 translate-y-[-2px] rounded-full bg-[var(--volt)]" aria-hidden="true" />{e}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* 04 delivery process in detail */}
+      {/* 05 delivery process in detail */}
       <section className="bg-[var(--ink)] py-20 text-white sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SectionHead index="04" dark kicker={t.solutions} title={t.processTitle} />
+          <SectionHead index="05" dark kicker={t.solutions} title={t.processTitle} />
           <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {copy.process.map((step, i) => (
               <Reveal key={step.title} delay={(i % 3) * 70}>
@@ -1266,13 +1369,15 @@ function ManufacturingPage({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p
 function CasesPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCopy }) {
   return (
     <main className="page-cases">
-      <PageHead kicker={t.cases} title={t.cases} sub={copy.casesIntro} />
+      <PageHead title={t.cases} sub={copy.casesIntro}
+        image={{ src: headerCasesImg, focal: "object-[68%_55%]",
+          alt: lang.startsWith("zh") ? "航拍光伏电站与储能系统项目现场" : "Aerial view of a solar plant and energy storage project site" }} />
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <div className="grid gap-x-6 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
           {CASES.map((c, i) => (
             <Reveal key={c.title.en} delay={(i % 3) * 70}>
               <article className="group flex h-full flex-col overflow-hidden rounded-[6px] bg-white">
-                <div className="relative aspect-[16/10] shrink-0 overflow-hidden bg-[#edf1f6]">
+                <div className="relative h-60 shrink-0 overflow-hidden bg-[#edf1f6]">
                   <img src={c.image.src} alt={bi(c.image.alt, lang)} loading="lazy"
                     className="absolute inset-0 h-full w-full object-cover" />
                 </div>
@@ -1316,7 +1421,9 @@ function ResourcesPage({ t, lang, openArticle }: { t: Strings; lang: LangCode; o
     new Intl.DateTimeFormat(lang, { year: "numeric", month: "short", day: "numeric" }).format(new Date(iso));
   return (
     <main className="page-resources">
-      <PageHead kicker={t.resources} title={t.resourcesTitle} sub={t.resourcesSub} />
+      <PageHead title={t.resourcesTitle} sub={t.resourcesSub}
+        image={{ src: headerResourcesImg, focal: "object-[82%_50%]",
+          alt: lang.startsWith("zh") ? "黄昏时带屋顶光伏的住宅与墙挂式户用储能电池" : "Home with rooftop solar and a wall-mounted residential storage battery at dusk" }} />
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         {articles.isPending ? (
           <p className="text-[var(--dim)]">…</p>
@@ -1391,38 +1498,38 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
   const zh = lang.startsWith("zh");
 
   return (
-    <section className="bg-[var(--ink-2)] py-20 text-white sm:py-24">
+    <section className="bg-[#eef3f9] py-20 sm:py-24">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.25fr]">
         <div>
-          <SectionHead dark kicker={t.contact} title={t.quoteTitle} />
+          <SectionHead kicker={t.contact} title={t.quoteTitle} />
           <Reveal delay={100}>
-            <ul className="mt-9 space-y-4 text-sm text-white/75">
+            <ul className="mt-9 space-y-4 text-sm text-[var(--dim)]">
               <li className="flex items-center gap-3"><span className="h-px w-4 shrink-0 bg-[var(--volt)]" aria-hidden="true" />{t.heroResponse}</li>
-              <li className="flex items-center gap-3"><span className="h-px w-4 shrink-0 bg-[var(--volt)]" aria-hidden="true" />NDA available on request</li>
-              <li className="flex items-center gap-3"><span className="h-px w-4 shrink-0 bg-[var(--volt)]" aria-hidden="true" />Drawings, BOM or a sample photo help us quote faster</li>
+              <li className="flex items-center gap-3"><span className="h-px w-4 shrink-0 bg-[var(--volt)]" aria-hidden="true" />{zh ? "可按需签署保密协议（NDA）" : "NDA available on request"}</li>
+              <li className="flex items-center gap-3"><span className="h-px w-4 shrink-0 bg-[var(--volt)]" aria-hidden="true" />{zh ? "提供图纸、BOM 或样品照片，报价更快捷" : "Drawings, BOM or a sample photo help us quote faster"}</li>
             </ul>
             <div className="mt-10 space-y-5">
               <h3 className="font-display text-lg font-bold">{copy.contactInfoTitle}</h3>
               <p className="font-semibold">{zh ? COMPANY_CN : COMPANY_EN}</p>
               <dl className="space-y-4 text-sm">
                 <div>
-                  <dt className="text-xs font-bold uppercase tracking-wider text-white/50">{copy.emailLabel}</dt>
-                  <dd className="mt-1"><a className="font-bold text-white underline decoration-[var(--volt)] underline-offset-4 hover:text-[var(--volt)]" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></dd>
+                  <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.emailLabel}</dt>
+                  <dd className="mt-1"><a className="font-bold text-[#1b4b96] underline decoration-[var(--volt)] underline-offset-4 hover:text-[var(--ink)]" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-bold uppercase tracking-wider text-white/50">{copy.phoneLabel}</dt>
-                  <dd className="tnum mt-1"><a className="font-semibold text-white/85 hover:text-[var(--volt)]" href="tel:+865527158818">{CONTACT_PHONE}</a></dd>
+                  <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.phoneLabel}</dt>
+                  <dd className="tnum mt-1"><a className="font-semibold text-[var(--text)] hover:text-[#1b4b96]" href="tel:+865527158818">{CONTACT_PHONE}</a></dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-bold uppercase tracking-wider text-white/50">{copy.addressLabel}</dt>
-                  <dd className="mt-1 max-w-md leading-relaxed text-white/75">{zh ? ADDRESS_CN : ADDRESS_EN}</dd>
+                  <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.addressLabel}</dt>
+                  <dd className="mt-1 max-w-md leading-relaxed text-[var(--dim)]">{zh ? ADDRESS_CN : ADDRESS_EN}</dd>
                 </div>
               </dl>
             </div>
           </Reveal>
         </div>
         <Reveal delay={120}>
-          <div className="rounded-[6px] bg-[var(--bg)] p-6 text-[var(--text)] sm:p-9">
+          <div className="rounded-[14px] border border-[var(--border)] bg-white p-6 text-[var(--text)] shadow-[0_14px_36px_rgba(15,35,65,0.09)] sm:p-9">
             {sent ? (
               <div className="py-10 text-center" role="status">
                 <span className="mx-auto grid h-16 w-16 place-items-center rounded-[6px] bg-[#e9f1fb] text-[#1b4b96]">
@@ -1484,7 +1591,9 @@ function ContactPage({ t, lang, copy, prefill, clearPrefill }: {
   const [open, setOpen] = useState(0);
   return (
     <main>
-      <PageHead kicker={t.contact} title={t.contact} />
+      <PageHead title={t.contact}
+        image={{ src: headerContactImg, focal: "object-[80%_50%]",
+          alt: lang.startsWith("zh") ? "工程师在光伏电站旁检查打开的储能柜" : "Engineer inspecting an open energy storage cabinet beside a solar plant" }} />
       <QuoteForm t={t} lang={lang} copy={copy} prefill={prefill} clearPrefill={clearPrefill} />
       <section className="bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
@@ -1511,7 +1620,7 @@ function ContactPage({ t, lang, copy, prefill, clearPrefill }: {
 function Footer({ t, lang, go, goAdmin }: {
   t: Strings; lang: LangCode; go: (p: Page) => void; goAdmin: () => void;
 }) {
-  const [legal, setLegal] = useState<"privacy" | "terms" | null>(null);
+  const [legal, setLegal] = useState<"privacy" | null>(null);
   const zh = lang.startsWith("zh");
   return (
     <footer className="border-t border-white/10 bg-[var(--ink)] pb-28 pt-14 text-white sm:pb-14">
@@ -1538,22 +1647,19 @@ function Footer({ t, lang, go, goAdmin }: {
           </div>
         </div>
         {legal && (
-          <div className="mt-10 rounded-[6px] border border-white/15 bg-white/5 p-6 text-sm leading-relaxed text-white/75" role="region" aria-label={legal === "privacy" ? t.privacy : t.terms}>
+          <div className="mt-10 rounded-[6px] border border-white/15 bg-white/5 p-6 text-sm leading-relaxed text-white/75" role="region" aria-label={t.privacy}>
             <div className="flex items-start justify-between gap-4">
-              <h3 className="font-display text-base font-bold text-white">{legal === "privacy" ? t.privacy : t.terms}</h3>
+              <h3 className="font-display text-base font-bold text-white">{t.privacy}</h3>
               <button type="button" aria-label={t.close} onClick={() => setLegal(null)} className="text-white/60 hover:text-white">{I.x}</button>
             </div>
             <p className="mt-3">
-              {legal === "privacy"
-                ? "We use the details you submit through the inquiry form only to respond to your request and prepare a quotation. We do not sell personal data. Language preference is stored on your device; country-level lookup is used only to suggest a display language and is not stored. Contact us to access or delete your data."
-                : "Product specifications on this site are published from the company profile and may change without notice. Final specifications, pricing, lead time and warranty terms are confirmed in a written quotation and order confirmation. Certification scope depends on the final product configuration and target market."}
+              {"We use the details you submit through the inquiry form only to respond to your request and prepare a quotation. We do not sell personal data. Language preference is stored on your device; country-level lookup is used only to suggest a display language and is not stored. Contact us to access or delete your data."}
             </p>
           </div>
         )}
         <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 pt-6 text-xs text-white/50">
           <span>© {new Date().getFullYear()} {zh ? COMPANY_CN : COMPANY_EN} {t.rights}</span>
           <button type="button" onClick={() => setLegal("privacy")} className="font-semibold hover:text-white">{t.privacy}</button>
-          <button type="button" onClick={() => setLegal("terms")} className="font-semibold hover:text-white">{t.terms}</button>
           <button type="button" onClick={goAdmin} className="ms-auto font-semibold hover:text-white">Admin · 后台</button>
         </div>
       </div>
@@ -1671,7 +1777,7 @@ function Admin({ back }: { back: () => void }) {
   });
   const saveArticle = useMutation({
     mutationFn: (v: Parameters<typeof api.saveArticle>[0]) => api.saveArticle(v),
-    onSuccess: () => { invalidate(); setEditing(null); setNotice("文章已保存，前台资源中心已更新。"); },
+    onSuccess: () => { invalidate(); setEditing(null); setNotice("文章已保存，前台新闻页已更新。"); },
     onError: () => setNotice("保存失败，请检查标题等必填项后重试。"),
   });
 
@@ -1705,8 +1811,7 @@ function Admin({ back }: { back: () => void }) {
         <h1 className="font-display text-3xl font-bold tracking-tight">{BRAND_CN} · 网站后台</h1>
       </div>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--dim)]">
-        查看前台访客提交的询价/留言，发布文章到前台「资源中心」。前台品牌、联系方式、产品规格与案例已按企业简介（A06.pdf）上站；
-        简介中明显笔误的案例节约金额未上站，规格按原文呈现（如 206 / 209 kWh）。文章语言可选 25 种，
+        查看前台访客提交的询价/留言，发布文章到前台「新闻」。文章语言可选 25 种，
         前台按访客语言优先展示、无对应语言时显示英文版。
       </p>
       <div className="mt-7 flex flex-wrap gap-2">
@@ -1867,7 +1972,7 @@ function Admin({ back }: { back: () => void }) {
               </p>
             ) : (articles.data?.articles.length ?? 0) === 0 ? (
               <p className="mt-8 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-12 text-center text-[var(--dim)]">
-                暂无文章。点击「发布新文章」，文章会出现在前台资源中心。
+                暂无文章。点击「发布新文章」，文章会出现在前台新闻页。
               </p>
             ) : (
               <ul className="mt-6 space-y-3">
@@ -1972,7 +2077,7 @@ export function App() {
       solutions: "Discover battery and energy storage solutions for commercial and industrial storage, solar charging, vehicle and off-grid applications.",
       manufacturing: "Explore Universal Aerial Power manufacturing processes, testing capabilities, quality control and battery production facilities.",
       cases: "Review energy storage and battery application projects delivered by Universal Aerial Power.",
-      resources: "Read company news, technical insights and battery energy storage resources from Universal Aerial Power.",
+      resources: "Read company news and technical insights from Universal Aerial Power.",
       contact: "Contact Universal Aerial Power for custom battery pack engineering, energy storage solutions and project quotations.",
     };
     const descriptionText = activeProduct
@@ -2006,7 +2111,7 @@ export function App() {
       ) : view.kind === "solutions" ? (
         <SolutionsPage t={t} lang={lang} copy={copy} />
       ) : view.kind === "manufacturing" ? (
-        <ManufacturingPage t={t} copy={copy} go={go} />
+        <ManufacturingPage t={t} lang={lang} copy={copy} go={go} />
       ) : view.kind === "cases" ? (
         <CasesPage t={t} lang={lang} copy={copy} />
       ) : view.kind === "resources" ? (
