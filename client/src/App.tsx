@@ -426,7 +426,10 @@ function HomePage({ t, lang, copy, go, openProduct }: {
             </div>
             <Reveal delay={80}>{sectionLink(copy.viewAllProducts, () => go("products"))}</Reveal>
           </div>
-          <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
+          <p className="mt-6 text-sm text-[var(--dim)]" role="status">
+          {shown.length} {t.products}
+        </p>
+        <div className="mt-6 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
             {featured.map((p, i) => (
               <Reveal key={p.id} delay={(i % 4) * 70}>
                 <ProductCard t={t} lang={lang} product={p} open={openProduct} compact />
@@ -780,10 +783,20 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
   const [cat, setCat] = useState<CatKey | "all">(initialCategory);
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  const shown = PRODUCTS.filter((p) =>
-    (cat === "all" || p.category === cat) &&
-    (!q || [p.name.en, p.name.zh, p.tagline.en, p.tagline.zh, p.headline, t[p.category]]
-      .some((v) => v.toLowerCase().includes(q))));
+  const shown = PRODUCTS.filter((p) => {
+    if (cat !== "all" && p.category !== cat) return false;
+    if (!q) return true;
+    const specifications = p.specTables.flatMap((table) => [
+      table.title?.en ?? "", table.title?.zh ?? "",
+      ...table.columns.flatMap((column) => [column.en, column.zh]),
+      ...table.rows.flatMap((row) => row.map((cell) =>
+        typeof cell === "string" ? cell : `${cell.en} ${cell.zh}`)),
+    ]);
+    return [
+      p.name.en, p.name.zh, p.tagline.en, p.tagline.zh, p.headline, t[p.category],
+      ...specifications,
+    ].some((value) => value.toLowerCase().includes(q));
+  });
   const chip = (active: boolean) =>
     `rounded-[6px] border px-4 py-2 text-sm font-semibold transition ${active
       ? "border-[var(--ink)] bg-[var(--ink)] text-white"
