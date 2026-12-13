@@ -528,7 +528,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
     <button type="button" onClick={onClick} className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">{label}</button>
   );
   return (
-    <main>
+    <main className="page-home">
       <HomeHero t={t} lang={lang} go={go} openProduct={openProduct} />
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">

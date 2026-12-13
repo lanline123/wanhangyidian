@@ -396,3 +396,63 @@ footer a:hover { opacity: .82; }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Home page finishing pass: preserve the existing section order and content. */
+.page-home > section { scroll-margin-top: 6rem; }
+.page-home > section:first-of-type > div > div > button.group.block,
+.page-home > section:nth-of-type(2) button.group.block,
+.page-home > section:nth-of-type(3) button.group.block {
+  border-radius: 14px;
+}
+.page-home > section:first-of-type > div > div > button.group.block:hover,
+.page-home > section:nth-of-type(2) button.group.block:hover,
+.page-home > section:nth-of-type(3) button.group.block:hover {
+  transform: translateY(-4px);
+}
+.page-home > section:nth-of-type(2) button.group.block > span:first-child,
+.page-home > section:nth-of-type(3) button.group.block > span:first-child {
+  border-radius: 12px;
+  background: #edf2f8;
+}
+.page-home > section:nth-of-type(2) button.group.block > span:first-child img,
+.page-home > section:nth-of-type(3) button.group.block > span:first-child img {
+  border-radius: 12px;
+}
+.page-home > section:nth-of-type(4) .rounded-md.bg-white\\/\\[0\\.05\\] {
+  border: 1px solid rgba(255,255,255,.10);
+  transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.page-home > section:nth-of-type(4) .rounded-md.bg-white\\/\\[0\\.05\\]:hover {
+  background: rgba(255,255,255,.09);
+  border-color: rgba(255,255,255,.2);
+  transform: translateY(-3px);
+}
+.page-home > section:nth-of-type(5) button.group {
+  border-radius: 14px;
+  border-color: var(--border);
+  box-shadow: var(--shadow-soft);
+}
+.page-home > section:nth-of-type(5) button.group:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+.page-home details {
+  border-radius: 12px;
+  border-color: var(--border);
+  box-shadow: 0 4px 16px rgba(15,35,65,.035);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.page-home details[open] {
+  border-color: rgba(36,86,166,.32);
+  box-shadow: var(--shadow-soft);
+}
+.page-home details summary { line-height: 1.55; }
+.page-home details summary::marker { color: var(--accent); }
+@media (max-width: 639px) {
+  .page-home > section { padding-block: 3.25rem; }
+  .page-home > section:nth-of-type(2) button.group.block > span:first-child img,
+  .page-home > section:nth-of-type(3) button.group.block > span:first-child img {
+    border-radius: 10px;
+  }
+}
