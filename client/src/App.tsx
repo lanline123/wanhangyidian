@@ -1453,8 +1453,9 @@ function downloadInquiryCsv(rows: Inquiry[]) {
   ];
   const escape = (value: unknown) => {
     const raw = String(value ?? "");
-    const safe = /^[\\s]*[=+\\-@]/.test(raw) ? `\'${raw}` : raw;
-    return `"${safe.replace(/"/g, \'""\')}"`;
+    const first = raw.trimStart()[0];
+    const safe = first && ["=", "+", "-", "@"].includes(first) ? "'" + raw : raw;
+    return '"' + safe.replace(/"/g, '""') + '"';
   };
   const csv = ["\uFEFF" + columns.map(([label]) => escape(label)).join(","), ...rows.map((row) =>
     columns.map(([, key]) => escape(row[key])).join(","))].join("\r\n");
