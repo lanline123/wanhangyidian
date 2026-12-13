@@ -73,6 +73,9 @@ export const Actions = {
       message: z.string().trim().max(4000).default(""),
       locale: languageEnum.default("en"),
       website: z.string().trim().max(200).default(""),
+    }).refine((value) => value.message.length > 0 || value.voltageCapacity.length > 0, {
+      message: "Please include a message or voltage / capacity requirement.",
+      path: ["message"],
     }),
     response: z.object({ id: z.number() }),
     async handler(ctx, args) {
