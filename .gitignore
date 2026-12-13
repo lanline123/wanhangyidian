@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.bun-cache/
+
+# Build output
+dist/
+client/dist/
+client/dist-cvm/
+server/dist/
+.space-build/
+.space-build-cvm/
+audits/
+*.tsbuildinfo
+.tsbuildinfo*
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local data (visitor inquiries / articles live in the deployment DB, never in git)
+app.db
+app.db-shm
+app.db-wal
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+blobs/
+
+# Logs & OS / editor
+*.log
+.DS_Store
+.idea/
+.vscode/

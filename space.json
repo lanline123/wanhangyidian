@@ -1,0 +1,8 @@
+{
+  "description": "Universal Aerial Power (万航益电) battery pack official website prototype with responsive PC and mobile views, visitor inquiries, an admin area for viewing inquiries, and article publishing.",
+  "entry": "client/dist/index.html",
+  "name": "电池 PACK 官网",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "dian-chi-pack-guan-wang"
+}

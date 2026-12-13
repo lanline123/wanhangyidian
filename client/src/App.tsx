@@ -1,0 +1,1725 @@
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, type ApiResponse } from "./api";
+import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
+import type { Actions } from "../../server/src/actions";
+import {
+  COUNTRY_LANG, LANGS, STRINGS, isLangCode, langFromBrowserTag, langMeta,
+  type LangCode, type Strings,
+} from "./i18n";
+import {
+  ADDRESS_CN, ADDRESS_EN, AREAS, BRAND, BRAND_CN, CASES, CATEGORIES, COMPANY_CN, COMPANY_EN,
+  CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, SLOGAN, bi, pageCopy,
+  type BiText, type CatKey, type PageCopy, type Product, type SpecTable,
+} from "./content";
+import heroImg from "./assets/hero-real.jpg";
+import bmsEnclosureImg from "./assets/bms-enclosure.jpg";
+import testingLabImg from "./assets/testing-lab.jpg";
+import logoImg from "./assets/logo.png";
+import logoWhiteImg from "./assets/logo-white.png";
+import factoryBuildingImg from "./assets/about/factory-building.jpg";
+import processCellTestImg from "./assets/about/process-cell-test.jpg";
+import processStackingImg from "./assets/about/process-stacking.jpg";
+import processScanningImg from "./assets/about/process-scanning.jpg";
+import processCleaningImg from "./assets/about/process-cleaning.jpg";
+import processLiftingImg from "./assets/about/process-lifting.jpg";
+import processLaserImg from "./assets/about/process-laser-welding.jpg";
+import processInsulationImg from "./assets/about/process-insulation.jpg";
+import processChargeImg from "./assets/about/process-charge-test.jpg";
+import certIatfImg from "./assets/about/certificate-iatf.png";
+import certIso9001Img from "./assets/about/certificate-1.png";
+import certIso14001Img from "./assets/about/certificate-2.png";
+import certIso45001Img from "./assets/about/certificate-3.png";
+
+const FIELDS = actionFields<typeof Actions>();
+
+type Article = ApiResponse<typeof api, "listArticles">["articles"][number];
+type Inquiry = ApiResponse<typeof api, "listInquiries">["inquiries"][number];
+type Page = "home" | "about" | "products" | "solutions" | "manufacturing" | "cases" | "resources" | "contact";
+type View = { kind: Page } | { kind: "product"; id: string } | { kind: "article"; id: number } | { kind: "admin" };
+
+const LANG_STORAGE_KEY = "uap-lang";
+const LEGACY_LANG_STORAGE_KEY = "voltpack-lang"; // pre-brand-rename key, read once for migration
+
+/* ---------- language detection: manual > IP country > browser > English ---------- */
+function useLanguage() {
+  const [lang, setLangState] = useState<LangCode>(() => {
+    try {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY) ?? localStorage.getItem(LEGACY_LANG_STORAGE_KEY);
+      if (isLangCode(saved)) return saved;
+    } catch { /* storage unavailable */ }
+    return "en";
+  });
+  const manualRef = useRef(false);
+  useEffect(() => {
+    try {
+      if (isLangCode(localStorage.getItem(LANG_STORAGE_KEY)) || isLangCode(localStorage.getItem(LEGACY_LANG_STORAGE_KEY))) { manualRef.current = true; return; }
+    } catch { /* ignore */ }
+    let cancelled = false;
+    const applyBrowser = () => {
+      for (const tag of navigator.languages ?? [navigator.language]) {
+        const hit = langFromBrowserTag(tag);
+        if (hit) { if (!cancelled && !manualRef.current) setLangState(hit); return; }
+      }
+    };
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2500);
+    // Country-level lookup only: the IP itself is never stored or displayed.
+    fetch("https://api.country.is/", { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("geo"))))
+      .then((data: { country?: string }) => {
+        clearTimeout(timer);
+        const mapped = data.country ? COUNTRY_LANG[data.country.toUpperCase()] : undefined;
+        if (!cancelled && !manualRef.current) {
+          if (mapped) setLangState(mapped);
+          else applyBrowser();
+        }
+      })
+      .catch(() => { clearTimeout(timer); if (!cancelled) applyBrowser(); });
+    return () => { cancelled = true; ctrl.abort(); clearTimeout(timer); };
+  }, []);
+  const setLang = (code: LangCode) => {
+    manualRef.current = true;
+    setLangState(code);
+    try { localStorage.setItem(LANG_STORAGE_KEY, code); } catch { /* ignore */ }
+  };
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = langMeta(lang).dir;
+  }, [lang]);
+  return { lang, setLang, t: STRINGS[lang] };
+}
+
+/* ---------- small building blocks ---------- */
+function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) { el.classList.add("is-in"); io.disconnect(); } }),
+      { threshold: 0.12 },
+    );
+    io.observe(el);
+    const fallback = setTimeout(() => el.classList.add("is-in"), 1400);
+    return () => { io.disconnect(); clearTimeout(fallback); };
+  }, []);
+  return <div ref={ref} className={`reveal ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
+}
+
+const I = {
+  bolt: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" /></svg>,
+  globe: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z" /></svg>,
+  menu: <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" /></svg>,
+  x: <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" /></svg>,
+  arrow: <svg viewBox="0 0 24 24" className="h-4 w-4 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M4 12h15m-6-7 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  check: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  chev: <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  search: <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" strokeLinecap="round" /></svg>,
+};
+
+function SectionHead({ title, sub, dark = false }: { index?: string; kicker?: string; title: string; sub?: string; dark?: boolean }) {
+  return (
+    <Reveal>
+      <h2 className={`font-display max-w-3xl text-3xl font-bold leading-[1.12] tracking-tight sm:text-[40px] ${dark ? "text-white" : "text-[var(--text)]"}`}>{title}</h2>
+      {sub && <p className={`mt-4 max-w-2xl text-base leading-relaxed ${dark ? "text-white/70" : "text-[var(--dim)]"}`}>{sub}</p>}
+    </Reveal>
+  );
+}
+
+function PageHead({ title, sub }: { kicker?: string; title: string; sub?: string }) {
+  return (
+    <section className="bg-white">
+      <div className="mx-auto grid max-w-7xl items-end gap-6 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
+        <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-[52px]">{title}</h1>
+        {sub && <p className="max-w-xl text-base leading-relaxed text-[var(--dim)] lg:pb-2 lg:text-lg">{sub}</p>}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- header + language picker ---------- */
+function LanguagePicker({ lang, setLang, t }: { lang: LangCode; setLang: (c: LangCode) => void; t: Strings }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const boxRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => { if (!boxRef.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open]);
+  const list = LANGS.filter((l) =>
+    `${l.native} ${l.english} ${l.code}`.toLowerCase().includes(query.trim().toLowerCase()));
+  return (
+    <div ref={boxRef} className="relative">
+      <button type="button" aria-label={t.language} aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-1.5 rounded-[6px] border border-[var(--border)] bg-white px-3 py-2 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--ink)]/40">
+        {I.globe}<span className="max-w-24 truncate">{langMeta(lang).native}</span>{I.chev}
+      </button>
+      {open && (
+        <div className="absolute end-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-[6px] border border-[var(--border)] bg-white">
+          <label className="flex items-center gap-2 px-3 py-2.5 text-[var(--dim)]">
+            {I.search}
+            <input aria-label={t.language} value={query} onChange={(e) => setQuery(e.target.value)}
+              placeholder={t.language} className="w-full bg-transparent text-sm text-[var(--text)] outline-none" />
+          </label>
+          <ul className="max-h-80 overflow-y-auto py-1" role="listbox" aria-label={t.language}>
+            {list.map((l) => (
+              <li key={l.code}>
+                <button type="button" role="option" aria-selected={l.code === lang}
+                  onClick={() => { setLang(l.code); setOpen(false); setQuery(""); }}
+                  className={`flex w-full items-center justify-between px-4 py-2.5 text-start text-sm transition hover:bg-[#f0f3f8] ${l.code === lang ? "font-bold text-[#1b4b96]" : "text-[var(--text)]"}`}>
+                  <span>{l.native}</span>
+                  <span className="text-xs text-[var(--dim)]">{l.english}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Header({ t, lang, setLang, page, go }: {
+  t: Strings; lang: LangCode; setLang: (c: LangCode) => void; page: Page | "other"; go: (p: Page) => void;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const nav: [string, Page][] = [
+    [t.about, "about"], [t.products, "products"], [t.solutions, "solutions"],
+    [t.manufacturing, "manufacturing"], [t.cases, "cases"], [t.resources, "resources"], [t.contact, "contact"],
+  ];
+  const goPage = (p: Page) => { setMenuOpen(false); go(p); };
+  return (
+    <header className={`sticky top-0 z-40 border-b bg-white pt-safe transition ${scrolled ? "border-[var(--border)]" : "border-transparent"}`}>
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
+        <button type="button" onClick={() => goPage("home")} aria-label={`${BRAND} ${BRAND_CN} — ${t.home}`} className="shrink-0">
+          <img src={logoImg} alt="" aria-hidden="true" className="h-10 w-auto sm:h-11" />
+        </button>
+        <nav className="ms-6 hidden flex-1 items-center gap-5 xl:flex" aria-label="Primary">
+          {nav.map(([label, p]) => (
+            <button key={p} type="button" onClick={() => goPage(p)} aria-current={page === p ? "page" : undefined}
+              className={`relative py-1 text-sm font-semibold transition hover:text-[#1b4b96] ${page === p ? "text-[#1b4b96]" : "text-[var(--text)]/80"}`}>
+              {label}
+              {page === p && <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-[6px] bg-[var(--volt)]" aria-hidden="true" />}
+            </button>
+          ))}
+        </nav>
+        <div className="ms-auto flex items-center gap-2 xl:ms-0">
+          <LanguagePicker lang={lang} setLang={setLang} t={t} />
+          <button type="button" onClick={() => goPage("contact")}
+            className="hidden rounded-[6px] bg-[var(--ink)] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1b4b96] sm:block">
+            {t.getQuote}
+          </button>
+          <button type="button" aria-label={menuOpen ? t.close : t.menu} aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+            className="grid h-10 w-10 place-items-center rounded-[6px] border border-[var(--border)] bg-white xl:hidden">
+            {menuOpen ? I.x : I.menu}
+          </button>
+        </div>
+      </div>
+      {menuOpen && (
+        <nav className="bg-white px-4 pb-5 pt-2 xl:hidden" aria-label="Mobile">
+          {([[t.home, "home"], ...nav] as [string, Page][]).map(([label, p]) => (
+            <button key={p} type="button" onClick={() => goPage(p)} aria-current={page === p ? "page" : undefined}
+              className={`flex w-full items-center justify-between py-3.5 text-start text-base font-semibold ${page === p ? "text-[#1b4b96]" : ""}`}>
+              {label}
+            </button>
+          ))}
+          <button type="button" onClick={() => goPage("contact")}
+            className="mt-4 w-full rounded-[6px] bg-[var(--ink)] py-3.5 text-base font-bold text-white">
+            {t.getQuote}
+          </button>
+        </nav>
+      )}
+    </header>
+  );
+}
+
+/* ---------- product card (shared by home / products / related):
+   image, name, one spec line; the whole card opens the detail page ---------- */
+function ProductCard({ lang, product, open, compact = false }: {
+  t: Strings; lang: LangCode; product: Product; open: (id: string) => void; compact?: boolean;
+}) {
+  const name = bi(product.name, lang);
+  return (
+    <button type="button" onClick={() => open(product.id)} aria-label={name}
+      className="group block h-full w-full text-start">
+      <span className={`relative block overflow-hidden rounded-[6px] bg-[#edf1f6] ${compact ? "aspect-[4/3]" : "aspect-[4/3]"}`}>
+        <img src={product.image.src} alt={bi(product.image.alt, lang)} loading="lazy"
+          className="absolute inset-0 h-full w-full object-contain p-6" />
+      </span>
+      <span className="block px-1 pt-5">
+        <span className={`font-display block font-bold leading-snug tracking-tight transition group-hover:text-[#1b4b96] ${compact ? "text-xl" : "text-xl"}`}>{name}</span>
+        <span className="tnum font-display mt-2 block text-base font-bold text-[#1b4b96]">{product.headline}</span>
+        {!compact && <span className="mt-2.5 block text-sm leading-relaxed text-[var(--dim)]">{bi(product.tagline, lang)}</span>}
+      </span>
+    </button>
+  );
+}
+
+/* ---------- specification table: V / Ah / kWh in separate columns or rows ---------- */
+function SpecTableView({ table, lang }: { table: SpecTable; lang: LangCode }) {
+  const cell = (c: string | BiText) => (typeof c === "string" ? c : bi(c, lang));
+  const wide = table.columns.length > 2;
+  return (
+    <div className="mt-8 first:mt-0">
+      {table.title && (
+        <h3 className="font-display mb-3 text-lg font-bold tracking-tight">{bi(table.title, lang)}</h3>
+      )}
+      <div className="overflow-x-auto rounded-[6px] border border-[var(--border)] bg-white">
+        <table className={`w-full border-collapse text-start text-sm sm:text-base ${wide ? "min-w-[640px]" : "min-w-[420px]"}`}>
+          <thead>
+            <tr className="bg-[var(--ink)] text-white">
+              {table.columns.map((col, i) => (
+                <th key={col.en} scope="col"
+                  className={`px-5 py-3.5 font-bold ${!wide && i === 0 ? "w-2/5" : ""}`}>
+                  {bi(col, lang)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((row, i) => (
+              <tr key={i} className={i % 2 ? "bg-[#f4f6f9]" : "bg-white"}>
+                {row.map((c, j) => (
+                  <td key={j}
+                    className={`tnum border-t border-[var(--border)] px-5 py-3.5 ${j === 0 ? "font-bold" : "font-semibold text-[#24344d]"}`}>
+                    {cell(c)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- quote CTA band (home + about): title + button only.
+   Light band so it reads as its own module above the dark footer.
+   Email / phone / address appear once, in the footer (and in full on Contact). ---------- */
+function QuoteCta({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p: Page) => void }) {
+  return (
+    <section className="bg-[#e8eef6] py-14 text-[var(--ink)] sm:py-16">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-10 gap-y-7 px-4 sm:px-6">
+        <h2 className="font-display max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">{copy.homeCtaTitle}</h2>
+        <button type="button" onClick={() => go("contact")}
+          className="inline-flex shrink-0 items-center gap-2 rounded-[6px] bg-[var(--ink)] px-8 py-4 text-base font-bold text-white transition hover:bg-[#1b4b96]">
+          {t.getQuote}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- home: entry page only — hero, featured products, application
+   entries, five-step delivery, two case cards, quote CTA. Detail lives on
+   the inner pages (About / Solutions / Manufacturing / Cases). ---------- */
+function HomePage({ t, lang, copy, go, openProduct }: {
+  t: Strings; lang: LangCode; copy: PageCopy;
+  go: (p: Page) => void; openProduct: (id: string) => void;
+}) {
+  const featured = PRODUCTS.filter((p) => p.featured);
+  const homeAreas = [0, 2, 3, 8, 5, 9].map((i) => AREAS[i]).filter(Boolean) as typeof AREAS;
+  /* data center + textile plant: real site photos that do not repeat the
+     PV-storage-charging application photo above on the same page */
+  const homeCases = [CASES[1], CASES[3]].filter(Boolean) as typeof CASES;
+  /* Hero title sized from its estimated rendered width (CJK glyph = 1em,
+     Latin ≈ 0.52em) so it stays on one line from phone to desktop in every
+     language; only the longest titles on small screens wrap, balanced. */
+  const titleEm = [...t.heroTitle].reduce(
+    (sum, ch) => sum + (/[ᄀ-ᇿ⺀-鿿가-힯豈-﫿＀-￯]/.test(ch) ? 1 : ch === " " ? 0.3 : 0.52),
+    0,
+  );
+  const titleSize = `clamp(1.3125rem, min(${(88 / titleEm).toFixed(2)}vw, ${Math.floor(1170 / titleEm)}px), 3rem)`;
+  const sectionLink = (label: string, onClick: () => void) => (
+    <button type="button" onClick={onClick}
+      className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">
+      {label}
+    </button>
+  );
+  return (
+    <main>
+      {/* hero: title + one-line positioning + quote CTA only, so the photo
+          breathes; key figures and qualifications sit below the image */}
+      <section className="relative overflow-hidden bg-[var(--ink)] text-white">
+        <img src={heroImg} alt="Workers assembling power battery packs on a bright, modern PACK production line"
+          className="absolute inset-0 h-full w-full object-cover object-[68%_center] sm:object-center" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[var(--ink)]/90 via-[var(--ink)]/62 to-[var(--ink)]/25 rtl:bg-gradient-to-l sm:via-[var(--ink)]/45 sm:to-transparent" />
+        <div className="relative mx-auto flex min-h-[30rem] max-w-7xl flex-col justify-center px-4 py-24 sm:min-h-[36rem] sm:px-6 sm:py-32">
+          <Reveal>
+            <h1 className="font-display font-bold leading-[1.12] tracking-tight [text-wrap:balance]"
+              style={{ fontSize: titleSize }}>
+              {t.heroTitle}
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">{t.heroSub}</p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <button type="button" onClick={() => go("contact")}
+                className="inline-flex items-center gap-2 rounded-[6px] bg-white px-7 py-3.5 text-base font-bold text-[var(--ink)] transition hover:bg-[var(--volt)]">
+                {t.getQuote}
+              </button>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* key figures + qualifications: one ruled strip below the hero image */}
+      <section className="bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+          <Reveal>
+            <dl className="grid grid-cols-2 lg:grid-cols-4">
+              {copy.homeFigures.map(([value, label], i) => (
+                <div key={label} className={`py-1 pe-5 ${i >= 2 ? "max-lg:mt-5" : ""}`}>
+                  <dd className="tnum font-display text-2xl font-bold text-[var(--ink)] sm:text-[28px]">{value}</dd>
+                  <dt className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--dim)]">{label}</dt>
+                </div>
+              ))}
+            </dl>
+            {/* one-line qualification badges; detail on the Manufacturing page */}
+            <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-4 text-[13px] font-semibold text-[var(--dim)]">
+              <span className="tnum">{copy.aboutCerts.map((c) => c.name).join("  ·  ")}</span>
+              <button type="button" onClick={() => go("manufacturing")}
+                className="font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">
+                {copy.viewManufacturing}
+              </button>
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* featured products */}
+      <section className="bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="min-w-64 flex-1">
+              <SectionHead title={t.featuredProducts} />
+            </div>
+            <Reveal delay={80}>{sectionLink(copy.viewAllProducts, () => go("products"))}</Reveal>
+          </div>
+          <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
+            {featured.map((p, i) => (
+              <Reveal key={p.id} delay={(i % 4) * 70}>
+                <ProductCard t={t} lang={lang} product={p} open={openProduct} compact />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* application entries: image + title only, into Solutions for detail */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="min-w-64 flex-1">
+            <SectionHead index="02" kicker={t.applications} title={t.applicationsTitle} />
+          </div>
+          <Reveal delay={80}>{sectionLink(copy.viewAllApplications, () => go("solutions"))}</Reveal>
+        </div>
+        <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {homeAreas.map((a, i) => (
+            <Reveal key={a.title.en} delay={(i % 3) * 70}>
+              <button type="button" onClick={() => go("solutions")} aria-label={`${bi(a.title, lang)} — ${t.solutions}`}
+                className="group block h-full w-full overflow-hidden rounded-[6px] bg-white text-start">
+                <span className="relative block aspect-[16/9] bg-[#edf1f6]">
+                  <img src={a.image.src} alt={bi(a.image.alt, lang)} loading="lazy"
+                    className="absolute inset-0 h-full w-full object-contain p-4" />
+                </span>
+                <span className="flex items-center justify-between gap-4 p-5 pt-4">
+                  <span className="font-display block text-lg font-bold leading-snug">{bi(a.title, lang)}</span>
+                </span>
+              </button>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* one-stop delivery, five steps in brief */}
+      <section className="bg-[var(--ink)] py-16 text-white sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHead index="03" dark kicker={t.solutions} title={copy.homeProcessTitle} />
+          <ol className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
+            {copy.homeProcess.map((step, i) => (
+              <Reveal key={step.title} delay={i * 70}>
+                <li className="h-full">
+                  <p className="font-display mt-3 text-lg font-bold leading-snug">{step.title}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-white/65">{step.text}</p>
+                </li>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* two selected cases, small cards into the Cases page */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="min-w-64 flex-1">
+            <SectionHead index="04" kicker={t.cases} title={copy.homeCasesTitle} />
+          </div>
+          <Reveal delay={80}>{sectionLink(copy.viewAllCases, () => go("cases"))}</Reveal>
+        </div>
+        <div className="mt-12 grid gap-x-6 gap-y-12 md:grid-cols-2">
+          {homeCases.map((c, i) => (
+            <Reveal key={c.title.en} delay={i * 70}>
+              <button type="button" onClick={() => go("cases")} aria-label={`${bi(c.title, lang)} — ${t.cases}`}
+                className="group block h-full w-full overflow-hidden rounded-[6px] bg-white text-start">
+                <span className="relative block aspect-[16/10] overflow-hidden bg-[#edf1f6]">
+                  <img src={c.image.src} alt={bi(c.image.alt, lang)} loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover" />
+                </span>
+                <span className="block p-6">
+                  <span className="font-display block text-lg font-bold leading-snug">{bi(c.title, lang)}</span>
+                  <span className="tnum font-display mt-2 block text-xl font-bold text-[#1b4b96]">{c.scale}</span>
+                </span>
+              </button>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <QuoteCta t={t} copy={copy} go={go} />
+    </main>
+  );
+}
+
+/* ---------- about: redesigned as a manufacturer profile — page head,
+   factory photo with the company lead and mission, key figures, the two
+   business lines with product imagery, manufacturing strength with selected
+   process photos, the certificate wall, partnerships & customers, quote CTA.
+   Full capacity / process / equipment detail stays on Manufacturing. ---------- */
+const ABOUT_CERT_IMGS = [certIatfImg, certIso9001Img, certIso14001Img, certIso45001Img];
+/* selected process photos for the manufacturing summary (full set of eight
+   with the same captions lives on Manufacturing & Quality) */
+const ABOUT_PROCESS: [string, number][] = [
+  [processLaserImg, 4],
+  [processStackingImg, 1],
+  [processChargeImg, 7],
+];
+
+function AboutPage({ t, lang, copy, go, goProducts }: {
+  t: Strings; lang: LangCode; copy: PageCopy; go: (p: Page) => void; goProducts: (c: CatKey) => void;
+}) {
+  const [lightbox, setLightbox] = useState<number | null>(null);
+  useEffect(() => {
+    if (lightbox === null) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setLightbox(null); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [lightbox]);
+  const lead = copy.aboutIntro[0] ?? "";
+  const body = copy.aboutIntro[1] ?? "";
+  const zh = lang.startsWith("zh");
+  /* one representative product image per business line, plus a short index
+     of that line's systems (full cards and spec tables live on Products) */
+  const lineCategories: CatKey[][] = [["catPower", "catSmall"], ["catCommercial", "catResidential", "catMobile"]];
+  const lineHeroIds = ["vehicle-lfp-pack", "ess-261-liquid-cooled"];
+  return (
+    <main>
+      {/* page head: title and positioning, slogan & values alongside */}
+      <section className="bg-white">
+        <div className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 sm:pt-20">
+          <div className="grid items-end gap-8 lg:grid-cols-12 lg:gap-14">
+            <Reveal className="lg:col-span-8">
+              <h1 className="font-display text-[40px] font-bold leading-[1.1] tracking-tight sm:text-[56px]">
+                {copy.aboutTitle}
+              </h1>
+              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--dim)] sm:text-xl sm:leading-relaxed">
+                {copy.aboutPositioning}
+              </p>
+            </Reveal>
+            <Reveal delay={80} className="lg:col-span-4">
+              <div className="lg:pb-1.5">
+                <p className="font-display text-base font-semibold leading-snug tracking-tight">{SLOGAN}</p>
+                <p className="mt-2.5 text-xs font-bold uppercase tracking-[0.22em] text-[#2456a6]">{copy.valuesLine}</p>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* first screen: factory photo beside the company lead + mission */}
+          <div className="mt-12 grid gap-10 sm:mt-16 lg:grid-cols-12 lg:gap-14">
+            <Reveal className="lg:col-span-7">
+              <figure>
+                <div className="overflow-hidden rounded-[6px]">
+                  <img src={factoryBuildingImg} alt={copy.aboutFactoryCaption}
+                    className="aspect-[16/10] w-full object-cover" loading="eager" />
+                </div>
+                <figcaption className="mt-3.5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                  <span className="text-sm font-semibold">{copy.aboutFactoryCaption}</span>
+                  <span className="text-sm text-[var(--dim)]">{zh ? ADDRESS_CN : ADDRESS_EN}</span>
+                </figcaption>
+              </figure>
+            </Reveal>
+            <Reveal delay={80} className="lg:col-span-5">
+              <p className="font-display text-[22px] font-semibold leading-[1.5] tracking-tight sm:text-2xl sm:leading-[1.45]">
+                {lead}
+              </p>
+              <p className="mt-6 leading-[1.85] text-[var(--dim)]">{body}</p>
+              <div className="mt-9 rounded-[6px] bg-[#eef3f9] p-6 sm:p-7">
+                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#2456a6]">{copy.missionTitle}</p>
+                <p className="font-display mt-3 text-lg font-semibold leading-[1.55] tracking-tight sm:text-xl sm:leading-[1.5]">
+                  {copy.mission}
+                </p>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* key figures: one row of large numbers, separated by whitespace */}
+          <Reveal>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-9 py-14 sm:grid-cols-3 sm:py-16 lg:grid-cols-6 lg:gap-y-0">
+              {copy.aboutFigures.map(([value, label]) => (
+                <div key={label}>
+                  <dd className="tnum font-display whitespace-nowrap text-[26px] font-bold leading-none tracking-tight text-[var(--ink)] xl:text-[30px]">{value}</dd>
+                  <dt className="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--dim)]">{label}</dt>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* two business lines: one large product image each, short text,
+          a compact system index and the entry into Products */}
+      <section className="py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHead title={copy.homeBusinessTitle} />
+          <div className="mt-12 grid gap-14 md:grid-cols-2 md:gap-10 lg:gap-14">
+            {copy.homeBusiness.map((b, i) => {
+              const hero = PRODUCTS.find((p) => p.id === lineHeroIds[i]);
+              const systems = PRODUCTS.filter((p) => (lineCategories[i] ?? []).includes(p.category)).slice(0, 4);
+              return (
+                <Reveal key={b.title} delay={i * 80}>
+                  <article className="flex h-full flex-col">
+                    {hero && (
+                      <div className="overflow-hidden rounded-[6px] bg-[#f8fafc]">
+                        <img src={hero.image.src} alt={bi(hero.image.alt, lang)} loading="lazy"
+                          className="aspect-[4/3] w-full object-contain p-8 sm:p-10" />
+                      </div>
+                    )}
+                    <h3 className="font-display mt-8 text-[28px] font-bold leading-tight tracking-tight">{b.title}</h3>
+                    <p className="mt-3 max-w-md leading-[1.8] text-[var(--dim)]">{b.text}</p>
+                    <ul className="mt-7 flex-1 space-y-3">
+                      {systems.map((p) => (
+                        <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-0.5">
+                          <span className="text-sm font-semibold">{bi(p.name, lang)}</span>
+                          <span className="tnum text-sm font-bold text-[#1b4b96]">{p.headline}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <button type="button" onClick={() => goProducts(b.category)}
+                      className="mt-9 self-start rounded-[6px] bg-[var(--ink)] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1b4b96]">
+                      {t.exploreProducts}
+                    </button>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* manufacturing strength: capacity & equipment points beside selected
+          process photos; the full detail is one click away */}
+      <section className="bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="min-w-64 flex-1">
+              <SectionHead title={copy.aboutMfgTitle} sub={copy.aboutMfgSub} />
+            </div>
+            <Reveal delay={80}>
+              <button type="button" onClick={() => go("manufacturing")}
+                className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">
+                {copy.viewManufacturing}
+              </button>
+            </Reveal>
+          </div>
+          <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-14">
+            <Reveal className="lg:col-span-5">
+              <div className="space-y-8">
+                {copy.aboutMfgPoints.map((point) => (
+                  <div key={point.title}>
+                    <h3 className="font-display text-lg font-bold tracking-tight">{point.title}</h3>
+                    <p className="mt-1.5 max-w-md leading-[1.75] text-[var(--dim)]">{point.text}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-10 max-w-md text-sm leading-[1.8] text-[var(--dim)]">
+                <span className="font-bold text-[var(--text)]">{copy.equipmentTitle}</span>
+                {" — "}{copy.equipment.join(" · ")}
+              </p>
+            </Reveal>
+            <Reveal delay={80} className="lg:col-span-7">
+              <div className="grid grid-cols-2 gap-5">
+                {ABOUT_PROCESS.map(([src, captionIndex], i) => {
+                  const caption = copy.processCaptions[captionIndex] ?? "";
+                  return (
+                    <figure key={caption} className={i === 0 ? "col-span-2" : ""}>
+                      <div className="overflow-hidden rounded-[6px]">
+                        <img src={src} alt={caption} loading="lazy"
+                          className={`w-full object-cover ${i === 0 ? "aspect-[16/9]" : "aspect-[4/3]"}`} />
+                      </div>
+                      <figcaption className="mt-2.5 text-sm font-semibold leading-snug">{caption}</figcaption>
+                    </figure>
+                  );
+                })}
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* certifications: four certificates in a row, tap to enlarge */}
+      <section className="py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHead title={copy.certTitle} sub={copy.aboutCertSub} />
+          <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
+            {copy.aboutCerts.map((cert, i) => (
+              <Reveal key={cert.name} delay={(i % 4) * 60}>
+                <button type="button" onClick={() => setLightbox(i)}
+                  aria-label={`${copy.aboutEnlarge}: ${cert.name}`}
+                  className="group block w-full text-start">
+                  <span className="block rounded-[6px] bg-white px-4 py-6">
+                    <img src={ABOUT_CERT_IMGS[i]} alt={`${cert.name} — ${cert.detail}`} loading="lazy"
+                      className="mx-auto h-40 w-auto object-contain sm:h-48" />
+                  </span>
+                  <span className="font-display mt-5 block text-lg font-bold leading-snug tracking-tight transition group-hover:text-[#1b4b96]">
+                    {cert.name}
+                  </span>
+                  <span className="mt-1 block text-sm leading-snug text-[var(--dim)]">{cert.detail}</span>
+                  <span className="mt-2.5 block text-sm font-bold text-[#1b4b96]">{copy.aboutEnlarge}</span>
+                </button>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* partnerships & customers */}
+      <section className="bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHead title={copy.aboutCoopTitle} />
+          <div className="mt-12 grid gap-x-14 gap-y-10 sm:grid-cols-2">
+            {copy.aboutCoop.map((item, i) => (
+              <Reveal key={item.title} delay={(i % 2) * 70}>
+                <h3 className="font-display text-xl font-bold tracking-tight">{item.title}</h3>
+                <p className="mt-2 max-w-lg leading-[1.8] text-[var(--dim)]">{item.text}</p>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal>
+            <div className="mt-16">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--dim)]">{copy.partnersTitle}</p>
+              <ul className="mt-5 flex flex-wrap gap-x-12 gap-y-4">
+                {copy.partners.map((name) => (
+                  <li key={name} className="font-display text-2xl font-bold tracking-tight">{name}</li>
+                ))}
+              </ul>
+              <p className="mt-4 text-sm leading-relaxed text-[var(--dim)]">{copy.partnersNote}</p>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <QuoteCta t={t} copy={copy} go={go} />
+
+      {/* certificate lightbox */}
+      {lightbox !== null && copy.aboutCerts[lightbox] && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-[var(--ink)]/85 p-4"
+          role="dialog" aria-modal="true" aria-label={copy.aboutCerts[lightbox].name}
+          onClick={() => setLightbox(null)}>
+          <figure className="max-h-full" onClick={(e) => e.stopPropagation()}>
+            <img src={ABOUT_CERT_IMGS[lightbox]}
+              alt={`${copy.aboutCerts[lightbox].name} — ${copy.aboutCerts[lightbox].detail}`}
+              className="mx-auto max-h-[78vh] w-[min(88vw,380px)] rounded-[6px] bg-white object-contain" />
+            <figcaption className="mt-4 text-center text-sm font-bold text-white">
+              {copy.aboutCerts[lightbox].name} · {copy.aboutCerts[lightbox].detail}
+            </figcaption>
+          </figure>
+          <button type="button" aria-label={t.close} onClick={() => setLightbox(null)}
+            className="absolute end-4 top-4 grid h-11 w-11 place-items-center rounded-[6px] bg-white/10 text-white transition hover:bg-white/20">
+            {I.x}
+          </button>
+        </div>
+      )}
+    </main>
+  );
+}
+
+/* ---------- products ---------- */
+function ProductsPage({ t, lang, initialCategory, openProduct }: {
+  t: Strings; lang: LangCode; initialCategory: CatKey | "all"; openProduct: (id: string) => void;
+}) {
+  const [cat, setCat] = useState<CatKey | "all">(initialCategory);
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const shown = PRODUCTS.filter((p) =>
+    (cat === "all" || p.category === cat) &&
+    (!q || [p.name.en, p.name.zh, p.tagline.en, p.tagline.zh, p.headline, t[p.category]]
+      .some((v) => v.toLowerCase().includes(q))));
+  const chip = (active: boolean) =>
+    `rounded-[6px] border px-4 py-2 text-sm font-semibold transition ${active
+      ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+      : "border-[var(--border)] bg-white text-[var(--text)] hover:border-[var(--ink)]/40"}`;
+  return (
+    <main>
+      <PageHead kicker={t.products} title={t.productsTitle} sub={t.productsSub} />
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+        <div className="mb-5 max-w-md">
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+            aria-label={t.searchProducts} placeholder={t.searchProducts}
+            className="w-full rounded-[6px] border border-[var(--border)] bg-white px-5 py-3 text-base outline-none transition placeholder:text-[var(--dim)] focus:border-[#2456a6] focus:ring-2 focus:ring-[#2456a6]/20" />
+        </div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t.products}>
+          <button type="button" className={chip(cat === "all")} onClick={() => setCat("all")}>{t.filterAll}</button>
+          {CATEGORIES.map((c) => (
+            <button key={c} type="button" className={chip(cat === c)} onClick={() => setCat(c)}>{t[c]}</button>
+          ))}
+        </div>
+        {shown.length === 0 ? (
+          <p className="mt-10 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-10 text-center text-[var(--dim)]">{t.noProducts}</p>
+        ) : (
+          <div className="mt-9 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
+            {shown.map((p, i) => (
+              <Reveal key={p.id} delay={(i % 3) * 70}>
+                <ProductCard t={t} lang={lang} product={p} open={openProduct} />
+              </Reveal>
+            ))}
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}
+
+function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
+  t: Strings; lang: LangCode; copy: PageCopy; id: string;
+  back: () => void; openProduct: (id: string) => void; quote: (prefill: string) => void;
+}) {
+  const product = PRODUCTS.find((p) => p.id === id);
+  const [imgIdx, setImgIdx] = useState(0);
+  if (!product) {
+    return (
+      <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+        <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
+          <span className="rotate-180 rtl:rotate-0">{I.arrow}</span>{t.backToProducts}
+        </button>
+        <p className="mt-10 text-[var(--dim)]">{t.noProducts}</p>
+      </main>
+    );
+  }
+  const name = bi(product.name, lang);
+  const related = PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id);
+  const images = [product.image, ...(product.gallery ?? [])];
+  const current = images[Math.min(imgIdx, images.length - 1)] ?? product.image;
+  return (
+    <main>
+      <section className="bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+          <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
+            <span className="rotate-180 rtl:rotate-0">{I.arrow}</span>{t.backToProducts}
+          </button>
+          <div className="mt-7 grid items-center gap-10 lg:grid-cols-2">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--dim)]">{t[product.category]}</p>
+              <h1 className="font-display mt-3 max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{name}</h1>
+              <span className="tnum font-display mt-5 block text-2xl font-bold text-[#1b4b96]">{product.headline}</span>
+              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--dim)]">{bi(product.tagline, lang)}</p>
+              <button type="button" onClick={() => quote(`${name} · ${product.headline}`)}
+                className="mt-8 inline-flex items-center gap-2 rounded-[6px] bg-[var(--ink)] px-7 py-3.5 font-bold text-white transition hover:bg-[#1b4b96]">
+                {t.requestQuote}
+              </button>
+            </div>
+            <div>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[6px] border border-[var(--border)] bg-[#edf1f6]">
+                <img src={current.src} alt={bi(current.alt, lang)}
+                  className="absolute inset-0 h-full w-full object-contain p-6 sm:p-8" />
+              </div>
+              {images.length > 1 && (
+                <div className="mt-3 flex flex-wrap gap-3">
+                  {images.map((im, i) => (
+                    <button key={im.src} type="button" onClick={() => setImgIdx(i)}
+                      aria-label={`${name} ${i + 1}`} aria-pressed={i === imgIdx}
+                      className={`relative h-16 w-20 overflow-hidden rounded-[6px] border bg-[#edf1f6] transition ${i === imgIdx ? "border-[#2456a6] ring-2 ring-[#2456a6]/30" : "border-[var(--border)] hover:border-[var(--ink)]/40"}`}>
+                      <img src={im.src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-contain p-1.5" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+        <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{t.specifications}</h2>
+        <div className="mt-7">
+          {product.specTables.map((table, i) => (
+            <SpecTableView key={i} table={table} lang={lang} />
+          ))}
+        </div>
+        {product.features && product.features.length > 0 && (
+          <>
+            <h2 className="font-display mt-12 text-2xl font-bold tracking-tight">{copy.featuresTitle}</h2>
+            <ul className="mt-5 grid gap-x-12 sm:grid-cols-2">
+              {product.features.map((f) => (
+                <li key={f.en} className="flex gap-3 py-3.5 text-sm leading-relaxed">
+                  <span className="mt-[9px] h-px w-3 shrink-0 bg-[#2456a6]" aria-hidden="true" />{bi(f, lang)}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className="mt-4 text-xs text-[var(--dim)]">{copy.productNote}</p>
+        {related.length > 0 && (
+          <>
+            <h2 className="font-display mt-14 text-2xl font-bold tracking-tight">{copy.relatedTitle}</h2>
+            <div className="mt-7 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
+              {related.map((p) => (
+                <ProductCard key={p.id} t={t} lang={lang} product={p} open={openProduct} compact />
+              ))}
+            </div>
+          </>
+        )}
+      </section>
+    </main>
+  );
+}
+
+/* ---------- solutions ---------- */
+function SolutionsPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCopy }) {
+  return (
+    <main>
+      <PageHead kicker={t.solutions} title={t.solutionsTitle} sub={t.solutionsSub} />
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+        <SectionHead index="01" kicker={t.applications} title={t.applicationsTitle} sub={t.applicationsSub} />
+        <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {AREAS.map((a, i) => (
+            <Reveal key={a.title.en} delay={(i % 4) * 60}>
+              <article className="group flex h-full flex-col overflow-hidden rounded-[6px] bg-white">
+                <div className="relative aspect-[4/3] shrink-0 bg-[#edf1f6]">
+                  <img src={a.image.src} alt={bi(a.image.alt, lang)} loading="lazy"
+                    className="absolute inset-0 h-full w-full object-contain p-5" />
+                </div>
+                <div className="flex-1 p-6 pt-5">
+                  <h3 className="font-display mt-1.5 text-lg font-bold leading-snug">{bi(a.title, lang)}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">{bi(a.text, lang)}</p>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+      <section className="bg-[var(--ink)] py-20 text-white sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHead index="02" dark kicker={t.solutions} title={copy.solutionBlocksTitle} />
+          <div className="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
+            {copy.solutionBlocks.map((b, i) => (
+              <Reveal key={b.title} delay={(i % 4) * 70}>
+                <div className="h-full">
+                  <h3 className="font-display mt-2 text-lg font-bold leading-snug">{b.title}</h3>
+                  <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-white/70">
+                    {b.points.map((p) => (
+                      <li key={p} className="flex gap-2.5">
+                        <span className="mt-[9px] h-px w-3 shrink-0 bg-[var(--volt)]" aria-hidden="true" />{p}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal delay={100}>
+            <img src={bmsEnclosureImg} alt="Battery management system board mounted inside an open pack enclosure"
+              className="mt-14 aspect-[16/7] w-full rounded-[6px] object-cover" loading="lazy" />
+          </Reveal>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+/* ---------- manufacturing & quality: the single home for capacity,
+   process photos, core technology and test equipment detail ---------- */
+const PROCESS_PHOTOS: [string, number][] = [
+  [processCellTestImg, 0],
+  [processStackingImg, 1],
+  [processScanningImg, 2],
+  [processCleaningImg, 3],
+  [processLaserImg, 4],
+  [processInsulationImg, 5],
+  [processLiftingImg, 6],
+  [processChargeImg, 7],
+];
+
+function ManufacturingPage({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p: Page) => void }) {
+  return (
+    <main>
+      <PageHead kicker={t.manufacturing} title={t.manufacturingTitle} sub={t.manufacturingSub} />
+
+      {/* 01 production capacity */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-5">
+            <SectionHead index="01" kicker={t.manufacturing} title={copy.capacityTitle} sub={copy.capacityText} />
+          </div>
+          <Reveal delay={80} className="lg:col-span-7">
+            <dl className="grid grid-cols-2">
+              {copy.capacityStats.map(([value, label], i) => (
+                <div key={label} className={`py-6 pe-4 ${i % 2 ? "border-s ps-6" : ""}`}>
+                  <dd className="tnum font-display text-[28px] font-bold leading-none sm:text-[32px]">{value}</dd>
+                  <dt className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--dim)]">{label}</dt>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 02 inside the PACK line: all eight process steps */}
+      <section className="bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHead index="02" kicker={t.manufacturing} title={copy.lineGalleryTitle} sub={copy.lineGallerySub} />
+          <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
+            {PROCESS_PHOTOS.map(([src, captionIndex], i) => {
+              const caption = copy.processCaptions[captionIndex] ?? "";
+              return (
+                <Reveal key={caption} delay={(i % 4) * 60}>
+                  <figure>
+                    <div className="overflow-hidden rounded-[6px]">
+                      <img src={src} alt={caption} loading="lazy"
+                        className="aspect-[4/3] w-full object-cover" />
+                    </div>
+                    <figcaption className="mt-3 flex items-baseline gap-2.5">
+                      <span className="text-sm font-semibold leading-snug">{caption}</span>
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 03 core technology, test equipment, certification entry */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24">
+        <SectionHead index="03" kicker={t.quality} title={copy.techTitle} />
+        <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2">
+          {copy.tech.map((item, i) => (
+            <Reveal key={item.title} delay={(i % 2) * 70}>
+              <div className="h-full">
+                <h3 className="font-display mt-2 text-lg font-bold">{item.title}</h3>
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--dim)]">{item.text}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        <div className="mt-16 grid items-start gap-12 lg:grid-cols-2">
+          <Reveal>
+            <img src={testingLabImg} alt="Technician testing battery modules at an electronics bench with oscilloscopes"
+              className="aspect-[16/11] w-full rounded-[6px] object-cover" loading="lazy" />
+          </Reveal>
+          <Reveal delay={80}>
+            <h3 className="font-display text-2xl font-bold tracking-tight">{copy.equipmentTitle}</h3>
+            <ul className="mt-5 grid gap-x-8 sm:grid-cols-2">
+              {copy.equipment.map((e) => (
+                <li key={e} className="py-3 text-sm font-semibold">
+                  {e}
+                </li>
+              ))}
+            </ul>
+            {/* certification names only here; the certificate wall lives on About */}
+            <div className="mt-9 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+              <p className="tnum text-sm font-bold text-[#1b4b96]">
+                {copy.aboutCerts.map((c) => c.name).join("  ·  ")}
+              </p>
+              <button type="button" onClick={() => go("about")}
+                className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">
+                {copy.viewCertificates}
+              </button>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 04 delivery process in detail */}
+      <section className="bg-[var(--ink)] py-20 text-white sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHead index="04" dark kicker={t.solutions} title={t.processTitle} />
+          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {copy.process.map((step, i) => (
+              <Reveal key={step.title} delay={(i % 3) * 70}>
+                <li>
+                  <p className="font-display mt-3 font-bold">{step.title}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-white/65">{step.text}</p>
+                </li>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+/* ---------- cases: every project with its site photo from the profile;
+   partner / group projects keep their label above the title ---------- */
+function CasesPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCopy }) {
+  return (
+    <main>
+      <PageHead kicker={t.cases} title={t.cases} sub={copy.casesIntro} />
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+        <div className="grid gap-x-6 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+          {CASES.map((c, i) => (
+            <Reveal key={c.title.en} delay={(i % 3) * 70}>
+              <article className="group flex h-full flex-col overflow-hidden rounded-[6px] bg-white">
+                <div className="relative aspect-[16/10] shrink-0 overflow-hidden bg-[#edf1f6]">
+                  <img src={c.image.src} alt={bi(c.image.alt, lang)} loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover" />
+                </div>
+                <div className="flex flex-1 flex-col p-7 pt-6">
+                  {c.partner && (
+                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#1b4b96]">
+                      {copy.casePartnerLabel}
+                    </p>
+                  )}
+                  <h2 className="font-display mt-1.5 text-xl font-bold leading-snug tracking-tight">{bi(c.title, lang)}</h2>
+                  <p className="tnum font-display mt-2 text-2xl font-bold tracking-tight text-[#1b4b96]">{c.scale}</p>
+                  <dl className="mt-5 flex-1 space-y-4 text-sm leading-relaxed">
+                    <div>
+                      <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.caseConfigLabel}</dt>
+                      <dd className="tnum mt-1 font-semibold">{bi(c.config, lang)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.caseLogicLabel}</dt>
+                      <dd className="mt-1 text-[var(--dim)]">{bi(c.logic, lang)}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
+
+/* ---------- resources (articles from admin) ---------- */
+function ResourcesPage({ t, lang, openArticle }: { t: Strings; lang: LangCode; openArticle: (id: number) => void }) {
+  const articles = useQuery({ queryKey: ["articles"], queryFn: () => api.listArticles({ limit: 60 }) });
+  const sorted = useMemo(() => {
+    const rows = articles.data?.articles ?? [];
+    const rank = (a: Article) => (a.language === lang ? 0 : a.language === "en" ? 1 : 2);
+    return [...rows].sort((a, b) => rank(a) - rank(b) || b.id - a.id);
+  }, [articles.data, lang]);
+  const fmt = (iso: string) =>
+    new Intl.DateTimeFormat(lang, { year: "numeric", month: "short", day: "numeric" }).format(new Date(iso));
+  return (
+    <main>
+      <PageHead kicker={t.resources} title={t.resourcesTitle} sub={t.resourcesSub} />
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+        {articles.isPending ? (
+          <p className="text-[var(--dim)]">…</p>
+        ) : sorted.length === 0 ? (
+          <Reveal><p className="rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-12 text-center text-[var(--dim)]">{t.noArticles}</p></Reveal>
+        ) : (
+          <div className="grid gap-x-12 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {sorted.map((a, i) => (
+              <Reveal key={a.id} delay={(i % 3) * 70}>
+                <article className="flex h-full flex-col">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--dim)]">
+                    <span className="text-[#2456a6]">{a.category}</span>
+                    <span aria-hidden="true">·</span><time dateTime={a.createdAt}>{fmt(a.createdAt)}</time>
+                    {a.language !== lang && (
+                      <span className="border border-[var(--border)] px-2 py-0.5 normal-case tracking-normal text-[#1b4b96]">
+                        {a.language === "en" ? t.englishVersion : langMeta(isLangCode(a.language) ? a.language : "en").native}
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="font-display mt-3 text-xl font-bold leading-snug">{a.title}</h2>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--dim)]">{a.excerpt}</p>
+                  <button type="button" onClick={() => openArticle(a.id)}
+                    className="mt-5 inline-flex items-center gap-2 self-start text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">
+                    {t.readMore}
+                  </button>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}
+
+/* ---------- contact / quote ---------- */
+function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
+  t: Strings; lang: LangCode; copy: PageCopy; prefill: string; clearPrefill: () => void;
+}) {
+  const [form, setForm] = useState({
+    name: "", email: "", company: "", country: "", application: "",
+    voltageCapacity: "", quantity: "", message: "",
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sent, setSent] = useState(false);
+  useEffect(() => {
+    if (prefill) setForm((f) => ({ ...f, voltageCapacity: prefill }));
+  }, [prefill]);
+  const submit = useMutation({
+    mutationFn: () => api.submitInquiry({ ...form, locale: lang }),
+    onSuccess: () => { setSent(true); clearPrefill(); },
+    onError: () => setErrors({ form: "Something went wrong. Please try again." }),
+  });
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => {
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+    setErrors((er) => ({ ...er, [k]: "" }));
+  };
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const er: Record<string, string> = {};
+    if (!form.name.trim()) er.name = t.fRequired;
+    if (!form.email.trim()) er.email = t.fRequired;
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) er.email = t.fInvalidEmail;
+    if (!form.country.trim()) er.country = t.fRequired;
+    if (!form.message.trim() && !form.voltageCapacity.trim()) er.message = t.fRequired;
+    setErrors(er);
+    if (Object.keys(er).length === 0) submit.mutate();
+  };
+  const field = "w-full rounded-[6px] border border-[var(--border)] bg-white px-4 py-3 text-base outline-none transition focus:border-[#2456a6] focus:ring-2 focus:ring-[#2456a6]/20";
+  const label = "mb-1.5 block text-[13px] font-bold";
+  const err = (k: string) => errors[k] ? <p role="alert" className="mt-1.5 text-sm font-semibold text-[#c2410c]">{errors[k]}</p> : null;
+  const zh = lang.startsWith("zh");
+
+  return (
+    <section className="bg-[var(--ink-2)] py-20 text-white sm:py-24">
+      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.25fr]">
+        <div>
+          <SectionHead dark kicker={t.contact} title={t.quoteTitle} sub={t.quoteSub} />
+          <Reveal delay={100}>
+            <ul className="mt-9 space-y-4 text-sm text-white/75">
+              <li className="flex items-center gap-3"><span className="h-px w-4 shrink-0 bg-[var(--volt)]" aria-hidden="true" />{t.heroResponse}</li>
+              <li className="flex items-center gap-3"><span className="h-px w-4 shrink-0 bg-[var(--volt)]" aria-hidden="true" />NDA available on request</li>
+              <li className="flex items-center gap-3"><span className="h-px w-4 shrink-0 bg-[var(--volt)]" aria-hidden="true" />Drawings, BOM or a sample photo help us quote faster</li>
+            </ul>
+            <div className="mt-10 space-y-5">
+              <h3 className="font-display text-lg font-bold">{copy.contactInfoTitle}</h3>
+              <p className="font-semibold">{zh ? COMPANY_CN : COMPANY_EN}</p>
+              <dl className="space-y-4 text-sm">
+                <div>
+                  <dt className="text-xs font-bold uppercase tracking-wider text-white/50">{copy.emailLabel}</dt>
+                  <dd className="mt-1"><a className="font-bold text-white underline decoration-[var(--volt)] underline-offset-4 hover:text-[var(--volt)]" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-bold uppercase tracking-wider text-white/50">{copy.phoneLabel}</dt>
+                  <dd className="tnum mt-1"><a className="font-semibold text-white/85 hover:text-[var(--volt)]" href="tel:+865527158818">{CONTACT_PHONE}</a></dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-bold uppercase tracking-wider text-white/50">{copy.addressLabel}</dt>
+                  <dd className="mt-1 max-w-md leading-relaxed text-white/75">{zh ? ADDRESS_CN : ADDRESS_EN}</dd>
+                </div>
+              </dl>
+            </div>
+          </Reveal>
+        </div>
+        <Reveal delay={120}>
+          <div className="rounded-[6px] bg-[var(--bg)] p-6 text-[var(--text)] sm:p-9">
+            {sent ? (
+              <div className="py-10 text-center" role="status">
+                <span className="mx-auto grid h-16 w-16 place-items-center rounded-[6px] bg-[#e9f1fb] text-[#1b4b96]">
+                  <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </span>
+                <h3 className="font-display mt-5 text-2xl font-bold">{t.fSuccessTitle}</h3>
+                <p className="mx-auto mt-2 max-w-sm text-[var(--dim)]">{t.fSuccessSub}</p>
+                <button type="button"
+                  onClick={() => { setSent(false); setForm({ name: "", email: "", company: "", country: "", application: "", voltageCapacity: "", quantity: "", message: "" }); }}
+                  className="mt-7 rounded-[6px] border border-[var(--border)] bg-white px-6 py-3 text-sm font-bold transition hover:border-[var(--ink)]/40">
+                  {t.fSendAnother}
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={onSubmit} noValidate>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div><label className={label} htmlFor="q-name">{t.fName} *</label>
+                    <input id="q-name" {...FIELDS.submitInquiry.name} className={field} autoComplete="name" value={form.name} onChange={set("name")} />{err("name")}</div>
+                  <div><label className={label} htmlFor="q-email">{t.fEmail} *</label>
+                    <input id="q-email" {...FIELDS.submitInquiry.email} className={field} autoComplete="email" value={form.email} onChange={set("email")} />{err("email")}</div>
+                  <div><label className={label} htmlFor="q-company">{t.fCompany}</label>
+                    <input id="q-company" {...FIELDS.submitInquiry.company} className={field} autoComplete="organization" value={form.company} onChange={set("company")} /></div>
+                  <div><label className={label} htmlFor="q-country">{t.fCountry} *</label>
+                    <input id="q-country" {...FIELDS.submitInquiry.country} className={field} autoComplete="country-name" value={form.country} onChange={set("country")} />{err("country")}</div>
+                  <div><label className={label} htmlFor="q-app">{t.fApplication}</label>
+                    <select id="q-app" className={field} value={form.application} onChange={set("application")}>
+                      <option value="">—</option>
+                      {copy.quoteApps.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
+                    </select></div>
+                  <div><label className={label} htmlFor="q-vc">{t.fVoltageCapacity}</label>
+                    <input id="q-vc" {...FIELDS.submitInquiry.voltageCapacity} className={field} placeholder="48 V / 100 Ah" value={form.voltageCapacity} onChange={set("voltageCapacity")} /></div>
+                  <div className="sm:col-span-2"><label className={label} htmlFor="q-qty">{t.fQuantity}</label>
+                    <input id="q-qty" {...FIELDS.submitInquiry.quantity} className={field} placeholder="e.g. 500 pcs / year" value={form.quantity} onChange={set("quantity")} /></div>
+                  <div className="sm:col-span-2"><label className={label} htmlFor="q-msg">{t.fMessage}</label>
+                    <textarea id="q-msg" {...FIELDS.submitInquiry.message} rows={4} className={field} value={form.message} onChange={set("message")} />{err("message")}</div>
+                </div>
+                {errors.form && <p role="alert" className="mt-4 text-sm font-semibold text-[#c2410c]">{errors.form}</p>}
+                <button type="submit" disabled={submit.isPending}
+                  className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-[6px] bg-[var(--ink)] py-4 text-base font-bold text-white transition hover:bg-[#1b4b96] disabled:opacity-60 sm:w-auto sm:px-10">
+                  {submit.isPending ? t.fSending : t.fSubmit}
+                </button>
+              </form>
+            )}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function ContactPage({ t, lang, copy, prefill, clearPrefill }: {
+  t: Strings; lang: LangCode; copy: PageCopy; prefill: string; clearPrefill: () => void;
+}) {
+  const [open, setOpen] = useState(0);
+  return (
+    <main>
+      <PageHead kicker={t.contact} title={t.contact} />
+      <QuoteForm t={t} lang={lang} copy={copy} prefill={prefill} clearPrefill={clearPrefill} />
+      <section className="bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <SectionHead kicker="FAQ" title={t.faqTitle} />
+          <div className="mt-9 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+            {copy.faq.map((f, i) => (
+              <div key={f.q}>
+                <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}
+                  className="flex w-full items-center justify-between gap-4 py-5 text-start">
+                  <span className="font-display text-base font-bold sm:text-lg">{f.q}</span>
+                  <span className={`shrink-0 transition-transform ${open === i ? "rotate-180" : ""}`}>{I.chev}</span>
+                </button>
+                {open === i && <p className="max-w-3xl pb-6 text-sm leading-relaxed text-[var(--dim)] sm:text-base">{f.a}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+/* ---------- footer ---------- */
+function Footer({ t, lang, go, goAdmin }: {
+  t: Strings; lang: LangCode; go: (p: Page) => void; goAdmin: () => void;
+}) {
+  const [legal, setLegal] = useState<"privacy" | "terms" | null>(null);
+  const zh = lang.startsWith("zh");
+  return (
+    <footer className="border-t border-white/10 bg-[var(--ink)] pb-28 pt-14 text-white sm:pb-14">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="grid gap-10 pt-12 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div>
+            <p>
+              <img src={logoWhiteImg} alt={`${BRAND} ${BRAND_CN}`} className="h-14 w-auto sm:h-16" />
+            </p>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/65">{t.footerTag}</p>
+            <p className="mt-3 text-sm text-white/50">{SLOGAN}</p>
+          </div>
+          <nav aria-label="Footer" className="space-y-2.5 text-sm font-semibold">
+            {([[t.home, "home"], [t.about, "about"], [t.products, "products"], [t.solutions, "solutions"],
+               [t.manufacturing, "manufacturing"], [t.cases, "cases"], [t.resources, "resources"], [t.contact, "contact"]] as [string, Page][]).map(([label, p]) => (
+              <p key={p}><button type="button" onClick={() => go(p)} className="text-white/75 transition hover:text-white">{label}</button></p>
+            ))}
+          </nav>
+          <div className="space-y-2.5 text-sm">
+            <p className="font-semibold text-white/85">{zh ? COMPANY_CN : COMPANY_EN}</p>
+            <p><a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-white/75 hover:text-white">{CONTACT_EMAIL}</a></p>
+            <p className="tnum"><a href="tel:+865527158818" className="text-white/75 hover:text-white">{CONTACT_PHONE}</a></p>
+            <p className="max-w-xs leading-relaxed text-white/50">{zh ? ADDRESS_CN : ADDRESS_EN}</p>
+          </div>
+        </div>
+        {legal && (
+          <div className="mt-10 rounded-[6px] border border-white/15 bg-white/5 p-6 text-sm leading-relaxed text-white/75" role="region" aria-label={legal === "privacy" ? t.privacy : t.terms}>
+            <div className="flex items-start justify-between gap-4">
+              <h3 className="font-display text-base font-bold text-white">{legal === "privacy" ? t.privacy : t.terms}</h3>
+              <button type="button" aria-label={t.close} onClick={() => setLegal(null)} className="text-white/60 hover:text-white">{I.x}</button>
+            </div>
+            <p className="mt-3">
+              {legal === "privacy"
+                ? "We use the details you submit through the inquiry form only to respond to your request and prepare a quotation. We do not sell personal data. Language preference is stored on your device; country-level lookup is used only to suggest a display language and is not stored. Contact us to access or delete your data."
+                : "Product specifications on this site are published from the company profile and may change without notice. Final specifications, pricing, lead time and warranty terms are confirmed in a written quotation and order confirmation. Certification scope depends on the final product configuration and target market."}
+            </p>
+          </div>
+        )}
+        <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 pt-6 text-xs text-white/50">
+          <span>© {new Date().getFullYear()} {zh ? COMPANY_CN : COMPANY_EN} {t.rights}</span>
+          <button type="button" onClick={() => setLegal("privacy")} className="font-semibold hover:text-white">{t.privacy}</button>
+          <button type="button" onClick={() => setLegal("terms")} className="font-semibold hover:text-white">{t.terms}</button>
+          <button type="button" onClick={goAdmin} className="ms-auto font-semibold hover:text-white">Admin · 后台</button>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function ArticleView({ t, lang, id, back, goContact }: {
+  t: Strings; lang: LangCode; id: number; back: () => void; goContact: () => void;
+}) {
+  const articles = useQuery({ queryKey: ["articles"], queryFn: () => api.listArticles({ limit: 60 }) });
+  const article = articles.data?.articles.find((a) => a.id === id);
+  const fmt = (iso: string) =>
+    new Intl.DateTimeFormat(lang, { year: "numeric", month: "long", day: "numeric" }).format(new Date(iso));
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+      <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
+        <span className="rotate-180 rtl:rotate-0">{I.arrow}</span>{t.backResources}
+      </button>
+      {articles.isPending ? <p className="mt-10 text-[var(--dim)]">…</p> : !article ? (
+        <p className="mt-10 text-[var(--dim)]">{t.noArticles}</p>
+      ) : (
+        <article className="mt-8">
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">
+            <span className="text-[#2456a6]">{article.category}</span> · <time dateTime={article.createdAt}>{fmt(article.createdAt)}</time>
+          </p>
+          <h1 className="font-display mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{article.title}</h1>
+          {article.excerpt && <p className="mt-4 text-lg leading-relaxed text-[var(--dim)]">{article.excerpt}</p>}
+          <div className="mt-8 space-y-5 text-base leading-[1.85]">
+            {article.body.split(/\n{2,}/).filter(Boolean).map((para, i) => <p key={i}>{para}</p>)}
+          </div>
+          <button type="button" onClick={goContact}
+            className="mt-12 inline-flex items-center gap-2 rounded-[6px] bg-[var(--ink)] px-7 py-3.5 font-bold text-white transition hover:bg-[#1b4b96]">
+            {t.getQuote}
+          </button>
+        </article>
+      )}
+    </main>
+  );
+}
+
+/* ---------- admin (Chinese UI for the site owner) ---------- */
+const STATUS_LABEL: Record<Inquiry["status"], string> = {
+  new: "新询价", read: "已查看", replied: "已回复", archived: "已归档",
+};
+const STATUS_STYLE: Record<Inquiry["status"], string> = {
+  new: "bg-[#e9f1fb] text-[#1b4b96]", read: "bg-slate-100 text-slate-600",
+  replied: "bg-sky-50 text-sky-700", archived: "bg-zinc-100 text-zinc-500",
+};
+
+function Admin({ back }: { back: () => void }) {
+  const qc = useQueryClient();
+  const [tab, setTab] = useState<"inquiries" | "articles">("inquiries");
+  const inquiries = useQuery({ queryKey: ["admin-inquiries"], queryFn: () => api.listInquiries({ limit: 200 }) });
+  const articles = useQuery({ queryKey: ["admin-articles"], queryFn: () => api.listAllArticles({ limit: 200 }) });
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["admin-inquiries"] });
+    qc.invalidateQueries({ queryKey: ["admin-articles"] });
+    qc.invalidateQueries({ queryKey: ["articles"] });
+  };
+  const setStatus = useMutation({
+    mutationFn: (v: { id: number; status: Inquiry["status"] }) => api.updateInquiryStatus(v),
+    onSuccess: invalidate, onError: () => {},
+  });
+  const delInquiry = useMutation({
+    mutationFn: (id: number) => api.deleteInquiry({ id }), onSuccess: invalidate, onError: () => {},
+  });
+  const delArticle = useMutation({
+    mutationFn: (id: number) => api.deleteArticle({ id }), onSuccess: invalidate, onError: () => {},
+  });
+  const saveArticle = useMutation({
+    mutationFn: (v: Parameters<typeof api.saveArticle>[0]) => api.saveArticle(v),
+    onSuccess: () => { invalidate(); setEditing(null); setNotice("文章已保存，前台资源中心已更新。"); },
+    onError: () => setNotice("保存失败，请检查标题等必填项后重试。"),
+  });
+
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [confirmDel, setConfirmDel] = useState<string>("");
+  const [notice, setNotice] = useState("");
+  type Draft = { id?: number; title: string; excerpt: string; body: string; language: LangCode; category: string; published: boolean };
+  const blank: Draft = { title: "", excerpt: "", body: "", language: "en", category: "Company News", published: true };
+  const [editing, setEditing] = useState<Draft | null>(null);
+
+  const rows = inquiries.data?.inquiries ?? [];
+  const shownRows = statusFilter === "all" ? rows : rows.filter((r) => r.status === statusFilter);
+  const newCount = rows.filter((r) => r.status === "new").length;
+  const fmt = (iso: string) => new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+  const input = "w-full rounded-[6px] border border-[var(--border)] bg-white px-4 py-3 text-base outline-none focus:border-[#2456a6] focus:ring-2 focus:ring-[#2456a6]/20";
+  const tabBtn = (active: boolean) =>
+    `rounded-[6px] px-5 py-2.5 text-sm font-bold transition ${active ? "bg-[var(--ink)] text-white" : "border border-[var(--border)] bg-white"}`;
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6" lang="zh-CN" dir="ltr">
+      <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
+        <span className="rotate-180">{I.arrow}</span>返回前台网站
+      </button>
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        <img src={logoImg} alt={`${BRAND_CN} ${BRAND}`} className="h-12 w-auto sm:h-14" />
+        <h1 className="font-display text-3xl font-bold tracking-tight">{BRAND_CN} · 网站后台</h1>
+      </div>
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--dim)]">
+        查看前台访客提交的询价/留言，发布文章到前台「资源中心」。前台品牌、联系方式、产品规格与案例已按企业简介（A06.pdf）上站；
+        简介中明显笔误的案例节约金额未上站，规格按原文呈现（如 206 / 209 kWh）。文章语言可选 25 种，
+        前台按访客语言优先展示、无对应语言时显示英文版。
+      </p>
+      <div className="mt-7 flex flex-wrap gap-2">
+        <button type="button" className={tabBtn(tab === "inquiries")} onClick={() => setTab("inquiries")}>
+          询价留言{newCount > 0 ? `（${newCount} 条新）` : ""}
+        </button>
+        <button type="button" className={tabBtn(tab === "articles")} onClick={() => setTab("articles")}>
+          文章管理（{articles.data?.articles.length ?? 0}）
+        </button>
+      </div>
+      {notice && <p role="status" className="mt-5 rounded-[6px] bg-[#e9f1fb] px-4 py-3 text-sm font-semibold text-[#1b4b96]">{notice}</p>}
+
+      {tab === "inquiries" && (
+        <section className="mt-7">
+          <div className="flex flex-wrap gap-2">
+            {([["all", "全部"], ...Object.entries(STATUS_LABEL)] as [string, string][]).map(([v, label]) => (
+              <button key={v} type="button" onClick={() => setStatusFilter(v)}
+                className={`rounded-[6px] border px-4 py-2 text-sm font-semibold transition ${statusFilter === v ? "border-[var(--ink)] bg-[var(--ink)] text-white" : "border-[var(--border)] bg-white"}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {inquiries.isPending ? <p className="mt-8 text-[var(--dim)]">加载中…</p>
+            : shownRows.length === 0 ? (
+              <p className="mt-8 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-12 text-center text-[var(--dim)]">
+                暂无询价留言。访客在前台提交「Get a Quote」表单后，会出现在这里。
+              </p>
+            ) : (
+              <ul className="mt-6 space-y-3">
+                {shownRows.map((r) => (
+                  <li key={r.id} className="rounded-[6px] border border-[var(--border)] bg-white p-5">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                      <span className={`rounded-[6px] px-2.5 py-1 text-xs font-bold ${STATUS_STYLE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
+                      <strong className="font-display">{r.name}</strong>
+                      <span className="text-sm text-[var(--dim)]">{r.company || "—"} · {r.country || "—"}</span>
+                      <time className="ms-auto text-xs text-[var(--dim)]" dateTime={r.createdAt}>{fmt(r.createdAt)}</time>
+                    </div>
+                    <p className="mt-2 line-clamp-2 text-sm text-[var(--dim)]">
+                      {[r.application, r.voltageCapacity, r.quantity, r.message].filter(Boolean).join(" · ") || "（无详细内容）"}
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <button type="button" onClick={() => { setOpenId(openId === r.id ? null : r.id); if (r.status === "new") setStatus.mutate({ id: r.id, status: "read" }); }}
+                        className="rounded-[6px] border border-[var(--border)] px-4 py-2 text-sm font-semibold">
+                        {openId === r.id ? "收起详情" : "查看详情"}
+                      </button>
+                      <a href={`mailto:${r.email}`} className="rounded-[6px] bg-[var(--ink)] px-4 py-2 text-sm font-bold text-white">邮件回复</a>
+                      {(["replied", "archived"] as const).map((s) => (
+                        <button key={s} type="button" onClick={() => setStatus.mutate({ id: r.id, status: s })}
+                          className="rounded-[6px] border border-[var(--border)] px-4 py-2 text-sm font-semibold">
+                          标记{STATUS_LABEL[s]}
+                        </button>
+                      ))}
+                      {confirmDel === `inq-${r.id}` ? (
+                        <button type="button" onClick={() => { delInquiry.mutate(r.id); setConfirmDel(""); }}
+                          className="rounded-[6px] bg-red-600 px-4 py-2 text-sm font-bold text-white">确认删除</button>
+                      ) : (
+                        <button type="button" onClick={() => setConfirmDel(`inq-${r.id}`)}
+                          className="rounded-[6px] border border-red-200 px-4 py-2 text-sm font-semibold text-red-600">删除</button>
+                      )}
+                    </div>
+                    {openId === r.id && (
+                      <dl className="mt-5 grid gap-x-8 gap-y-2 pt-4 text-sm sm:grid-cols-2">
+                        {[
+                          ["邮箱", r.email], ["公司", r.company], ["国家/地区", r.country],
+                          ["应用", r.application], ["电压与容量", r.voltageCapacity], ["预估数量", r.quantity],
+                          ["提交语言", r.locale], ["留言", r.message],
+                        ].map(([k, v]) => (
+                          <div key={k} className="flex gap-3"><dt className="w-24 shrink-0 font-bold text-[var(--dim)]">{k}</dt><dd className="whitespace-pre-wrap break-words">{v || "—"}</dd></div>
+                        ))}
+                      </dl>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+        </section>
+      )}
+
+      {tab === "articles" && (
+        <section className="mt-7">
+          {!editing && (
+            <button type="button" onClick={() => { setEditing({ ...blank }); setNotice(""); }}
+              className="rounded-[6px] bg-[var(--ink)] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1b4b96]">
+              + 发布新文章
+            </button>
+          )}
+          {editing && (
+            <form className="rounded-[6px] border border-[var(--border)] bg-white p-6 sm:p-8"
+              onSubmit={(e) => { e.preventDefault(); if (editing.title.trim()) saveArticle.mutate(editing); }}>
+              <h2 className="font-display text-xl font-bold">{editing.id ? "编辑文章" : "发布新文章"}</h2>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-title">标题 *</label>
+                  <input id="a-title" {...FIELDS.saveArticle.title} className={input} value={editing.title}
+                    onChange={(e) => setEditing({ ...editing, title: e.target.value })} />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-lang">文章语言</label>
+                  <select id="a-lang" className={input} value={editing.language}
+                    onChange={(e) => setEditing({ ...editing, language: e.target.value as LangCode })}>
+                    {LANGS.map((l) => <option key={l.code} value={l.code}>{l.native}（{l.english}）</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-cat">分类</label>
+                  <select id="a-cat" className={input} value={editing.category}
+                    onChange={(e) => setEditing({ ...editing, category: e.target.value })}>
+                    {["Company News", "Engineering", "Products", "Applications", "Quality"].map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-excerpt">摘要（列表页显示）</label>
+                  <textarea id="a-excerpt" {...FIELDS.saveArticle.excerpt} rows={2} className={input} value={editing.excerpt}
+                    onChange={(e) => setEditing({ ...editing, excerpt: e.target.value })} />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-body">正文（空行分段）</label>
+                  <textarea id="a-body" {...FIELDS.saveArticle.body} rows={10} className={input} value={editing.body}
+                    onChange={(e) => setEditing({ ...editing, body: e.target.value })} />
+                </div>
+              </div>
+              <label className="mt-5 flex cursor-pointer items-center gap-3 text-sm font-semibold">
+                <input type="checkbox" className="h-5 w-5 accent-[#2456a6]" checked={editing.published}
+                  onChange={(e) => setEditing({ ...editing, published: e.target.checked })} />
+                立即发布到前台（取消勾选则存为草稿）
+              </label>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <button type="submit" disabled={saveArticle.isPending || !editing.title.trim()}
+                  className="rounded-[6px] bg-[var(--ink)] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#1b4b96] disabled:opacity-50">
+                  {saveArticle.isPending ? "保存中…" : "保存文章"}
+                </button>
+                <button type="button" onClick={() => setEditing(null)}
+                  className="rounded-[6px] border border-[var(--border)] bg-white px-7 py-3 text-sm font-bold">取消</button>
+              </div>
+            </form>
+          )}
+          {articles.isPending ? <p className="mt-8 text-[var(--dim)]">加载中…</p>
+            : (articles.data?.articles.length ?? 0) === 0 ? (
+              <p className="mt-8 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-12 text-center text-[var(--dim)]">
+                暂无文章。点击「发布新文章」，文章会出现在前台资源中心。
+              </p>
+            ) : (
+              <ul className="mt-6 space-y-3">
+                {articles.data?.articles.map((a) => (
+                  <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[6px] border border-[var(--border)] bg-white p-5">
+                    <span className={`rounded-[6px] px-2.5 py-1 text-xs font-bold ${a.published ? "bg-[#e9f1fb] text-[#1b4b96]" : "bg-zinc-100 text-zinc-500"}`}>
+                      {a.published ? "已发布" : "草稿"}
+                    </span>
+                    <strong className="font-display">{a.title}</strong>
+                    <span className="text-sm text-[var(--dim)]">
+                      {langMeta(isLangCode(a.language) ? a.language : "en").native} · {a.category} · {fmt(a.createdAt)}
+                    </span>
+                    <span className="ms-auto flex gap-2">
+                      <button type="button"
+                        onClick={() => setEditing({
+                          id: a.id, title: a.title, excerpt: a.excerpt, body: a.body,
+                          language: isLangCode(a.language) ? a.language : "en",
+                          category: a.category, published: a.published,
+                        })}
+                        className="rounded-[6px] border border-[var(--border)] px-4 py-2 text-sm font-semibold">编辑</button>
+                      {confirmDel === `art-${a.id}` ? (
+                        <button type="button" onClick={() => { delArticle.mutate(a.id); setConfirmDel(""); }}
+                          className="rounded-[6px] bg-red-600 px-4 py-2 text-sm font-bold text-white">确认删除</button>
+                      ) : (
+                        <button type="button" onClick={() => setConfirmDel(`art-${a.id}`)}
+                          className="rounded-[6px] border border-red-200 px-4 py-2 text-sm font-semibold text-red-600">删除</button>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+        </section>
+      )}
+    </main>
+  );
+}
+
+/* ---------- root: multi-page shell ---------- */
+export function App() {
+  const { lang, setLang, t } = useLanguage();
+  const copy = pageCopy(lang);
+  const [view, setView] = useState<View>({ kind: "home" });
+  const [productCategory, setProductCategory] = useState<CatKey | "all">("all");
+  const [prefill, setPrefill] = useState("");
+  const [showStickyCta, setShowStickyCta] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShowStickyCta(window.scrollY > 700);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const go = (p: Page) => setView({ kind: p });
+  const goProducts = (c: CatKey) => { setProductCategory(c); setView({ kind: "products" }); };
+  const openProduct = (id: string) => setView({ kind: "product", id });
+  const quote = (text: string) => { setPrefill(text); setView({ kind: "contact" }); };
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // The shell may scroll an inner container rather than the window, so
+    // scroll the root element into view as well as resetting window scroll.
+    rootRef.current?.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior });
+    window.scrollTo(0, 0);
+  }, [view]);
+  const page: Page | "other" =
+    view.kind === "product" ? "products"
+    : view.kind === "article" ? "resources"
+    : view.kind === "admin" ? "other"
+    : view.kind;
+  const pageLabel: Record<Page, string> = {
+    home: t.home, about: t.about, products: t.products, solutions: t.solutions,
+    manufacturing: t.manufacturing, cases: t.cases, resources: t.resources, contact: t.contact,
+  };
+  useEffect(() => {
+    document.title = page === "home" || page === "other"
+      ? `${BRAND} ${BRAND_CN} — Power Batteries & Energy Storage`
+      : `${pageLabel[page]} · ${BRAND}`;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, lang]);
+  const dir = langMeta(lang).dir;
+
+  return (
+    <div ref={rootRef} dir={dir} lang={lang} className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+      <Header t={t} lang={lang} setLang={setLang} page={page} go={go} />
+      {view.kind === "admin" ? (
+        <Admin back={() => go("home")} />
+      ) : view.kind === "article" ? (
+        <ArticleView t={t} lang={lang} id={view.id} back={() => go("resources")} goContact={() => go("contact")} />
+      ) : view.kind === "product" ? (
+        <ProductDetailPage key={view.id} t={t} lang={lang} copy={copy} id={view.id}
+          back={() => go("products")} openProduct={openProduct} quote={quote} />
+      ) : view.kind === "about" ? (
+        <AboutPage t={t} lang={lang} copy={copy} go={go} goProducts={goProducts} />
+      ) : view.kind === "products" ? (
+        <ProductsPage key={productCategory} t={t} lang={lang} initialCategory={productCategory} openProduct={openProduct} />
+      ) : view.kind === "solutions" ? (
+        <SolutionsPage t={t} lang={lang} copy={copy} />
+      ) : view.kind === "manufacturing" ? (
+        <ManufacturingPage t={t} copy={copy} go={go} />
+      ) : view.kind === "cases" ? (
+        <CasesPage t={t} lang={lang} copy={copy} />
+      ) : view.kind === "resources" ? (
+        <ResourcesPage t={t} lang={lang} openArticle={(id) => setView({ kind: "article", id })} />
+      ) : view.kind === "contact" ? (
+        <ContactPage t={t} lang={lang} copy={copy} prefill={prefill} clearPrefill={() => setPrefill("")} />
+      ) : (
+        <HomePage t={t} lang={lang} copy={copy} go={go} openProduct={openProduct} />
+      )}
+      <Footer t={t} lang={lang} go={go} goAdmin={() => setView({ kind: "admin" })} />
+      {(view.kind === "home" || view.kind === "products" || view.kind === "product") && showStickyCta && (
+        <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-safe sm:hidden">
+          <button type="button" onClick={() => go("contact")}
+            className="mb-3 flex w-full items-center justify-center gap-2 rounded-[6px] bg-[var(--ink)] py-3.5 text-base font-bold text-white">
+            {t.getQuote}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,985 @@
+// Real company content from the Universal Aerial Power （万航益电） company
+// profile (A06.pdf, supplied by the owner 2026-12-13). Figures are recorded
+// as published in the profile, including its stated values where they differ
+// between pages (e.g. 206/209 kWh). Doubtful case savings amounts and
+// third-party cases from the profile are deliberately not published.
+
+// Real product / application / case photos extracted from the company
+// profile (A06.pdf) supplied by the owner; copied into client assets.
+import vehiclePackImg from "./assets/products/vehicle-pack.png";
+import vehiclePack2Img from "./assets/products/vehicle-pack-2.png";
+import starterBatteryImg from "./assets/products/starter-battery.png";
+import mowerPackImg from "./assets/products/mower-pack.png";
+import tractorPackImg from "./assets/products/tractor-pack.png";
+import ess261CabinetImg from "./assets/products/ess-261-cabinet.png";
+import pvEssIntegratedImg from "./assets/products/pv-ess-integrated.png";
+import essInternalImg from "./assets/products/ess-internal.png";
+import mobileEssImg from "./assets/products/mobile-ess.png";
+import mobileEss2Img from "./assets/products/mobile-ess-2.png";
+import baseStationImg from "./assets/products/base-station.png";
+import baseStation2Img from "./assets/products/base-station-2.png";
+import residential5Img from "./assets/products/residential-5kwh.png";
+import residential10Img from "./assets/products/residential-10kwh.png";
+import residential16Img from "./assets/products/residential-16kwh.png";
+import residentialWallImg from "./assets/products/residential-wall.png";
+import appTractorImg from "./assets/applications/tractor.png";
+import appMowerImg from "./assets/applications/mower-vehicle.png";
+import appTrucksImg from "./assets/applications/trucks.png";
+import appLowSpeedImg from "./assets/applications/low-speed-vehicle.png";
+import appEMotorcycleImg from "./assets/applications/e-motorcycle.png";
+import appGolfCartImg from "./assets/applications/golf-cart.png";
+import appDroneImg from "./assets/applications/drone.png";
+import appBoatImg from "./assets/applications/boat.png";
+import appPvChargingImg from "./assets/applications/pv-charging.png";
+import appResidentialSolarImg from "./assets/applications/residential-solar.png";
+import appHomeBackupImg from "./assets/applications/home-backup.png";
+import appBalconySolarImg from "./assets/applications/balcony-solar.png";
+import casePvStationImg from "./assets/cases/pv-charging-station.png";
+import caseDataCenterImg from "./assets/cases/data-center-ess.png";
+import caseHotelImg from "./assets/cases/hotel-ess.png";
+import caseTextile1Img from "./assets/cases/textile-ess-1.png";
+import caseTextile2Img from "./assets/cases/textile-ess-2.png";
+import caseOverseasComplexImg from "./assets/cases/overseas-complex.png";
+import caseLowCarbonParkImg from "./assets/cases/low-carbon-park.png";
+import caseStandard215Img from "./assets/cases/standard-215.png";
+
+export const BRAND = "Universal Aerial Power";
+export const BRAND_CN = "万航益电";
+export const COMPANY_EN = "Anhui Universal Aerial Power Co., Ltd.";
+export const COMPANY_CN = "安徽万航益电新能源有限公司";
+export const SLOGAN = "Driving the energy revolution, Create a Better Life.";
+export const CONTACT_EMAIL = "lichunsong@universalah.com";
+export const CONTACT_PHONE = "+86 552-7158818";
+export const ADDRESS_EN =
+  "Building 3, Yuhui New Material Industrial Park, Xinghua Road, Changqing Township, Yuhui District, Bengbu Area, China (Anhui) Pilot Free Trade Zone";
+export const ADDRESS_CN =
+  "中国（安徽）自由贸易试验区蚌埠片区禹会区长青乡兴华路禹会新型材料产业园3号楼1层101";
+
+export type CatKey = "catPower" | "catSmall" | "catCommercial" | "catResidential" | "catMobile";
+export const CATEGORIES: CatKey[] = ["catPower", "catSmall", "catCommercial", "catResidential", "catMobile"];
+
+export interface BiText { en: string; zh: string }
+/** One specification table. Voltage (V), capacity (Ah) and energy (kWh)
+ *  always get their own column or row — never concatenated. */
+export interface SpecTable {
+  title?: BiText;
+  columns: BiText[];
+  rows: (string | BiText)[][];
+}
+export interface ProductImage { src: string; alt: BiText }
+export interface Product {
+  id: string;
+  category: CatKey;
+  featured?: boolean;
+  name: BiText;
+  tagline: BiText;
+  /** Card summary, values separated: "115.2 V · 100 Ah · 11.52 kWh". */
+  headline: string;
+  image: ProductImage;
+  gallery?: ProductImage[];
+  features?: BiText[];
+  specTables: SpecTable[];
+}
+
+const L = (en: string, zh: string): BiText => ({ en, zh });
+
+/* Shared spec-table column / row labels */
+const C = {
+  model: L("Model", "型号"),
+  variant: L("Variant", "型号"),
+  voltage: L("Rated Voltage", "额定电压"),
+  capacity: L("Rated Capacity", "额定容量"),
+  energy: L("Rated Energy", "额定电量"),
+  dimensions: L("Dimensions (L × W × H)", "尺寸（长 × 宽 × 高）"),
+  weight: L("Weight", "重量"),
+  parameter: L("Parameter", "参数"),
+  specification: L("Specification", "规格"),
+};
+const variantsTitle = L("Models & ratings", "型号与额定参数");
+const generalTitle = L("General specifications", "通用规格");
+const paramTable = (rows: (string | BiText)[][], title?: BiText): SpecTable => ({
+  title, columns: [C.parameter, C.specification], rows,
+});
+
+export const PRODUCTS: Product[] = [
+  {
+    id: "vehicle-lfp-pack", category: "catPower", featured: true,
+    name: L("Passenger & Commercial Vehicle LFP PACK", "乘用/商用车 LFP PACK"),
+    tagline: L(
+      "LFP power packs for passenger and commercial vehicles, with heating film and IP67 sealing across the range.",
+      "乘用与商用车磷酸铁锂动力 PACK，全系带加热膜、IP67 防护。"),
+    headline: "76.8–332.8 V · 8–34.6 kWh",
+    image: { src: vehiclePackImg, alt: L("Vehicle LFP battery pack, sealed black enclosure", "车用 LFP 电池包，黑色密封壳体") },
+    gallery: [
+      { src: vehiclePack2Img, alt: L("Vehicle battery pack, alternate view", "车用电池包，另一视角") },
+    ],
+    specTables: [
+      {
+        title: variantsTitle,
+        columns: [C.variant, C.voltage, C.capacity, C.energy, C.dimensions],
+        rows: [
+          [L("Variant 1", "型号一"), "115.2 V", "100 Ah", "11.52 kWh", "1098 × 908 × 179 mm"],
+          [L("Variant 2", "型号二"), "115.2 V", "200 Ah", "23.04 kWh", "1378.3 × 896 × 162 mm"],
+          [L("Variant 3", "型号三"), "332.8 V", "104 Ah", "34.6 kWh", "1355 × 890 × 270 mm"],
+          [L("Variant 4", "型号四"), "76.8 V", "104 Ah", "8 kWh", "1088 × 612 × 162 mm"],
+        ],
+      },
+      paramTable([
+        [L("Chemistry", "电芯体系"), "LFP （磷酸铁锂）"],
+        [L("Operating temperature", "工作温度"), "-20 – 55 °C"],
+        [L("Heating", "加热"), L("Heating film", "加热膜")],
+        [L("Protection", "防护等级"), "IP67"],
+      ], generalTitle),
+    ],
+  },
+  {
+    id: "parking-start-battery", category: "catSmall",
+    name: L("Parking & Starting Battery", "顶流器 / 驻启电池"),
+    tagline: L(
+      "24 V and 36 V parking and starting batteries for trucks and special vehicles.",
+      "货车与特种车辆用 24 V、36 V 驻启电池系列。"),
+    headline: "25.6–38.4 V · 3.6–7.168 kWh",
+    image: { src: starterBatteryImg, alt: L("Parking and starting battery with display panel", "带显示屏的驻启电池") },
+    specTables: [
+      {
+        title: variantsTitle,
+        columns: [C.model, C.voltage, C.energy, C.dimensions],
+        rows: [
+          ["24-230", "25.6 V", "5.88 kWh", "513 × 220 × 280 mm"],
+          ["24-150", "25.6 V", "3.6 kWh", "480 × 217 × 280 mm"],
+          ["24-280", "25.6 V", "7.168 kWh", "470 × 353 × 230 mm"],
+          ["24-150", "25.6 V", "3.84 kWh", "353 × 270 × 238 mm"],
+          ["36-150", "38.4 V", "5.76 kWh", "353 × 372 × 238 mm"],
+        ],
+      },
+    ],
+  },
+  {
+    id: "laser-mower-battery", category: "catSmall",
+    name: L("Laser Mower Battery", "激光割草机电池"),
+    tagline: L(
+      "High-voltage prismatic LFP pack for laser-guided mowing equipment.",
+      "激光割草机用高压方形磷酸铁锂电池包。"),
+    headline: "320 V · 9.81 kWh",
+    features: [
+      L("Built for harsh environments", "适应恶劣环境"),
+      L("Modular design, safe and reliable", "模组设计，安全可靠"),
+      L("Highly standardized, broadly compatible", "标准化程度高，通用性强"),
+    ],
+    image: { src: mowerPackImg, alt: L("Laser mower battery pack", "激光割草机电池包") },
+    specTables: [
+      paramTable([
+        [C.voltage, "320 V"],
+        [C.capacity, "30 / 27 Ah"],
+        [C.energy, "9.81 kWh"],
+        [L("Chemistry", "电芯体系"), L("Prismatic LFP", "方形磷酸铁锂")],
+        [L("Operating temperature", "工作温度"), "-30 – 55 °C"],
+        [L("Heating", "加热"), L("Heating film", "加热膜")],
+        [L("Protection", "防护等级"), "IP67"],
+      ]),
+    ],
+  },
+  {
+    id: "autonomous-tractor-battery", category: "catSmall", featured: true,
+    name: L("Autonomous Electric Tractor Battery", "无人电动拖拉机电池"),
+    tagline: L(
+      "537.6 V prismatic LFP system for autonomous electric tractors, scalable from 123 kWh to 369 kWh.",
+      "无人电动拖拉机 537.6 V 方形磷酸铁锂系统，电量 123–369 kWh 可扩展。"),
+    headline: "537.6 V · 123–369 kWh",
+    features: [
+      L("Built for harsh environments", "适应恶劣环境"),
+      L("Modular design, safe and reliable", "模组设计，安全可靠"),
+      L("Highly standardized, broadly compatible", "标准化程度高，通用性强"),
+    ],
+    image: { src: tractorPackImg, alt: L("Autonomous electric tractor battery pack", "无人电动拖拉机电池包") },
+    specTables: [
+      paramTable([
+        [C.voltage, "537.6 V"],
+        [L("Rated Energy options", "额定电量选项"), "123 / 246 / 369 kWh"],
+        [L("Chemistry", "电芯体系"), L("Prismatic LFP", "方形磷酸铁锂")],
+        [L("Operating temperature", "工作温度"), "-30 – 55 °C"],
+        [L("Heating", "加热"), L("Heating film", "加热膜")],
+        [L("Protection", "防护等级"), "IP67"],
+      ]),
+    ],
+  },
+  {
+    id: "ess-261-liquid-cooled", category: "catCommercial", featured: true,
+    name: L("261 kWh Liquid-Cooled C&I Storage System", "261 kWh 工商储分布式液冷储能系统"),
+    tagline: L(
+      "Distributed liquid-cooled storage cabinet for commercial and industrial peak shaving, demand response and backup.",
+      "工商储分布式液冷储能柜，用于削峰填谷、需求响应与应急供电。"),
+    headline: "261 kWh · 125 kW AC",
+    image: { src: ess261CabinetImg, alt: L("261 kWh liquid-cooled storage cabinet with Universal Aerial Power branding", "261 kWh 液冷储能柜，带万航益电标识") },
+    specTables: [
+      paramTable([
+        [C.energy, "261 kWh"],
+        [L("AC rated power", "交流额定功率"), "125 kW"],
+        [L("Voltage range", "电压范围"), "702 – 936 V"],
+        [L("Cell", "电芯"), "LFP · 314 Ah"],
+        [L("Pack energy", "电池包电量"), "52.2 kWh"],
+        [L("Pack configuration", "电池包配置"), "1P52S"],
+        [L("System configuration", "系统配置"), "1P260S"],
+        [L("Current THD", "电流畸变率"), "≤ 3%"],
+        [L("Grid connection", "电网接入"), L("380 / 400 V, three-phase four-wire", "380 / 400 V，三相四线")],
+        [L("Power factor", "功率因数"), "-1 – 1"],
+        [L("Frequency", "频率"), "50 Hz"],
+        [L("Cooling", "冷却方式"), L("Liquid cooling", "液冷")],
+      ]),
+    ],
+  },
+  {
+    id: "pv-storage-charging-unit", category: "catCommercial",
+    name: L("206 / 209 kWh PV-Storage-Charging Unit", "206 / 209 kWh 光储充一体机"),
+    tagline: L(
+      "Integrated photovoltaic, storage and charging unit for charging stations and microgrids.",
+      "光伏、储能与充电一体化设备，适用于充电站与微电网。"),
+    headline: "665.6 V · 314 Ah · 209 kWh",
+    image: { src: pvEssIntegratedImg, alt: L("PV-storage-charging integrated unit", "光储充一体机") },
+    specTables: [
+      paramTable([
+        [C.voltage, "665.6 V"],
+        [C.capacity, "314 Ah"],
+        [C.energy, "209 kWh"],
+        [L("Chemistry", "电芯体系"), "LFP （磷酸铁锂）"],
+        [L("Rated charging current", "额定充电电流"), "157 A"],
+        [L("Rated discharging current", "额定放电电流"), "157 A"],
+        [L("DC voltage range", "直流电压范围"), "600 – 1000 V"],
+        [L("Max. current", "最大电流"), "198 A"],
+        [L("Max. DC power", "最大直流功率"), "125 kW"],
+        [L("Rated AC power", "额定交流功率"), "125 kVA"],
+        [L("Allowed grid voltage", "允许电网电压"), "380 / 400 V (-15% – +15%)"],
+        [L("Overload capability", "过载能力"), L("1.1× long-term, 1.2× for 1 min", "1.1 倍长期，1.2 倍 1 min")],
+        [L("AC connection", "交流接入方式"), L("Three-phase four-wire", "三相四线")],
+        [C.dimensions, "520 × 200 × 680 mm"],
+      ]),
+    ],
+  },
+  {
+    id: "diesel-storage-system", category: "catCommercial",
+    name: L("76.8 / 153.6 kWh Diesel-Storage System", "76.8 / 153.6 kWh 柴储系统"),
+    tagline: L(
+      "Air-cooled storage paired with diesel generation for resilient site power.",
+      "与柴油发电配套的风冷储能系统，保障站点供电可靠性。"),
+    headline: "768 V · 200 Ah · 153.6 kWh",
+    features: [
+      L("High-power design for demanding charge/discharge duty, with multiple electrical interlocks and isolation for safe operation; key components from internationally known brands, high-performance breakers and fuses for selective protection.",
+        "高功率设计，满足大功率充放电需求，多重电气联锁与隔离确保操作安全；关键元器件优选国际知名品牌，高性能断路器与熔断器实现分断能力与选择性保护的平衡。"),
+      L("Status indication and communication interfaces (RS485, CAN) connect seamlessly to upstream monitoring systems.",
+        "支持状态指示与通信接口（RS485、CAN），无缝对接上级监控系统。"),
+      L("Multiple redundancy design greatly reduces system downtime and O&M cost.",
+        "多重冗余设计，极大降低系统停机时间与运维成本。"),
+      L("Optimized air-cooling thermal design controls temperature rise and extends equipment life.",
+        "优化的风冷热管理设计，有效控制温升，延长设备寿命。"),
+      L("Quality sheet-metal enclosure and surface treatment for corrosion and salt-spray resistance.",
+        "箱体采用优质板材与表面处理工艺，具备优异的抗腐蚀、耐盐雾能力。"),
+      L("Optimized internal fixing structure for long-distance transport and relocation.",
+        "内部结构固定方式优化，满足系统长久运输与更换运营地的需求。"),
+    ],
+    image: { src: essInternalImg, alt: L("Inside of a storage cabinet: battery packs and control modules", "储能柜内部：电池包与控制模块") },
+    specTables: [
+      paramTable([
+        [C.voltage, "768 V"],
+        [C.capacity, "200 Ah"],
+        [C.energy, "153.6 kWh"],
+        [L("Chemistry", "电芯体系"), L("Prismatic LFP", "方形磷酸铁锂")],
+        [L("Operating temperature", "工作温度"), "-30 – 55 °C"],
+        [L("Cooling", "冷却方式"), L("Air cooling", "风冷")],
+        [L("Protection", "防护等级"), "IP65"],
+        [L("Communication", "通讯"), "RS485 / CAN"],
+      ]),
+    ],
+  },
+  {
+    id: "residential-storage", category: "catResidential", featured: true,
+    name: L("Residential Storage 5 / 10 / 16 kWh", "户用储能 5 / 10 / 16 kWh"),
+    tagline: L(
+      "Wall-mount and floor-standing home storage for rooftop PV, backup power and peak-valley arbitrage.",
+      "壁挂与落地式户用储能，配户用光伏、家庭备电与峰谷套利。"),
+    headline: "51.2 V · 5.12–16.076 kWh",
+    image: { src: residentialWallImg, alt: L("Wall-mount residential storage unit", "壁挂式户用储能") },
+    gallery: [
+      { src: residential5Img, alt: L("5 kWh wall-mount residential storage", "5 kWh 壁挂户用储能") },
+      { src: residential10Img, alt: L("10 kWh floor-standing residential storage", "10 kWh 落地户用储能") },
+      { src: residential16Img, alt: L("16 kWh floor-standing residential storage", "16 kWh 落地户用储能") },
+    ],
+    specTables: [
+      {
+        title: variantsTitle,
+        columns: [C.model, C.voltage, C.energy,
+          L("Charging current", "充电电流"), L("Continuous discharge current", "持续放电电流"),
+          C.dimensions, C.weight, L("Installation", "安装方式")],
+        rows: [
+          [L("5 kWh", "5 kWh 户储"), "51.2 V", "5.12 kWh", "≤ 50 A", "100 A", "400 × 140 × 625 mm", "42 kg", L("Wall-mounted", "壁挂")],
+          [L("10 kWh", "10 kWh 户储"), "51.2 V", "10.547 kWh", "≤ 100 A", "200 A", "500 × 206 × 550 mm", "84 kg", L("Floor-standing", "落地")],
+          [L("16 kWh", "16 kWh 户储"), "51.2 V", "16.076 kWh", "≤ 150 A", "200 A", "750 × 450 × 260 mm", "105 kg", L("Floor-standing", "落地")],
+        ],
+      },
+      paramTable([
+        [L("Voltage range", "电压范围"), "40 – 58.4 V"],
+        [L("Operating temperature (discharge)", "工作温度（放电）"), "-20 – 60 °C"],
+      ], generalTitle),
+    ],
+  },
+  {
+    id: "mobile-construction-storage", category: "catMobile",
+    name: L("6 kW Construction-Site Mobile Storage", "6 kW 工地移动储能"),
+    tagline: L(
+      "Mobile site power with PV input, AC sockets and grid charging for construction and field work.",
+      "工地移动电源，支持光伏接入、交流插座输出与市电直充。"),
+    headline: "51.2 V · 206 Ah · 11.776 kWh",
+    image: { src: mobileEssImg, alt: L("Mobile construction-site storage unit on wheels", "带轮工地移动储能") },
+    gallery: [
+      { src: mobileEss2Img, alt: L("Mobile storage unit, alternate view", "移动储能，另一视角") },
+    ],
+    specTables: [
+      paramTable([
+        [C.voltage, "51.2 V"],
+        [C.capacity, "206 Ah"],
+        [C.energy, "11.776 kWh"],
+        [L("Configuration", "配置"), "1P16S"],
+        [L("Continuous discharge power", "持续放电功率"), "6 kW"],
+        [L("PV input voltage", "光伏接入电压"), "100 – 500 V"],
+        [L("AC output", "交流输出"), L("220 V · 10 A / 32 A sockets", "220 V · 10 A / 32 A 插座")],
+        [L("Charging", "充电"), L("Grid direct charging", "市电直充")],
+        [L("Display", "显示"), L("Data panel, real-time display", "数据面板实时显示")],
+        [L("Cell", "电芯"), "3.2 V · 206 Ah"],
+        [L("Chemistry", "电池类型"), "LFP （磷酸铁锂）"],
+        [L("Discharge current", "放电电流"), "< 30 A"],
+        [L("Charging current", "充电电流"), "< 20 A"],
+        [L("Operating temperature", "工作温度"), L("Discharge -20 – 65 °C / Charge 0 – 55 °C", "放电 -20 – 65 °C / 充电 0 – 55 °C")],
+        [L("Enclosure", "外壳材质"), L("Sheet metal", "钣金")],
+        [L("Communication", "通讯方式"), L("Internal communication", "内部通讯")],
+        [L("Mounting", "安装方式"), L("Lifting-ear fixing", "挂耳固定")],
+        [C.dimensions, "675 × 400 × 500 mm"],
+        [C.weight, "112 kg"],
+      ]),
+    ],
+  },
+  {
+    id: "base-station-backup", category: "catMobile",
+    name: L("Base-Station Backup Power", "基站应急电源"),
+    tagline: L(
+      "51.2 V backup battery for telecom base stations, with RS485 communication and parallel operation.",
+      "通信基站 51.2 V 应急备电，RS485 通讯、支持并机。"),
+    headline: "51.2 V · 100 Ah · 5.12 kWh",
+    features: [
+      L("Custom-developed to requirements", "根据需求定制开发"),
+      L("Reliable, safe BMS with dependable emergency logic", "可靠安全的 BMS 电池管理系统，可靠的应急逻辑"),
+      L("Wide voltage adaptability, modular expansion, intelligent monitoring, lightning and interference protection",
+        "宽电压适应性、模块化拓展性、智能化监控、防雷抗干扰"),
+    ],
+    image: { src: baseStationImg, alt: L("Rack-mount base-station backup battery", "机架式基站应急电源") },
+    gallery: [
+      { src: baseStation2Img, alt: L("Base-station backup battery, alternate view", "基站应急电源，另一视角") },
+    ],
+    specTables: [
+      paramTable([
+        [C.voltage, "51.2 V"],
+        [C.capacity, "100 Ah"],
+        [C.energy, "5.12 kWh"],
+        [L("Configuration", "配置"), "1P16S"],
+        [L("Discharge current", "放电电流"), "100 A"],
+        [L("Communication", "通讯"), L("RS485, parallel operation supported", "RS485，支持并机")],
+        [L("Cell", "电芯"), "3.2 V · 100 Ah"],
+        [L("Chemistry", "电池类型"), "LFP （磷酸铁锂）"],
+        [L("Charging current", "充电电流"), "< 20 A"],
+        [L("Operating temperature", "工作温度"), L("Discharge -20 – 65 °C / Charge 0 – 55 °C", "放电 -20 – 65 °C / 充电 0 – 55 °C")],
+        [L("Enclosure", "外壳材质"), L("Sheet metal", "钣金")],
+        [L("Display", "显示屏"), L("Custom-developed on request", "根据需求定制开发")],
+        [L("Mounting", "安装方式"), L("Lifting-ear fixing", "挂耳固定")],
+        [C.dimensions, L("480 × 442 × 134 mm (excluding handle and terminals)", "480 × 442 × 134 mm（不含把手与接线端子）")],
+        [C.weight, "41 ± 1 kg"],
+      ]),
+    ],
+  },
+];
+
+/* ---------- application areas (Solutions page) ---------- */
+export interface Area { title: BiText; text: BiText; image: ProductImage }
+export const AREAS: Area[] = [
+  {
+    title: L("New-energy agricultural machinery", "新能源农机"),
+    text: L("High-voltage packs for autonomous tractors, heating film and IP67 for field conditions.",
+            "无人拖拉机高压电池包，加热膜与 IP67 适应田间工况。"),
+    image: { src: appTractorImg, alt: L("Autonomous electric tractor", "无人电动拖拉机") },
+  },
+  {
+    title: L("Laser mowing equipment", "激光割草设备"),
+    text: L("320 V prismatic LFP packs for laser-guided mowing equipment.",
+            "激光割草机用 320 V 方形磷酸铁锂电池包。"),
+    image: { src: appMowerImg, alt: L("Laser-guided mower vehicle", "激光割草机") },
+  },
+  {
+    title: L("Logistics & commercial vehicles", "物流与商用车辆"),
+    text: L("Vehicle LFP PACKs and parking/starting batteries for delivery and commercial fleets.",
+            "车用 LFP PACK 与驻启电池，服务物流与商用车队。"),
+    image: { src: appTrucksImg, alt: L("Commercial trucks", "商用卡车") },
+  },
+  {
+    title: L("Low-speed vehicles", "低速车"),
+    text: L("Power systems for low-speed and special-purpose vehicles.",
+            "低速车与特种用途车辆配套动力系统。"),
+    image: { src: appLowSpeedImg, alt: L("Low-speed electric vehicle", "低速电动车") },
+  },
+  {
+    title: L("E-motorcycles & e-scooters", "电摩与电自"),
+    text: L("Compact power packs for electric motorcycles and scooters.",
+            "电摩、电自用紧凑型动力电池包。"),
+    image: { src: appEMotorcycleImg, alt: L("Electric motorcycle", "电动摩托车") },
+  },
+  {
+    title: L("Special vehicles", "特种车辆"),
+    text: L("Golf carts, tricycles, four-wheel and other special-vehicle power systems.",
+            "高尔夫球车、三轮、四轮及其他特种车配套动力系统。"),
+    image: { src: appGolfCartImg, alt: L("Golf cart", "高尔夫球车") },
+  },
+  {
+    title: L("Drones & emerging applications", "无人机与新兴配套"),
+    text: L("Battery systems for drones and other emerging applications.",
+            "无人机及其他新兴配套用电池系统。"),
+    image: { src: appDroneImg, alt: L("Drone", "无人机") },
+  },
+  {
+    title: L("Marine", "船舶"),
+    text: L("Battery systems for marine applications.", "船舶用电池系统。"),
+    image: { src: appBoatImg, alt: L("Boat on water", "水上船舶") },
+  },
+  {
+    title: L("PV-storage-charging microgrid", "光储充微网"),
+    text: L("Integrated photovoltaic, storage and charging for stations and industrial parks, grid-connected or islanded.",
+            "光伏、储能、充电一体化，适用于充电站与工业园，支持并网与离网运行。"),
+    image: { src: appPvChargingImg, alt: L("PV-storage-charging station", "光储充充电站") },
+  },
+  {
+    title: L("Residential PV + storage", "户用光伏配储"),
+    text: L("Rooftop PV paired with 5 / 10 / 16 kWh home storage.",
+            "户用光伏配 5 / 10 / 16 kWh 户用储能。"),
+    image: { src: appResidentialSolarImg, alt: L("House with rooftop solar panels", "带屋顶光伏的住宅") },
+  },
+  {
+    title: L("Home backup power", "家庭备电"),
+    text: L("Wall-mount storage as a UPS where grids are unstable (e.g. California, Australia, South Africa), plus peak-valley arbitrage.",
+            "针对电网不稳定地区（如美国加州、澳洲、南非等），壁挂储能作为不间断电源（UPS），兼顾峰谷套利。"),
+    image: { src: appHomeBackupImg, alt: L("Home backup power in use", "家庭备电使用场景") },
+  },
+  {
+    title: L("Balcony storage", "阳台储能"),
+    text: L("Plug-in balcony PV popular in Europe, with compact wall-mount storage forming a micro PV-storage system for apartments.",
+            "针对欧洲流行的插电式光伏，小容量壁挂储能作为补充，构成微型光储系统，适合公寓用户。"),
+    image: { src: appBalconySolarImg, alt: L("Balcony solar and storage", "阳台光伏与储能") },
+  },
+];
+
+/* ---------- deployed cases (Cases page) ---------- */
+export interface CaseStudy { title: BiText; scale: string; config: BiText; logic: BiText; image: ProductImage; partner?: boolean }
+export const CASES: CaseStudy[] = [
+  {
+    title: L("Industrial-park PV-storage-charging station", "工业园光储充充电站示范"),
+    scale: "100 kW / 522 kWh",
+    config: L("100 kW / 522 kWh LFP storage + 100 kW PV + charging piles (60 kW × 2 + 6.6 kW × 1) + 100 kW power-station load, grid-connected and islanded",
+              "100 kW / 522 kWh 磷酸铁锂储能 + 100 kW 光伏 + 充电桩（60 kW × 2 + 6.6 kW × 1）+ 100 kW 动力站负荷，并离网运行"),
+    logic: L("Grid-connected and islanded operation: PV self-consumption, charging-load peak shaving and backup supply.",
+             "并离网运行：光伏自发自用、充电负荷削峰与应急供电。"),
+    image: { src: casePvStationImg, alt: L("Industrial-park PV-storage-charging station", "工业园光储充充电站") },
+  },
+  {
+    title: L("Data center, large internet company", "大型网络公司数据中心"),
+    scale: "2,088 kWh",
+    config: L("261 kWh storage cabinets × 8 = 2,088 kWh LFP storage + 1,000 kW diesel generator",
+              "261 kWh 储能柜 × 8 = 2,088 kWh 磷酸铁锂储能 + 1,000 kW 柴油发电机"),
+    logic: L("Storage plus diesel generation provides emergency power for the facility.",
+             "柴油发电与储能共同保障数据中心应急供电。"),
+    image: { src: caseDataCenterImg, alt: L("Storage cabinets installed for a data center", "数据中心储能柜") },
+  },
+  {
+    title: L("Hotel chain energy storage", "连锁酒店储能"),
+    scale: "783 kWh",
+    config: L("261 kWh cabinets × 3 = 783 kWh", "261 kWh 储能柜 × 3 = 783 kWh"),
+    logic: L("Charging at valley prices and discharging at peak prices to cut electricity cost.",
+             "利用峰谷电价差，谷时充电、峰时放电降低用电成本。"),
+    image: { src: caseHotelImg, alt: L("Storage cabinets installed at a hotel", "酒店储能柜") },
+  },
+  {
+    title: L("Textile plant, Gaomi, Shandong", "山东高密纺织厂"),
+    scale: "1,044 kWh",
+    config: L("261 kWh cabinets × 4 = 1,044 kWh, grid-connected and islanded (uninterrupted supply)",
+              "261 kWh 储能柜 × 4 = 1,044 kWh，并离网运行（不间断供电）"),
+    logic: L("Peak shaving and valley filling against the plant load curve.",
+             "按工厂负荷曲线削峰填谷。"),
+    image: { src: caseTextile1Img, alt: L("Row of Universal Aerial Power storage cabinets at a textile plant", "纺织厂内一排万航益电储能柜") },
+  },
+  {
+    title: L("Textile company, Xuancheng, Anhui", "安徽宣城纺织公司"),
+    scale: "1,305 kWh",
+    config: L("261 kWh cabinets × 5 = 1,305 kWh, grid-connected and islanded (uninterrupted supply)",
+              "261 kWh 储能柜 × 5 = 1,305 kWh，并离网运行（不间断供电）"),
+    logic: L("Peak shaving and valley filling for industrial load management.",
+             "工业负荷削峰填谷与用电管理。"),
+    image: { src: caseTextile2Img, alt: L("Storage cabinets at a textile company", "纺织公司储能柜") },
+  },  {
+    partner: true,
+    title: L("Overseas commercial complex", "海外综合体项目"),
+    scale: "30 MW / 120 MWh",
+    config: L("30 MW / 120 MWh commercial & industrial storage; rooftop PV over 24,000 m², storage on the 2nd floor, charging piles on the 1st floor",
+              "30 MW / 120 MWh 工商业储能；综合体屋顶光伏 24,000 m²，2 楼安装储能系统，1 楼为充电桩区域"),
+    logic: L("Integrated PV-storage-charging for a commercial complex: rooftop generation, stored energy and EV charging in one system.",
+             "商业综合体光储充一体化：屋顶光伏发电、储能与充电桩协同运行。"),
+    image: { src: caseOverseasComplexImg, alt: L("Overseas commercial complex with PV-storage-charging", "海外商业综合体光储充项目") },
+  },
+  {
+    partner: true,
+    title: L("Low-carbon industrial park integrated energy system", "园区低碳园区综合能源系统项目"),
+    scale: "250 kW / 483 kWh",
+    config: L("250 kW / 483 kWh LFP storage + 1,000 kW PV, grid-connected and islanded (uninterrupted supply), source-grid-load-storage coordinated control",
+              "250 kW / 483 kWh 磷酸铁锂储能 + 1,000 kW 光伏，并离网运行（不间断供电），“源网荷储”互动协控"),
+    logic: L("PV self-consumption with surplus stored, raising PV utilization, regulating load and cutting emissions for a low-carbon park.",
+             "自发自用、余电存储，提高光伏利用率，有效调节用电负荷，增加分布式可再生能源利用率，实现节能减排和低碳园区。"),
+    image: { src: caseLowCarbonParkImg, alt: L("Row of storage cabinets installed at an industrial park", "工业园区内一排储能柜") },
+  },
+  {
+    partner: true,
+    title: L("215 kWh standard storage project", "园区 215 kWh 风冷标准储能项目"),
+    scale: "215 kWh",
+    config: L("215 kWh liquid-cooled standard storage cabinet (as published), 280 Ah cells; 215 kWh and 261 kWh options",
+              "215 kWh 液冷标准储能柜（按简介原文），280 Ah 电芯；215 kWh、261 kWh 规格可选"),
+    logic: L("Modular storage flexibly matched to small commercial & industrial sites, PV-storage-charging stations and small microgrids: better power quality, peak shaving and higher operating returns.",
+             "模块化储能系统设计，灵活匹配小型工商业、光储充电站和小型微电网，解决不同场景需求，提高电能质量，削峰填谷增加运营效益。"),
+    image: { src: caseStandard215Img, alt: L("Standard storage cabinets installed on site", "现场安装的标准储能柜") },
+  },
+];
+
+/* ---------- page copy: full English + Chinese; other languages use the
+   translated interface strings with English body copy as fallback ---------- */
+export interface PageCopy {
+  valuesLine: string;
+  homeBusinessTitle: string;
+  homeBusiness: { title: string; text: string; category: CatKey }[];
+  homeFigures: [string, string][];
+  homeFeaturedSub: string;
+  homeCtaTitle: string;
+  viewAllProducts: string;
+  viewAllApplications: string;
+  viewManufacturing: string;
+  viewAllCases: string;
+  homeProcessTitle: string;
+  homeProcess: { title: string; text: string }[];
+  homeCasesTitle: string;
+  aboutStoryTitle: string;
+  aboutTitle: string;
+  aboutPositioning: string;
+  aboutFigures: [string, string][];
+  aboutMfgTitle: string;
+  aboutMfgSub: string;
+  aboutMfgPoints: { title: string; text: string }[];
+  aboutCoopTitle: string;
+  aboutCoop: { title: string; text: string }[];
+  aboutIntro: string[];
+  missionTitle: string;
+  mission: string;
+  strategyTitle: string;
+  strategy: { title: string; text: string }[];
+  rdTitle: string;
+  rd: string[];
+  figuresTitle: string;
+  figures: [string, string][];
+  partnersTitle: string;
+  partnersNote: string;
+  partners: string[];
+  aboutFactoryCaption: string;
+  lineGalleryTitle: string;
+  lineGallerySub: string;
+  processCaptions: string[];
+  aboutCertSub: string;
+  aboutCerts: { name: string; detail: string }[];
+  aboutEnlarge: string;
+  viewCertificates: string;
+  solutionBlocksTitle: string;
+  solutionBlocks: { title: string; points: string[] }[];
+  capacityTitle: string;
+  capacityStats: [string, string][];
+  capacityText: string;
+  techTitle: string;
+  tech: { title: string; text: string }[];
+  equipmentTitle: string;
+  equipment: string[];
+  certTitle: string;
+  process: { title: string; text: string }[];
+  casesIntro: string;
+  caseConfigLabel: string;
+  casePartnerLabel: string;
+  caseLogicLabel: string;
+  contactInfoTitle: string;
+  addressLabel: string;
+  emailLabel: string;
+  phoneLabel: string;
+  quoteApps: { value: string; label: string }[];
+  faq: { q: string; a: string }[];
+  productNote: string;
+  relatedTitle: string;
+  featuresTitle: string;
+}
+
+export const COPY: Record<"en" | "zh", PageCopy> = {
+  en: {
+    valuesLine: "Focus · Quality · Integrity",
+    homeBusinessTitle: "Two business lines, one engineering team",
+    homeBusiness: [
+      {
+        title: "Power batteries",
+        text: "Vehicle LFP PACKs, agricultural machinery, logistics and low-speed vehicles, small-power and special equipment — designed, simulated, manufactured and tested in-house.",
+        category: "catPower",
+      },
+      {
+        title: "Energy storage",
+        text: "Commercial & industrial liquid-cooled systems, PV-storage-charging units, residential storage, and mobile & emergency power for sites and base stations.",
+        category: "catCommercial",
+      },
+    ],
+    homeFigures: [
+      ["400", "PACKs per day standard capacity"],
+      ["6,137 m²", "Manufacturing plant"],
+      ["11", "Patented technologies"],
+      ["2024.08", "Founded in Bengbu, Anhui"],
+    ],
+    homeFeaturedSub: "Representative systems from the current range. Open a product for its full specification table.",
+    homeCtaTitle: "Have a vehicle, site or storage project in mind?",
+    viewAllProducts: "View all products",
+    viewAllApplications: "View all applications",
+    viewManufacturing: "Manufacturing & quality",
+    viewAllCases: "View all cases",
+    homeProcessTitle: "One-stop engineering delivery",
+    homeProcess: [
+      { title: "Cell selection", text: "Chemistry, format and supplier matched to duty cycle, climate and cost." },
+      { title: "Module design", text: "Structure, BMS protection and communication around your envelope." },
+      { title: "System integration", text: "Pack, thermal path, enclosure and interfaces for vehicle or site." },
+      { title: "Simulation & testing", text: "Multi-disciplinary simulation, then in-house safety validation." },
+      { title: "Manufacturing & delivery", text: "Automated PACK line, full test on every pack, ready to commission." },
+    ],
+    homeCasesTitle: "Deployed and running",
+    aboutStoryTitle: "Who we are",
+    aboutTitle: "About Universal Aerial Power",
+    aboutPositioning: "Power battery PACKs and energy storage systems — designed, manufactured and delivered as one engineering service.",
+    aboutFigures: [
+      ["2024.08", "Founded"],
+      ["CNY 24M", "Registered capital"],
+      ["6,137 m²", "Plant area"],
+      ["11", "Patented technologies"],
+      ["400 / day", "Standard PACK capacity"],
+      ["IATF 16949", "Automotive quality system"],
+    ],
+    aboutMfgTitle: "Manufacturing strength",
+    aboutMfgSub: "A self-developed, automotive-grade PACK line, with design, simulation, manufacturing and testing all in-house.",
+    aboutMfgPoints: [
+      { title: "Self-developed line", text: "The PACK line is developed in-house: 50 m long, 0.7 m wide, 2 m high." },
+      { title: "CTP & module range", text: "CTP products as well as small, large and double-row modules on one line." },
+      { title: "Data shared at every step", text: "Cell screening, automated assembly, insulation testing and charge / discharge validation, with production data shared across each process step." },
+      { title: "Simulation before production", text: "System-level multi-disciplinary simulation verifies cell matching, thermal behaviour and safety margins before a design reaches the line." },
+    ],
+    aboutCoopTitle: "Partnerships & customers",
+    aboutCoop: [
+      { title: "Top-tier cell partnerships", text: "Strategic cooperation with top-tier cell makers underpins cell supply and selection, alongside in-house module and system design." },
+      { title: "Xuzhou R&D center", text: "The Xuzhou center leads overseas project development, while the Bengbu plant covers PACK design, simulation, manufacturing and testing end to end." },
+      { title: "Group & university backing", text: "Backed by the Beichen Group's capital and technology resources, with university cooperation on computing-power supplies and new-type energy storage." },
+      { title: "A decade of team experience", text: "The core team brings ten years of accumulation in power and storage battery development." },
+    ],
+    aboutIntro: [
+      "Anhui Universal Aerial Power Co., Ltd. was founded in August 2024 and is based in the Yuhui New Material Industrial Park, Bengbu, Anhui. The company focuses on the R&D, manufacturing, sales and technical service of power battery PACK systems.",
+      "Its systems serve new-energy agricultural machinery, logistics vehicles, low-speed vehicles, energy storage and special equipment, with a one-stop service from cell selection and system integration through to delivered, commissioned systems. Strategic cooperation with top-tier cell makers underpins cell supply, alongside in-house battery module design and pack & system design.",
+    ],
+    missionTitle: "Our mission",
+    mission: "To go deep in new energy and provide global customers with safe, efficient and intelligent battery system solutions, supporting the energy transition and green, low-carbon development.",
+    strategyTitle: "Strategy & positioning",
+    strategy: [
+      { title: "Ten years of team experience", text: "The core team brings a decade of accumulation in power and storage battery development." },
+      { title: "University cooperation", text: "Cooperation with a mining university on computing-power supplies and new-type energy storage." },
+      { title: "Group backing", text: "Backed by the Beichen Group's capital and technology resources." },
+    ],
+    rdTitle: "R&D center & team",
+    rd: [
+      "The Xuzhou R&D center leads overseas project development, while the Bengbu plant covers PACK design, simulation, manufacturing and testing end to end.",
+      "Design, simulation and testing run as one coordinated mechanism, so cell matching, thermal behaviour and safety margins are verified before a design reaches the line.",
+    ],
+    figuresTitle: "Company at a glance",
+    figures: [
+      ["2024.08", "Founded"],
+      ["CNY 24M", "Registered capital"],
+      ["6,137 m²", "Plant area"],
+      ["11", "Patented technologies"],
+      ["2", "Registered trademarks"],
+      ["4", "Enterprise qualifications"],
+    ],
+    partnersTitle: "Customers & partners",
+    partnersNote: "Cooperation customers named in the company profile; partner names are shown as published.",
+    partners: ["宏瑞汽车", "欣鼎汽车", "雷驰汽车", "贝利华"],
+    aboutFactoryCaption: "Anhui Universal Aerial Power Co., Ltd. — Yuhui New Material Industrial Park, Bengbu, Anhui",
+    lineGalleryTitle: "Inside the PACK production line",
+    lineGallerySub: "A self-developed automotive-grade line: every pack passes cell screening, automated assembly, insulation testing and charge / discharge validation, with production data shared across each process step.",
+    processCaptions: [
+      "Cell internal-resistance & consistency testing",
+      "Module stacking",
+      "Cell scanning & traceability archiving",
+      "Automatic addressing & terminal cleaning",
+      "Automatic laser welding",
+      "Insulation & voltage-resistance testing",
+      "Whole-pack lifting",
+      "Charge / discharge testing",
+    ],
+    aboutCertSub: "IATF 16949 automotive quality management plus the ISO three-system certifications — tap a certificate to enlarge.",
+    aboutCerts: [
+      { name: "IATF 16949:2016", detail: "Automotive quality management system" },
+      { name: "ISO 9001:2015", detail: "Quality management system" },
+      { name: "ISO 14001:2015", detail: "Environmental management system" },
+      { name: "ISO 45001:2018", detail: "Occupational health & safety management" },
+    ],
+    aboutEnlarge: "Enlarge certificate",
+    viewCertificates: "View certificates",
+    solutionBlocksTitle: "Solution building blocks",
+    solutionBlocks: [
+      { title: "Commercial & industrial storage", points: ["Demand-response management, energy storage & dispatch, peak shaving, emergency supply", "Peak-valley arbitrage with a smart O&M platform", "Three-level fire protection; integrated BMS / PCS / EMS, same-source 3S design", "Non-isolated design, independent single-cluster batteries, no circulating current", "For industrial parks, data centers, commercial buildings and EV charging stations"] },
+      { title: "PV-storage-charging microgrid", points: ["Microgrid system design and construction", "Storage products plus implementation", "Microgrid brain product with customization", "Self-developed automotive-grade production line and process"] },
+      { title: "Virtual power plant", points: ["Data-intelligence and bidirectional AC/DC flow control", "Connects PV, wind, storage and park loads into an energy microgrid", "Source-grid-load-storage interaction, higher PV utilization, scientific energy use", "Smart cloud platform: monitoring, aggregation, dispatch optimization, market sales"] },
+      { title: "Residential storage", points: ["Rooftop PV paired with storage; home backup (UPS); peak-valley arbitrage; balcony storage", "Modular, easy to install; multiple communication protocols; compatible with many inverters", "Long cycle life, intelligent BMS, outstanding safety performance", "For remote-area supply, EV charging, outdoor/mobile use and smart-home integration", "System design & construction, products + implementation, standard + customized, in-house line with full-process quality control"] },
+    ],
+    capacityTitle: "Production capacity",
+    capacityStats: [
+      ["400 / day", "Standard PACK capacity"],
+      ["> 15", "Operators on the PACK line"],
+      ["50 m", "Line length (0.7 m wide, 2 m high)"],
+      ["CTP + modules", "CTP, small, large & double-row modules"],
+    ],
+    capacityText: "The PACK assembly line is developed in-house and produces CTP products as well as small, large and double-row modules. Production data from every process step is shared along the line.",
+    techTitle: "Core technology",
+    tech: [
+      { title: "Full-process PACK engineering", text: "New-energy vehicle and storage PACK integration as the core: design, simulation, manufacturing and testing in one flow." },
+      { title: "System-level digital simulation", text: "Multi-disciplinary coupled simulation at system level before hardware is built." },
+      { title: "Cell matching & consistency", text: "Cell performance matching, test screening and uniformity control across performance, duty cycle, thermal management and climate." },
+      { title: "Redundant safety", text: "Multiple layers of redundant safety design, verified through a coordinated design-simulation-test mechanism." },
+    ],
+    equipmentTitle: "R&D and test equipment",
+    equipment: [
+      "Air-tightness tester", "Chroma insulation & hipot tester", "Drop test bench",
+      "Environmental temperature chamber", "Charge / discharge cabinets",
+      "Cell internal-resistance tester", "Rain test bench", "Vibration test bench",
+      "Metallographic analyzer",
+    ],
+    certTitle: "Certifications & qualifications",
+    process: [
+      { title: "Requirements", text: "Application, voltage, capacity, current, size envelope, interfaces, target standards and annual volume." },
+      { title: "Cell & BMS design", text: "Cell selection with top-tier cell partners, protection strategy, gauging and communication protocol." },
+      { title: "Mechanical & thermal design", text: "Enclosure, thermal path, connector and mounting design, checked by system-level simulation." },
+      { title: "Prototype & validation", text: "Engineering samples tested for performance, safety and environment on in-house equipment." },
+      { title: "Documentation & certification", text: "Test reports and certification documentation prepared for your target market." },
+      { title: "Mass production", text: "Graded cells, automated assembly on the in-house line, aging and full functional test on every pack." },
+    ],
+    casesIntro: "Deployed storage projects from the company profile, described by system configuration and operating logic.",
+    caseConfigLabel: "Configuration",
+    casePartnerLabel: "Partner / group project",
+    caseLogicLabel: "Operating logic",
+    contactInfoTitle: "Contact information",
+    addressLabel: "Address",
+    emailLabel: "Email",
+    phoneLabel: "Phone",
+    quoteApps: [
+      { value: "Agricultural machinery", label: "Agricultural machinery" },
+      { value: "Logistics vehicles", label: "Logistics vehicles" },
+      { value: "Low-speed vehicles", label: "Low-speed vehicles" },
+      { value: "Energy storage", label: "Energy storage" },
+      { value: "Special equipment", label: "Special equipment" },
+      { value: "Other", label: "Other" },
+    ],
+    faq: [
+      { q: "What information do you need for a quotation?", a: "Application, nominal voltage, capacity (Ah or kWh), continuous and peak current, size limits, connector/interface, communication protocol, estimated annual volume and target market. Drawings or a sample help but are not required to start." },
+      { q: "Which products can be customized?", a: "Vehicle and machinery PACKs, commercial and residential storage, and mobile/emergency systems can be adapted in voltage, capacity, enclosure, connector and communication. Most projects start from a proven platform to shorten lead time." },
+      { q: "What certifications do you hold?", a: "The company is certified to IATF 16949 and a three-system certification scheme, with 11 patented technologies. Product-level test reports and certification routes depend on the final configuration and target market — tell us your market and we will map the route." },
+      { q: "What is your production capacity?", a: "The self-developed PACK line runs at a standard capacity of 400 packs per day and produces CTP products as well as small, large and double-row modules." },
+      { q: "How do overseas projects work?", a: "Our Xuzhou R&D center is focused on overseas project development. Send your requirements through the inquiry form and our engineers will reply with a design direction and quotation." },
+    ],
+    productNote: "Specifications as published in the company profile. Final configuration, pricing and lead time are confirmed in a written quotation.",
+    relatedTitle: "More in this category",
+    featuresTitle: "Product features",
+  },
+  zh: {
+    valuesLine: "专注 · 品质 · 诚信",
+    homeBusinessTitle: "动力与储能双轮驱动",
+    homeBusiness: [
+      {
+        title: "动力电池",
+        text: "车用 LFP PACK、农机、物流车与低速车、小动力与特种装备——设计、仿真、制造、测试全流程自有。",
+        category: "catPower",
+      },
+      {
+        title: "储能系统",
+        text: "工商液冷储能、光储充一体机、户用储能，以及工地与基站用移动、应急电源。",
+        category: "catCommercial",
+      },
+    ],
+    homeFigures: [
+      ["400 套/天", "PACK 标准产能"],
+      ["6,137 m²", "厂房面积"],
+      ["11 项", "专利技术"],
+      ["2024.08", "成立于安徽蚌埠"],
+    ],
+    homeFeaturedSub: "当前产品线代表系统，点开产品查看完整规格表。",
+    homeCtaTitle: "有车辆、站点或储能项目？",
+    viewAllProducts: "查看全部产品",
+    viewAllApplications: "查看全部应用领域",
+    viewManufacturing: "制造与质量",
+    viewAllCases: "查看全部案例",
+    homeProcessTitle: "一站式工程交付",
+    homeProcess: [
+      { title: "电芯选型", text: "按工况、气候与成本匹配电芯体系、规格与供应商。" },
+      { title: "模块设计", text: "围绕电压、电流与尺寸设计模组结构与 BMS。" },
+      { title: "系统集成", text: "电池包、热管理、壳体与接口面向整车或站点集成。" },
+      { title: "仿真测试", text: "多学科耦合仿真先行，自有设备完成安全验证。" },
+      { title: "制造交付", text: "自主产线自动化装配、全功能测试，交付即可投运。" },
+    ],
+    homeCasesTitle: "已落地运行的项目",
+    aboutStoryTitle: "公司介绍",
+    aboutTitle: "关于万航益电",
+    aboutPositioning: "动力电池 PACK 与储能系统，从设计、制造到交付的一体化工程服务。",
+    aboutFigures: [
+      ["2024.08", "成立时间"],
+      ["2400 万元", "注册资金"],
+      ["6,137 m²", "厂房面积"],
+      ["11 项", "专利技术"],
+      ["400 套/天", "PACK 标准产能"],
+      ["IATF 16949", "汽车行业质量体系"],
+    ],
+    aboutMfgTitle: "制造实力",
+    aboutMfgSub: "自主开发的车规级 PACK 产线，设计、仿真、制造、测试全流程自有。",
+    aboutMfgPoints: [
+      { title: "自主开发产线", text: "PACK 产线自主开发，整线长 50 m、宽 0.7 m、高 2 m。" },
+      { title: "CTP 与多规格模组", text: "一条产线可生产 CTP 产品，以及小模组、大模组、双排模组。" },
+      { title: "工序数据共享", text: "电芯筛选、自动化装配、绝缘耐压检测与充放电验证，产线数据每道工序共享。" },
+      { title: "仿真先行验证", text: "系统级多学科耦合仿真先行，电芯匹配、热管理与安全裕量在上产线前完成验证。" },
+    ],
+    aboutCoopTitle: "战略合作与客户",
+    aboutCoop: [
+      { title: "行业 TOP 电芯战略合作", text: "与行业 TOP 电芯企业战略合作，保障电芯供应与选型匹配，电池模块、电池组与系统设计自有。" },
+      { title: "徐州研发中心", text: "徐州研发中心主导海外项目开发，蚌埠工厂覆盖 PACK 设计、仿真、制造、测试全流程。" },
+      { title: "集团与校企支持", text: "依托北辰集团资金与技术支持，与矿大合作布局算力电源与新型储能。" },
+      { title: "十年团队积累", text: "核心团队在动力与储能开发领域有十年积累。" },
+    ],
+    aboutIntro: [
+      "安徽万航益电新能源有限公司成立于 2024 年 8 月，位于安徽蚌埠禹会新型材料产业园，专注动力电池 PACK 的研发、生产、销售及技术服务。",
+      "产品应用覆盖新能源农机、物流车、低速车、储能与特种装备，提供从电芯选型、系统集成到落地交付的一站式电池系统解决方案。公司与行业 TOP 电芯企业战略合作，具备电池模块设计、电池组与系统设计能力。",
+    ],
+    missionTitle: "我们的使命",
+    mission: "深耕新能源领域，为全球客户提供安全、高效、智能化的电池系统解决方案，助力能源结构转型与绿色低碳发展。",
+    strategyTitle: "战略定位",
+    strategy: [
+      { title: "十年团队积累", text: "核心团队在动力与储能开发领域有十年积累。" },
+      { title: "校企合作", text: "与矿大合作布局算力电源与新型储能。" },
+      { title: "集团背景", text: "依托北辰集团资金与技术支持。" },
+    ],
+    rdTitle: "研发中心与团队",
+    rd: [
+      "徐州研发中心主导海外项目开发，蚌埠工厂覆盖 PACK 设计、仿真、制造、测试全流程。",
+      "设计、仿真、试验协同研发，电芯匹配、热管理与安全裕量在上产线前完成验证。",
+    ],
+    figuresTitle: "公司概览",
+    figures: [
+      ["2024.08", "成立时间"],
+      ["2400 万元", "注册资金"],
+      ["6,137 m²", "厂房面积"],
+      ["11 项", "专利技术"],
+      ["2 项", "注册商标"],
+      ["4 项", "企业资质"],
+    ],
+    partnersTitle: "核心客户与合作伙伴",
+    partnersNote: "企业简介中提及的合作客户，名称按原文呈现。",
+    partners: ["宏瑞汽车", "欣鼎汽车", "雷驰汽车", "贝利华"],
+    aboutFactoryCaption: "安徽万航益电新能源有限公司 · 蚌埠禹会新型材料产业园",
+    lineGalleryTitle: "走进 PACK 生产线",
+    lineGallerySub: "自主开发的车规级产线：每套电池包依次经过电芯筛选、自动化装配、绝缘耐压检测与充放电验证，产线数据每道工序共享。",
+    processCaptions: [
+      "电芯内阻与一致性检测",
+      "模组堆叠",
+      "电芯扫码归档",
+      "自动寻址与极柱清洗",
+      "自动激光焊接",
+      "绝缘耐压检测",
+      "整机吊装",
+      "充放电测试",
+    ],
+    aboutCertSub: "IATF 16949 汽车行业质量管理体系与 ISO 三体系认证，点击证书可放大查看。",
+    aboutCerts: [
+      { name: "IATF 16949:2016", detail: "汽车行业质量管理体系" },
+      { name: "ISO 9001:2015", detail: "质量管理体系认证" },
+      { name: "ISO 14001:2015", detail: "环境管理体系认证" },
+      { name: "ISO 45001:2018", detail: "职业健康安全管理体系认证" },
+    ],
+    aboutEnlarge: "放大查看证书",
+    viewCertificates: "查看证书",
+    solutionBlocksTitle: "解决方案构成",
+    solutionBlocks: [
+      { title: "工商储能", points: ["需求响应管理、能量储存与调度、削峰填谷、应急电力供应", "峰谷套利，智能运维平台提升能源利用效率", "三级消防，BMS / PCS / EMS 一体设计，3S 同源更安全", "无隔离设计提升效率，独立单簇电池无环流", "适用于工业园区、数据中心、商业楼宇、汽车充电站"] },
+      { title: "光储充一体化微网", points: ["光储充一体化微网系统设计与承建", "储能系统产品 + 实施", "微网大脑产品 + 定制化能力", "自研车规级产线，汽车级工艺生产能力"] },
+      { title: "虚拟电厂", points: ["基于数据智能与交直流双向流动控制技术", "接入光伏、风电、储能、园区企业负载，构建能源微电网", "“源网荷储”互动协调，提高光伏利用率，科学精细化用能", "智慧云平台：运行监视、资源聚合、调度优化、向市场售卖电量"] },
+      { title: "户用储能", points: ["户用光伏配储、家庭备电（UPS）、峰谷套利、阳台储能", "模块化结构易于安装，支持多种通信协议，兼容多种逆变器", "循环寿命长久高效，智能 BMS，出色的安全性能", "适用于偏远地区供电、电动车辆充电、户外和移动场景、智能家居集成", "光储充系统设计与承建、产品 + 实施、标品 + 定制化、自研产线全流程质量管控"] },
+    ],
+    capacityTitle: "生产能力",
+    capacityStats: [
+      ["400 套/天", "PACK 标准产能"],
+      ["> 15 人", "PACK 装配线人力"],
+      ["50 m", "整线长（宽 0.7 m、高 2 m）"],
+      ["CTP + 模组", "CTP、小模组、大模组、双排模组"],
+    ],
+    capacityText: "产线自主开发，可实现 CTP 产品、小模组、大模组、双排模组生产，产线数据每道工序共享。",
+    techTitle: "核心技术",
+    tech: [
+      { title: "PACK 全流程工程", text: "以新能源汽车 PACK 和储能 PACK 集成为核心，含设计、仿真、制造、测试全流程。" },
+      { title: "系统级数智化仿真", text: "多学科交叉耦合的系统级数智化仿真，硬件制造前先行验证。" },
+      { title: "电芯匹配与均一性", text: "单体性能系统匹配、测试筛选与均一性控制，性能、工况、热管理、气候全面匹配。" },
+      { title: "多重冗余安全", text: "多重冗余安全设计，设计、仿真、试验协同研发机制保障。" },
+    ],
+    equipmentTitle: "研发测试设备",
+    equipment: [
+      "气密性测试仪", "致茂绝缘耐压测试仪", "跌落测试台", "环境温度模拟箱",
+      "充放电柜", "电芯内阻检测仪", "雨淋测试台", "振动测试台", "金相分析检测仪",
+    ],
+    certTitle: "资质认证",
+    process: [
+      { title: "需求确认", text: "应用、电压、容量、电流、尺寸、接口、目标标准与年用量。" },
+      { title: "电芯与 BMS 设计", text: "与头部电芯企业合作选型，保护策略、电量计量与通讯协议设计。" },
+      { title: "结构与热设计", text: "壳体、热管理路径、连接器与安装设计，系统级仿真校核。" },
+      { title: "样机与验证", text: "工程样机在自有设备上完成功能、安全与环境测试。" },
+      { title: "文件与认证", text: "按目标市场准备测试报告与认证文件。" },
+      { title: "量产交付", text: "电芯分选、自主产线装配、老化与全功能测试，每包可追溯。" },
+    ],
+    casesIntro: "企业简介中的已落地储能项目，按系统构成与运行逻辑呈现。",
+    caseConfigLabel: "项目构成",
+    casePartnerLabel: "合作 / 集团项目",
+    caseLogicLabel: "收益逻辑",
+    contactInfoTitle: "联系方式",
+    addressLabel: "地址",
+    emailLabel: "邮箱",
+    phoneLabel: "电话",
+    quoteApps: [
+      { value: "Agricultural machinery", label: "新能源农机" },
+      { value: "Logistics vehicles", label: "物流车" },
+      { value: "Low-speed vehicles", label: "低速车" },
+      { value: "Energy storage", label: "储能" },
+      { value: "Special equipment", label: "特种装备" },
+      { value: "Other", label: "其他" },
+    ],
+    faq: [
+      { q: "询价需要提供哪些信息？", a: "应用场景、标称电压、容量（Ah 或 kWh）、持续与峰值电流、尺寸限制、接口、通讯协议、预估年用量与目标市场。有图纸或样品更好，没有也可以先开始。" },
+      { q: "哪些产品可以定制？", a: "车用与农机 PACK、工商与户用储能、移动与应急电源均可按电压、容量、壳体、接口与通讯定制，多数项目从成熟平台出发以缩短周期。" },
+      { q: "公司有哪些认证？", a: "公司通过 IATF 16949 与三体系认证，拥有专利技术 11 项。产品级测试报告与认证路径取决于最终配置与目标市场，告诉我们您的市场即可规划路径。" },
+      { q: "产能如何？", a: "自主开发 PACK 产线标准产能 400 套/天，可生产 CTP 产品及小模组、大模组、双排模组。" },
+      { q: "海外项目如何对接？", a: "徐州研发中心重点投入海外项目研发。通过询价表单发送需求，工程师将回复设计方向与报价。" },
+    ],
+    productNote: "规格按企业简介原文呈现，最终配置、价格与交期以书面报价为准。",
+    relatedTitle: "同类产品",
+    featuresTitle: "产品特点",
+  },
+};
+
+export function pageCopy(lang: string): PageCopy {
+  return lang.startsWith("zh") ? COPY.zh : COPY.en;
+}
+export function bi(text: BiText, lang: string): string {
+  return lang.startsWith("zh") ? text.zh : text.en;
+}
