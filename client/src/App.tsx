@@ -1567,7 +1567,11 @@ function Admin({ back }: { back: () => void }) {
             ))}
           </div>
           {inquiries.isPending ? <p className="mt-8 text-[var(--dim)]">加载中…</p>
-            : shownRows.length === 0 ? (
+            : inquiries.isError ? (
+              <p role="alert" className="mt-8 rounded-[6px] border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
+                无法读取询价数据。请确认当前账号具有站长权限，然后刷新页面重试。
+              </p>
+            ) : shownRows.length === 0 ? (
               <p className="mt-8 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-12 text-center text-[var(--dim)]">
                 暂无询价留言。访客在前台提交「Get a Quote」表单后，会出现在这里。
               </p>
@@ -1683,7 +1687,11 @@ function Admin({ back }: { back: () => void }) {
             </form>
           )}
           {articles.isPending ? <p className="mt-8 text-[var(--dim)]">加载中…</p>
-            : (articles.data?.articles.length ?? 0) === 0 ? (
+            : articles.isError ? (
+              <p role="alert" className="mt-8 rounded-[6px] border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
+                无法读取文章列表。请刷新页面重试。
+              </p>
+            ) : (articles.data?.articles.length ?? 0) === 0 ? (
               <p className="mt-8 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-12 text-center text-[var(--dim)]">
                 暂无文章。点击「发布新文章」，文章会出现在前台资源中心。
               </p>
