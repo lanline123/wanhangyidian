@@ -79,7 +79,11 @@ export const Actions = {
       // Bots that fill this visually hidden field receive a success-shaped
       // response, but no inquiry or personal data is stored.
       if (args.website) return { id: 0 };
-      const { website: _website, ...inquiry } = args;
+      const inquiry = {
+        name: args.name, email: args.email, company: args.company, country: args.country,
+        application: args.application, voltageCapacity: args.voltageCapacity,
+        quantity: args.quantity, message: args.message, locale: args.locale,
+      };
       const db = ctx.db<typeof schema>();
       const [row] = await db
         .insert(schema.inquiries)
