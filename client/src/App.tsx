@@ -17,7 +17,7 @@ import bmsEnclosureImg from "./assets/bms-enclosure.jpg";
 import testingLabImg from "./assets/testing-lab.jpg";
 import logoImg from "./assets/logo.png";
 import logoWhiteImg from "./assets/logo-white.png";
-import factoryBuildingImg from "./assets/about/factory-building.jpg";
+import factoryBuildingImg from "./assets/about/factory-building-new.jpg";
 import processCellTestImg from "./assets/about/process-cell-test.jpg";
 import processStackingImg from "./assets/about/process-stacking.jpg";
 import processScanningImg from "./assets/about/process-scanning.jpg";
@@ -789,9 +789,10 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
       ...table.rows.flatMap((row) => row.map((cell) =>
         typeof cell === "string" ? cell : `${cell.en} ${cell.zh}`)),
     ]);
+    const features = (p.features ?? []).flatMap((f) => [f.en, f.zh]);
     return [
       p.name.en, p.name.zh, p.tagline.en, p.tagline.zh, p.headline, t[p.category],
-      ...specifications,
+      ...features, ...specifications,
     ].some((value) => value.toLowerCase().includes(q));
   });
   const chip = (active: boolean) =>
@@ -807,15 +808,15 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
             aria-label={t.searchProducts} placeholder={t.searchProducts}
             className="w-full rounded-[6px] border border-[var(--border)] bg-white px-5 py-3 text-base outline-none transition placeholder:text-[var(--dim)] focus:border-[#2456a6] focus:ring-2 focus:ring-[#2456a6]/20" />
         </div>
-        <p className="mt-6 text-sm text-[var(--dim)]" role="status">
-          {shown.length} {t.products}
-        </p>
         <div className="flex flex-wrap gap-2" role="group" aria-label={t.products}>
           <button type="button" className={chip(cat === "all")} onClick={() => setCat("all")}>{t.filterAll}</button>
           {CATEGORIES.map((c) => (
             <button key={c} type="button" className={chip(cat === c)} onClick={() => setCat(c)}>{t[c]}</button>
           ))}
         </div>
+        <p className="mt-6 text-sm text-[var(--dim)]" role="status">
+          {shown.length} {t.products}
+        </p>
         {shown.length === 0 ? (
           <p className="mt-10 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-10 text-center text-[var(--dim)]">{t.noProducts}</p>
         ) : (
@@ -1282,7 +1283,7 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
                     <label htmlFor="q-website">Leave this field empty</label>
-                    <input id="q-website" name="website" tabIndex={-1} autoComplete="off"
+                    <input id="q-website" {...FIELDS.submitInquiry.website} name="website" tabIndex={-1} autoComplete="off"
                       value={form.website} onChange={set("website")} />
                   </div>
                   <div><label className={label} htmlFor="q-name">{t.fName} *</label>
@@ -1467,7 +1468,9 @@ function downloadInquiryCsv(rows: Inquiry[]) {
   const escape = (value: unknown) => {
     const raw = String(value ?? "");
     const first = raw.trimStart()[0];
-    const safe = first && ["=", "+", "-", "@"].includes(first) ? "'" + raw : raw;
+    const lead = raw[0];
+    const safe = (first && ["=", "+", "-", "@"].includes(first)) || lead === "\t" || lead === "\r"
+      ? "'" + raw : raw;
     return '"' + safe.replace(/"/g, '""') + '"';
   };
   const csv = ["\uFEFF" + columns.map(([label]) => escape(label)).join(","), ...rows.map((row) =>
@@ -1753,8 +1756,9 @@ export function App() {
   const [productCategory, setProductCategory] = useState<CatKey | "all">("all");
   const [prefill, setPrefill] = useState("");
   const [showStickyCta, setShowStickyCta] = useState(false);
+  const viewFromUrlRef = useRef(false);
   useEffect(() => {
-    const syncViewFromUrl = () => setView(viewFromHash());
+    const syncViewFromUrl = () => { viewFromUrlRef.current = true; setView(viewFromHash()); };
     window.addEventListener("popstate", syncViewFromUrl);
     window.addEventListener("hashchange", syncViewFromUrl);
     return () => {
@@ -1763,8 +1767,11 @@ export function App() {
     };
   }, []);
   useEffect(() => {
+    if (viewFromUrlRef.current) { viewFromUrlRef.current = false; return; }
     const nextHash = hashFromView(view);
-    if (window.location.hash !== nextHash) window.history.pushState(null, "", nextHash);
+    if (window.location.hash === nextHash) return;
+    if (!window.location.hash) window.history.replaceState(null, "", nextHash);
+    else window.history.pushState(null, "", nextHash);
   }, [view]);
   useEffect(() => {
     const onScroll = () => setShowStickyCta(window.scrollY > 700);
@@ -1793,6 +1800,7 @@ export function App() {
     manufacturing: t.manufacturing, cases: t.cases, resources: t.resources, contact: t.contact,
   };
   useEffect(() => {
+    if (view.kind === "article") return; // ArticleView syncs its own title/meta
     const activeProduct = view.kind === "product" ? PRODUCTS.find((p) => p.id === view.id) : undefined;
     const title = activeProduct
       ? `${bi(activeProduct.name, lang)} · ${BRAND}`
@@ -1809,17 +1817,16 @@ export function App() {
       resources: "Read company news, technical insights and battery energy storage resources from Universal Aerial Power.",
       contact: "Contact Universal Aerial Power for custom battery pack engineering, energy storage solutions and project quotations.",
     };
-    document.title = title;
-    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (description) description.content = activeProduct
+    const descriptionText = activeProduct
       ? bi(activeProduct.tagline, lang)
       : descriptions[page === "other" ? "home" : page];
+    document.title = title;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = descriptionText;
     const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
     if (ogTitle) ogTitle.content = title;
     const ogDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
-    if (ogDescription) ogDescription.content = activeProduct
-      ? bi(activeProduct.tagline, lang)
-      : descriptions[page === "other" ? "home" : page];
+    if (ogDescription) ogDescription.content = descriptionText;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, lang, view]);
   const dir = langMeta(lang).dir;

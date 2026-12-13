@@ -57,7 +57,6 @@ body { font-family: var(--font-body); background: var(--bg); color: var(--text);
   }
 }
 
-
 /* Accessible keyboard focus: preserve a visible indicator for keyboard users. */
 :focus-visible {
   outline: 3px solid var(--volt);
