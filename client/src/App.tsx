@@ -426,10 +426,7 @@ function HomePage({ t, lang, copy, go, openProduct }: {
             </div>
             <Reveal delay={80}>{sectionLink(copy.viewAllProducts, () => go("products"))}</Reveal>
           </div>
-          <p className="mt-6 text-sm text-[var(--dim)]" role="status">
-          {shown.length} {t.products}
-        </p>
-        <div className="mt-6 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
             {featured.map((p, i) => (
               <Reveal key={p.id} delay={(i % 4) * 70}>
                 <ProductCard t={t} lang={lang} product={p} open={openProduct} compact />
@@ -810,6 +807,9 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
             aria-label={t.searchProducts} placeholder={t.searchProducts}
             className="w-full rounded-[6px] border border-[var(--border)] bg-white px-5 py-3 text-base outline-none transition placeholder:text-[var(--dim)] focus:border-[#2456a6] focus:ring-2 focus:ring-[#2456a6]/20" />
         </div>
+        <p className="mt-6 text-sm text-[var(--dim)]" role="status">
+          {shown.length} {t.products}
+        </p>
         <div className="flex flex-wrap gap-2" role="group" aria-label={t.products}>
           <button type="button" className={chip(cat === "all")} onClick={() => setCat("all")}>{t.filterAll}</button>
           {CATEGORIES.map((c) => (
