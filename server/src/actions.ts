@@ -64,21 +64,26 @@ export const Actions = {
     description: "Saves a visitor quote request / message from the public website so it can be read in the admin area.",
     request: z.object({
       name: z.string().trim().min(1).max(120),
-      email: z.string().trim().email().max(200),
+      email: z.string().trim().email().max(200).transform((value) => value.toLowerCase()),
       company: z.string().trim().max(200).default(""),
-      country: z.string().trim().max(120).default(""),
+      country: z.string().trim().min(1).max(120),
       application: z.string().trim().max(200).default(""),
       voltageCapacity: z.string().trim().max(200).default(""),
       quantity: z.string().trim().max(120).default(""),
       message: z.string().trim().max(4000).default(""),
-      locale: z.string().trim().max(20).default("en"),
+      locale: languageEnum.default("en"),
+      website: z.string().trim().max(200).default(""),
     }),
     response: z.object({ id: z.number() }),
     async handler(ctx, args) {
+      // Bots that fill this visually hidden field receive a success-shaped
+      // response, but no inquiry or personal data is stored.
+      if (args.website) return { id: 0 };
+      const { website: _website, ...inquiry } = args;
       const db = ctx.db<typeof schema>();
       const [row] = await db
         .insert(schema.inquiries)
-        .values({ ...args, status: "new" })
+        .values({ ...inquiry, status: "new" })
         .returning({ id: schema.inquiries.id });
       if (!row) throw new Error("Could not save your message. Please try again.");
       ctx.invalidateQueries();
