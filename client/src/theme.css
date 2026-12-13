@@ -419,11 +419,11 @@ footer a:hover { opacity: .82; }
 .page-home > section:nth-of-type(3) button.group.block > span:first-child img {
   border-radius: 12px;
 }
-.page-home > section:nth-of-type(4) .rounded-md.bg-white\\/\\[0\\.05\\] {
+.page-home > section:nth-of-type(4) [class*="bg-white/[0.05]"] {
   border: 1px solid rgba(255,255,255,.10);
   transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
 }
-.page-home > section:nth-of-type(4) .rounded-md.bg-white\\/\\[0\\.05\\]:hover {
+.page-home > section:nth-of-type(4) [class*="bg-white/[0.05]"]:hover {
   background: rgba(255,255,255,.09);
   border-color: rgba(255,255,255,.2);
   transform: translateY(-3px);
