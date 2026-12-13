@@ -34,10 +34,10 @@ const FIELDS = actionFields<typeof Actions>();
 
 type Article = ApiResponse<typeof api, "listArticles">["articles"][number];
 type Inquiry = ApiResponse<typeof api, "listInquiries">["inquiries"][number];
-type Page = "home" | "about" | "products" | "solutions" | "manufacturing" | "cases" | "resources" | "contact";
+type Page = "home" | "about" | "products" | "oem-odm" | "solutions" | "manufacturing" | "cases" | "resources" | "contact";
 type View = { kind: Page } | { kind: "product"; id: string } | { kind: "article"; id: number } | { kind: "admin" };
 
-const PAGE_ROUTES: Page[] = ["home", "about", "products", "solutions", "manufacturing", "cases", "resources", "contact"];
+const PAGE_ROUTES: Page[] = ["home", "about", "products", "oem-odm", "solutions", "manufacturing", "cases", "resources", "contact"];
 function viewFromHash(): View {
   let route = window.location.hash.replace(/^#\/?/, "");
   try { route = decodeURIComponent(route); } catch { return { kind: "home" }; }
@@ -213,7 +213,7 @@ function Header({ t, lang, setLang, page, go }: {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   const nav: [string, Page][] = [
-    [t.about, "about"], [t.products, "products"], [t.solutions, "solutions"],
+    [t.about, "about"], [t.products, "products"], [lang.startsWith("zh") ? "OEM / ODM 定制" : "OEM / ODM", "oem-odm"], [t.solutions, "solutions"],
     [t.manufacturing, "manufacturing"], [t.cases, "cases"], [t.resources, "resources"], [t.contact, "contact"],
   ];
   const goPage = (p: Page) => { setMenuOpen(false); go(p); };
@@ -787,12 +787,127 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
   );
 }
 
+/* ---------- OEM / ODM engineering page ---------- */
+function OemOdmPage({ t, lang, go, openProduct }: {
+  t: Strings; lang: LangCode; go: (p: Page) => void; openProduct: (id: string) => void;
+}) {
+  const zh = lang.startsWith("zh");
+  const products = ["vehicle-lfp-pack", "autonomous-tractor-battery", "residential-storage", "ess-261-liquid-cooled"]
+    .map((id) => PRODUCTS.find((product) => product.id === id))
+    .filter((product): product is Product => Boolean(product));
+  const capabilities = [
+    { n: "01", title: zh ? "电气方案" : "Electrical architecture", text: zh ? "围绕目标电压、容量、持续与峰值电流、电芯组合及充放电需求进行方案评估。" : "Scope the target voltage, capacity, continuous and peak current, cell configuration and charge / discharge requirements." },
+    { n: "02", title: zh ? "结构与安装" : "Mechanical design", text: zh ? "结合设备空间、安装方式、外壳结构、接口位置与线束走向讨论集成方案。" : "Review available space, mounting, enclosure layout, connector locations and cable routing around the host equipment." },
+    { n: "03", title: zh ? "BMS 与通讯" : "BMS & communication", text: zh ? "根据设备控制逻辑评估保护策略、状态监测、通讯接口与协议适配需求。" : "Evaluate protection logic, monitoring, interfaces and protocol requirements against the host equipment controls." },
+    { n: "04", title: zh ? "验证与交付" : "Validation & delivery", text: zh ? "在项目定义的测试计划下推进样品评估、问题闭环、试产确认与批量交付。" : "Work through sample evaluation, issue resolution, pilot confirmation and production handover against an agreed validation plan." },
+  ];
+  const stages = [
+    { title: zh ? "需求沟通" : "Requirements", text: zh ? "确认应用设备、工况、目标市场、关键参数与项目计划。" : "Align on equipment, operating conditions, target market, key parameters and project timing." },
+    { title: zh ? "方案评估" : "Engineering review", text: zh ? "评估电气、结构、BMS 和系统接口，识别待确认事项。" : "Review electrical, mechanical, BMS and system interfaces; identify open questions." },
+    { title: zh ? "样品开发" : "Prototype", text: zh ? "依据确认的技术要求推进样品制作与功能验证。" : "Build samples against the agreed technical requirements and verify key functions." },
+    { title: zh ? "测试与试产" : "Validation & pilot", text: zh ? "按项目测试计划验证，完成问题整改和试产确认。" : "Validate to the project test plan, close issues and confirm the pilot build." },
+    { title: zh ? "批量交付" : "Production", text: zh ? "确认量产配置、检验要求、包装与交付安排。" : "Confirm production configuration, inspection criteria, packaging and delivery arrangements." },
+  ];
+  const inputs = zh
+    ? ["应用设备与使用场景", "目标电压、容量、持续 / 峰值电流", "外形尺寸、安装空间或 2D / 3D 图纸", "工作温度、振动、防护等环境要求", "预计样品数量、年需求量与项目节点", "目标销售市场及需要满足的认证要求"]
+    : ["Equipment and application", "Target voltage, capacity, continuous / peak current", "Dimensions, installation space or 2D / 3D drawings", "Operating temperature, vibration and ingress requirements", "Prototype quantity, annual demand and project milestones", "Target markets and required certification scope"];
+  const faqs = zh ? [
+    ["OEM 和 ODM 有什么区别？", "OEM 通常基于客户提供的设计或明确规格进行制造；ODM 则在共同确认需求后，由工程团队参与方案设计。实际合作边界以项目评估和双方确认的技术文件为准。"],
+    ["没有完整图纸，可以开始沟通吗？", "可以。先提供设备照片、安装空间、目标电压 / 容量和使用工况，工程团队可据此梳理需要补充的信息。"],
+    ["可以先做样品再决定量产吗？", "可以将样品评估和试产作为项目阶段，但样品数量、验证项目、费用和周期需要根据具体配置确认。"],
+    ["能否满足目标市场的认证要求？", "请在询价时说明销售国家 / 地区及目标认证。认证适用性取决于最终产品配置和目标市场，需逐项评估，不能仅凭电芯或单个部件证书判断整包合规。"],
+  ] : [
+    ["What is the difference between OEM and ODM?", "OEM typically manufactures to a customer-provided design or defined specification. ODM involves collaborative product definition and engineering. The actual scope is agreed in the project specification."],
+    ["Can we start without complete drawings?", "Yes. Share equipment photos, available installation space, target voltage / capacity and operating conditions. The engineering team can help identify the information still needed."],
+    ["Can we evaluate samples before mass production?", "Sample evaluation and a pilot build can be planned as project stages. Sample quantity, validation scope, cost and timing are confirmed for each configuration."],
+    ["Can the battery meet certification requirements in our market?", "Tell us the destination market and required standards at the inquiry stage. Applicability depends on the final product configuration and market rules; a cell or component certificate alone does not establish pack-level compliance."],
+  ];
+  return (
+    <main>
+      <section className="relative isolate overflow-hidden bg-[var(--ink)] text-white">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_35%,rgba(18,165,189,0.22),transparent_42%),linear-gradient(115deg,#07172e_0%,#102b50_70%,#163e67_100%)]" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#6bd3e2]">OEM / ODM BATTERY ENGINEERING</p>
+            <h1 className="mt-5 font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.6rem]">{zh ? "从设备需求出发，定制适配的电池 PACK" : "Custom battery PACKs, engineered around your equipment"}</h1>
+            <p className="mt-6 max-w-xl text-base leading-8 text-white/75 sm:text-lg">{zh ? "面向车辆、农机、工业设备与储能项目，围绕电气参数、结构空间、BMS 和系统接口开展定制评估。" : "For mobility, agricultural machinery, industrial equipment and energy storage projects. Align electrical specifications, mechanical constraints, BMS and system interfaces in one engineering workflow."}</p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <button type="button" onClick={() => go("contact")} className="rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] transition hover:bg-[#b8edf2]">{zh ? "提交定制需求" : "Discuss your project"} ↗</button>
+              <button type="button" onClick={() => go("products")} className="rounded-md border border-white/35 px-6 py-3.5 text-sm font-bold text-white transition hover:border-white hover:bg-white/10">{zh ? "浏览现有产品" : "Explore products"}</button>
+            </div>
+            <p className="mt-7 text-xs leading-6 text-white/55">{zh ? "具体技术方案、认证范围、交期与量产能力以项目评估及正式确认文件为准。" : "Technical scope, certification applicability, lead time and production feasibility are confirmed during project review."}</p>
+          </div>
+          <div className="relative flex min-h-[300px] items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] p-6 sm:min-h-[420px]">
+            <div className="absolute inset-8 rounded-full bg-[#38b8d0]/10 blur-3xl" />
+            {products[0] && <img src={products[0].image.src} alt={bi(products[0].image.alt, lang)} className="relative max-h-[360px] w-full object-contain drop-shadow-2xl" />}
+            <div className="absolute bottom-5 start-5 rounded-md border border-white/15 bg-[#07172e]/75 px-4 py-2 text-xs font-semibold text-white/85 backdrop-blur">{zh ? "按应用场景定义电池系统" : "Battery systems shaped by the application"}</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <SectionHead kicker="OEM / ODM" title={zh ? "两种合作模式，围绕项目边界展开" : "Two collaboration models, one clearly defined scope"} sub={zh ? "无论客户已有设计，还是需要共同开发方案，先把需求、责任边界和验收标准说清楚。" : "Whether you bring an established design or need a development partner, start by defining requirements, responsibilities and acceptance criteria."} />
+        <div className="mt-9 grid gap-5 md:grid-cols-2">
+          <article className="rounded-xl border border-[var(--border)] bg-white p-7 sm:p-9">
+            <p className="text-xs font-bold tracking-[0.18em] text-[#1b4b96]">01 / OEM</p>
+            <h2 className="mt-3 font-display text-2xl font-bold">{zh ? "按客户规格制造" : "Manufacture to your specification"}</h2>
+            <p className="mt-3 text-sm leading-7 text-[var(--dim)]">{zh ? "客户提供已定义的产品方案、图纸或技术要求，双方确认可制造性、检验标准与交付边界后推进生产。" : "You provide a defined product design, drawings or technical specification. Manufacturing feasibility, inspection criteria and delivery scope are reviewed before production."}</p>
+            <ul className="mt-6 space-y-3 text-sm text-[var(--text)]">{(zh ? ["客户主导产品定义与关键规格", "共同评审制造可行性和质量要求", "按确认版本组织生产与检验"] : ["Customer-led product definition and key specifications", "Joint manufacturing feasibility and quality review", "Production and inspection against the approved revision"]).map((v) => <li key={v} className="flex gap-3"><span className="text-[#12a5bd]">✓</span>{v}</li>)}</ul>
+          </article>
+          <article className="rounded-xl border border-[var(--border)] bg-white p-7 sm:p-9">
+            <p className="text-xs font-bold tracking-[0.18em] text-[#1b4b96]">02 / ODM</p>
+            <h2 className="mt-3 font-display text-2xl font-bold">{zh ? "共同定义与开发方案" : "Co-develop the battery solution"}</h2>
+            <p className="mt-3 text-sm leading-7 text-[var(--dim)]">{zh ? "客户提供设备与应用需求，双方共同梳理技术约束、评估方案并逐步确认设计输入和验证要求。" : "You bring the equipment and application requirements. Both teams clarify constraints, evaluate concepts and agree design inputs and validation requirements."}</p>
+            <ul className="mt-6 space-y-3 text-sm text-[var(--text)]">{(zh ? ["从工况和安装约束开始梳理", "共同评估电气、结构与控制接口", "按阶段评审样品与设计变更"] : ["Start from operating conditions and installation constraints", "Review electrical, mechanical and control interfaces together", "Review samples and design changes by project stage"]).map((v) => <li key={v} className="flex gap-3"><span className="text-[#12a5bd]">✓</span>{v}</li>)}</ul>
+          </article>
+        </div>
+      </section>
+
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHead kicker={zh ? "定制评估范围" : "ENGINEERING SCOPE"} title={zh ? "把关键接口与技术约束提前确认" : "Resolve the critical interfaces early"} sub={zh ? "以下是项目评估维度，不代表所有配置均可直接实现；最终方案以技术评审结果为准。" : "These are project review dimensions, not a promise that every configuration is feasible. Final scope follows engineering review."} />
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {capabilities.map((item) => <article key={item.n} className="rounded-lg border border-[var(--border)] bg-[#f7f9fc] p-6"><p className="font-display text-sm font-bold tracking-[0.16em] text-[#1b4b96]">{item.n}</p><h3 className="mt-4 font-display text-lg font-bold">{item.title}</h3><p className="mt-3 text-sm leading-7 text-[var(--dim)]">{item.text}</p></article>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <SectionHead kicker={zh ? "项目流程" : "PROJECT WORKFLOW"} title={zh ? "从需求输入到量产交付，分阶段确认" : "A staged path from requirements to production"} />
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {stages.map((stage, i) => <article key={stage.title} className="relative rounded-lg border border-[var(--border)] bg-white p-5"><p className="font-display text-3xl font-bold text-[#1b4b96]/25">0{i + 1}</p><h3 className="mt-4 font-display text-base font-bold">{stage.title}</h3><p className="mt-2 text-sm leading-6 text-[var(--dim)]">{stage.text}</p></article>)}
+        </div>
+      </section>
+
+      <section className="bg-[var(--ink)] py-16 text-white sm:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr]">
+          <div><SectionHead dark kicker={zh ? "准备项目资料" : "PREPARE YOUR PROJECT BRIEF"} title={zh ? "提供这些信息，能让第一次技术沟通更高效" : "Bring the right inputs to your first engineering discussion"} sub={zh ? "不需要一次准备齐全。先提供已有资料，我们会一起识别缺失信息。" : "You do not need every item ready. Share what you have and use the first discussion to identify gaps."} /></div>
+          <div className="grid gap-3 sm:grid-cols-2">{inputs.map((item, i) => <div key={item} className="flex gap-3 rounded-lg border border-white/15 bg-white/[0.05] p-4"><span className="font-display text-sm font-bold text-[#70d8e6]">0{i + 1}</span><p className="text-sm leading-6 text-white/80">{item}</p></div>)}</div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-5"><div><SectionHead kicker={zh ? "相关产品" : "RELATED PRODUCTS"} title={zh ? "从现有产品了解我们的系统方向" : "Explore existing battery platforms"} /></div><button type="button" onClick={() => go("products")} className="text-sm font-bold text-[#1b4b96] hover:underline">{zh ? "查看全部产品" : "View all products"} ↗</button></div>
+        <div className="mt-9 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">{products.map((product) => <ProductCard key={product.id} t={t} lang={lang} product={product} open={openProduct} compact />)}</div>
+      </section>
+
+      <section className="bg-[#f2f5f9] py-16 sm:py-20">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6"><SectionHead kicker="FAQ" title={zh ? "OEM / ODM 合作常见问题" : "OEM / ODM project FAQs"} /><div className="mt-8 grid gap-3 md:grid-cols-2">{faqs.map(([q, a]) => <details key={q} className="rounded-lg border border-[var(--border)] bg-white p-5"><summary className="cursor-pointer font-semibold">{q}</summary><p className="mt-3 text-sm leading-7 text-[var(--dim)]">{a}</p></details>)}</div></div>
+      </section>
+      <QuoteCta t={t} copy={pageCopy(lang)} go={go} />
+    </main>
+  );
+}
+
 /* ---------- products ---------- */
 function ProductsPage({ t, lang, initialCategory, openProduct }: {
   t: Strings; lang: LangCode; initialCategory: CatKey | "all"; openProduct: (id: string) => void;
 }) {
   const [cat, setCat] = useState<CatKey | "all">(initialCategory);
   const [query, setQuery] = useState("");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const zh = lang.startsWith("zh");
   const q = query.trim().toLowerCase();
   const shown = PRODUCTS.filter((p) => {
     if (cat !== "all" && p.category !== cat) return false;
@@ -801,7 +916,7 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
       table.title?.en ?? "", table.title?.zh ?? "",
       ...table.columns.flatMap((column) => [column.en, column.zh]),
       ...table.rows.flatMap((row) => row.map((cell) =>
-        typeof cell === "string" ? cell : `${cell.en} ${cell.zh}`)),
+        typeof cell === "string" ? cell : cell.en + " " + cell.zh)),
     ]);
     const features = (p.features ?? []).flatMap((f) => [f.en, f.zh]);
     return [
@@ -809,10 +924,23 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
       ...features, ...specifications,
     ].some((value) => value.toLowerCase().includes(q));
   });
+  const selectedProducts = PRODUCTS.filter((p) => selectedIds.includes(p.id));
+  const toggleCompare = (id: string) => {
+    setSelectedIds((current) => current.includes(id)
+      ? current.filter((value) => value !== id)
+      : current.length < 3 ? [...current, id] : current);
+    setCompareOpen(false);
+  };
   const chip = (active: boolean) =>
-    `rounded-[6px] border px-4 py-2 text-sm font-semibold transition ${active
+    "rounded-[6px] border px-4 py-2 text-sm font-semibold transition " +
+    (active
       ? "border-[var(--ink)] bg-[var(--ink)] text-white"
-      : "border-[var(--border)] bg-white text-[var(--text)] hover:border-[var(--ink)]/40"}`;
+      : "border-[var(--border)] bg-white text-[var(--text)] hover:border-[var(--ink)]/40");
+  const compareSpecs = (product: Product) => product.specTables
+    .flatMap((table) => table.rows.map((row) => row.map((cell) =>
+      typeof cell === "string" ? cell : bi(cell, lang)).join(" / ")))
+    .filter(Boolean)
+    .slice(0, 8);
   return (
     <main>
       <PageHead kicker={t.products} title={t.productsTitle} sub={t.productsSub} />
@@ -828,19 +956,66 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
             <button key={c} type="button" className={chip(cat === c)} onClick={() => setCat(c)}>{t[c]}</button>
           ))}
         </div>
-        <p className="mt-6 text-sm text-[var(--dim)]" role="status">
-          {shown.length} {t.products}
-        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-[var(--dim)]" role="status">{shown.length} {t.products}</p>
+          <p className="text-xs font-semibold text-[var(--dim)]">{zh ? "最多选择 3 款产品进行参数对比" : "Select up to 3 products to compare"}</p>
+        </div>
         {shown.length === 0 ? (
           <p className="mt-10 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-10 text-center text-[var(--dim)]">{t.noProducts}</p>
         ) : (
-          <div className="mt-9 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
-            {shown.map((p, i) => (
-              <Reveal key={p.id} delay={(i % 3) * 70}>
-                <ProductCard t={t} lang={lang} product={p} open={openProduct} />
-              </Reveal>
-            ))}
+          <div className="mt-9 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+            {shown.map((p, i) => {
+              const checked = selectedIds.includes(p.id);
+              const limitReached = selectedIds.length >= 3 && !checked;
+              return (
+                <Reveal key={p.id} delay={(i % 3) * 70}>
+                  <div className="h-full">
+                    <ProductCard t={t} lang={lang} product={p} open={openProduct} />
+                    <button type="button" aria-pressed={checked} disabled={limitReached}
+                      onClick={() => toggleCompare(p.id)}
+                      className={"mt-4 inline-flex items-center gap-2 rounded-[6px] border px-3.5 py-2 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40 " + (checked ? "border-[#1b4b96] bg-[#eaf0f8] text-[#1b4b96]" : "border-[var(--border)] bg-white text-[var(--dim)] hover:border-[#1b4b96] hover:text-[#1b4b96]")}>
+                      <span className={"grid h-4 w-4 place-items-center rounded border text-[10px] " + (checked ? "border-[#1b4b96] bg-[#1b4b96] text-white" : "border-current")}>{checked ? "✓" : ""}</span>
+                      {checked ? (zh ? "已加入对比" : "Added to compare") : (zh ? "加入参数对比" : "Add to compare")}
+                    </button>
+                  </div>
+                </Reveal>
+              );
+            })}
           </div>
+        )}
+
+        {selectedProducts.length > 0 && (
+          <section className="mt-12 overflow-hidden rounded-xl border border-[var(--border)] bg-white" aria-label={zh ? "产品对比" : "Product comparison"}>
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] bg-[#f5f7fa] px-5 py-4 sm:px-6">
+              <div>
+                <h2 className="font-display text-lg font-bold">{zh ? "产品对比清单" : "Comparison list"} <span className="text-sm font-semibold text-[var(--dim)]">({selectedProducts.length}/3)</span></h2>
+                <p className="mt-1 text-xs text-[var(--dim)]">{zh ? "可跨分类选择，最多对比三款产品。" : "Choose across categories; compare up to three products."}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" disabled={selectedProducts.length < 2} onClick={() => setCompareOpen((value) => !value)}
+                  className="rounded-[6px] bg-[var(--ink)] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1b4b96] disabled:cursor-not-allowed disabled:opacity-40">
+                  {compareOpen ? (zh ? "收起对比" : "Hide comparison") : (zh ? "开始对比" : "Compare selected")}
+                </button>
+                <button type="button" onClick={() => { setSelectedIds([]); setCompareOpen(false); }}
+                  className="rounded-[6px] border border-[var(--border)] px-4 py-2.5 text-sm font-bold text-[var(--dim)] hover:border-[var(--ink)]/40">
+                  {zh ? "清空" : "Clear"}
+                </button>
+              </div>
+            </div>
+            {compareOpen && selectedProducts.length >= 2 && (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[720px] border-collapse text-start text-sm">
+                  <thead><tr className="bg-[var(--ink)] text-white"><th scope="col" className="w-40 px-5 py-4 text-start">{zh ? "对比项目" : "Compare"}</th>{selectedProducts.map((p) => <th key={p.id} scope="col" className="min-w-52 px-5 py-4 text-start">{bi(p.name, lang)}</th>)}</tr></thead>
+                  <tbody>
+                    <tr className="bg-white"><th scope="row" className="border-t border-[var(--border)] px-5 py-4 text-start">{zh ? "产品类别" : "Category"}</th>{selectedProducts.map((p) => <td key={p.id} className="border-t border-[var(--border)] px-5 py-4">{t[p.category]}</td>)}</tr>
+                    <tr className="bg-[#f7f9fc]"><th scope="row" className="border-t border-[var(--border)] px-5 py-4 text-start">{zh ? "主要规格" : "Headline"}</th>{selectedProducts.map((p) => <td key={p.id} className="border-t border-[var(--border)] px-5 py-4 font-bold text-[#1b4b96]">{p.headline}</td>)}</tr>
+                    <tr className="bg-white"><th scope="row" className="border-t border-[var(--border)] px-5 py-4 text-start align-top">{zh ? "关键特性" : "Key features"}</th>{selectedProducts.map((p) => <td key={p.id} className="border-t border-[var(--border)] px-5 py-4 align-top"><ul className="space-y-2">{(p.features ?? []).slice(0, 5).map((feature, i) => <li key={i}>{bi(feature, lang)}</li>)}</ul></td>)}</tr>
+                    <tr className="bg-[#f7f9fc]"><th scope="row" className="border-t border-[var(--border)] px-5 py-4 text-start align-top">{zh ? "规格参数" : "Specifications"}</th>{selectedProducts.map((p) => <td key={p.id} className="border-t border-[var(--border)] px-5 py-4 align-top"><ul className="space-y-2">{compareSpecs(p).map((spec, i) => <li key={i}>{spec}</li>)}</ul><button type="button" onClick={() => openProduct(p.id)} className="mt-4 text-xs font-bold text-[#1b4b96] hover:underline">{zh ? "查看完整参数" : "View full specifications"} ↗</button></td>)}</tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         )}
       </section>
     </main>
@@ -1381,7 +1556,7 @@ function Footer({ t, lang, go, goAdmin }: {
             <p className="mt-3 text-sm text-white/50">{SLOGAN}</p>
           </div>
           <nav aria-label="Footer" className="space-y-2.5 text-sm font-semibold">
-            {([[t.home, "home"], [t.about, "about"], [t.products, "products"], [t.solutions, "solutions"],
+            {([[t.home, "home"], [t.about, "about"], [t.products, "products"], [lang.startsWith("zh") ? "OEM / ODM 定制" : "OEM / ODM", "oem-odm"], [t.solutions, "solutions"],
                [t.manufacturing, "manufacturing"], [t.cases, "cases"], [t.resources, "resources"], [t.contact, "contact"]] as [string, Page][]).map(([label, p]) => (
               <p key={p}><button type="button" onClick={() => go(p)} className="text-white/75 transition hover:text-white">{label}</button></p>
             ))}
@@ -1810,7 +1985,7 @@ export function App() {
     : view.kind === "admin" ? "other"
     : view.kind;
   const pageLabel: Record<Page, string> = {
-    home: t.home, about: t.about, products: t.products, solutions: t.solutions,
+    home: t.home, about: t.about, products: t.products, "oem-odm": lang.startsWith("zh") ? "OEM / ODM 定制" : "OEM / ODM", solutions: t.solutions,
     manufacturing: t.manufacturing, cases: t.cases, resources: t.resources, contact: t.contact,
   };
   useEffect(() => {
@@ -1825,6 +2000,7 @@ export function App() {
       home: "Universal Aerial Power manufactures custom lithium battery packs and energy storage systems for industrial, mobility and renewable energy applications.",
       about: "Learn about Universal Aerial Power, our battery engineering capabilities, manufacturing facilities, quality systems and certifications.",
       products: "Explore custom lithium battery packs, energy storage cabinets and battery solutions from Universal Aerial Power.",
+      "oem-odm": "Discuss OEM and ODM battery pack projects with Universal Aerial Power. Review electrical, mechanical, BMS and system integration requirements.",
       solutions: "Discover battery and energy storage solutions for commercial and industrial storage, solar charging, mobility and off-grid applications.",
       manufacturing: "Explore Universal Aerial Power manufacturing processes, testing capabilities, quality control and battery production facilities.",
       cases: "Review energy storage and battery application projects delivered by Universal Aerial Power.",
@@ -1859,6 +2035,8 @@ export function App() {
         <AboutPage t={t} lang={lang} copy={copy} go={go} goProducts={goProducts} />
       ) : view.kind === "products" ? (
         <ProductsPage key={productCategory} t={t} lang={lang} initialCategory={productCategory} openProduct={openProduct} />
+       ) : view.kind === "oem-odm" ? (
+        <OemOdmPage t={t} lang={lang} go={go} openProduct={openProduct} />
       ) : view.kind === "solutions" ? (
         <SolutionsPage t={t} lang={lang} copy={copy} />
       ) : view.kind === "manufacturing" ? (
@@ -1873,7 +2051,7 @@ export function App() {
         <HomePage t={t} lang={lang} copy={copy} go={go} openProduct={openProduct} />
       )}
       <Footer t={t} lang={lang} go={go} goAdmin={() => setView({ kind: "admin" })} />
-      {(view.kind === "home" || view.kind === "products" || view.kind === "product") && showStickyCta && (
+      {(view.kind === "home" || view.kind === "products" || view.kind === "oem-odm" || view.kind === "product") && showStickyCta && (
         <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-safe sm:hidden">
           <button type="button" onClick={() => go("contact")}
             className="mb-3 flex w-full items-center justify-center gap-2 rounded-[6px] bg-[var(--ink)] py-3.5 text-base font-bold text-white">
