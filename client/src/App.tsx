@@ -528,7 +528,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
     <button type="button" onClick={onClick} className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">{label}</button>
   );
   return (
-    <main>
+    <main className="page-home">
       <HomeHero t={t} lang={lang} go={go} openProduct={openProduct} />
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
@@ -675,7 +675,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
   const lineCategories: CatKey[][] = [["catPower", "catSmall"], ["catCommercial", "catResidential", "catMobile"]];
   const lineHeroIds = ["vehicle-lfp-pack", "ess-261-liquid-cooled"];
   return (
-    <main>
+    <main className="page-about">
       {/* opening: full-width factory photo with a spacious intro card
           floating on the right (moved here from the home page) */}
       <section className="relative overflow-hidden bg-[var(--ink)]">
@@ -932,7 +932,7 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
       ? "border-[var(--ink)] bg-[var(--ink)] text-white"
       : "border-[var(--border)] bg-white text-[var(--text)] hover:border-[var(--ink)]/40"}`;
   return (
-    <main>
+    <main className="page-products">
       <PageHead kicker={t.products} title={t.productsTitle} sub={t.productsSub} />
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="mb-5 max-w-md">
@@ -973,7 +973,7 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
   const [imgIdx, setImgIdx] = useState(0);
   if (!product) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 page-product-detail">
         <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
           <span className="rotate-180 rtl:rotate-0">{I.arrow}</span>{t.backToProducts}
         </button>
@@ -986,7 +986,7 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
   const images = [product.image, ...(product.gallery ?? [])];
   const current = images[Math.min(imgIdx, images.length - 1)] ?? product.image;
   return (
-    <main>
+    <main className="page-product-detail">
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
           <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
@@ -1061,7 +1061,7 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
 /* ---------- solutions ---------- */
 function SolutionsPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCopy }) {
   return (
-    <main>
+    <main className="page-solutions">
       <PageHead kicker={t.solutions} title={t.solutionsTitle} sub={t.solutionsSub} />
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <SectionHead index="01" kicker={t.applications} title={t.applicationsTitle} />
@@ -1126,7 +1126,7 @@ const PROCESS_PHOTOS: [string, number][] = [
 
 function ManufacturingPage({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p: Page) => void }) {
   return (
-    <main>
+    <main className="page-manufacturing">
       <PageHead kicker={t.manufacturing} title={t.manufacturingTitle} sub={t.manufacturingSub} />
 
       {/* 01 production capacity */}
@@ -1239,7 +1239,7 @@ function ManufacturingPage({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p
    partner / group projects keep their label above the title ---------- */
 function CasesPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCopy }) {
   return (
-    <main>
+    <main className="page-cases">
       <PageHead kicker={t.cases} title={t.cases} sub={copy.casesIntro} />
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <div className="grid gap-x-6 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
@@ -1289,7 +1289,7 @@ function ResourcesPage({ t, lang, openArticle }: { t: Strings; lang: LangCode; o
   const fmt = (iso: string) =>
     new Intl.DateTimeFormat(lang, { year: "numeric", month: "short", day: "numeric" }).format(new Date(iso));
   return (
-    <main>
+    <main className="page-resources">
       <PageHead kicker={t.resources} title={t.resourcesTitle} sub={t.resourcesSub} />
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         {articles.isPending ? (
@@ -1555,7 +1555,7 @@ function ArticleView({ t, lang, id, back, goContact }: {
   const fmt = (iso: string) =>
     new Intl.DateTimeFormat(lang, { year: "numeric", month: "long", day: "numeric" }).format(new Date(iso));
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+    <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16 page-article">
       <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
         <span className="rotate-180 rtl:rotate-0">{I.arrow}</span>{t.backResources}
       </button>

@@ -257,3 +257,202 @@ footer a:hover { opacity: .82; }
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* ---------- second visual pass: page-specific presentation ---------- */
+/* Explicit page scopes keep this layer predictable and leave page behaviour untouched. */
+.page-about > section,
+.page-solutions > section,
+.page-manufacturing > section,
+.page-cases > section,
+.page-resources > section { scroll-margin-top: 6rem; }
+
+.page-about article > div:first-child {
+  border-radius: 14px;
+  background: linear-gradient(145deg, #f7f9fc, #edf2f8);
+}
+.page-about article img,
+.page-about figure img { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.page-about article:hover img,
+.page-about figure:hover img { transform: scale(1.03); }
+.page-about figure > div {
+  border-radius: 12px;
+  background: #edf2f8;
+  box-shadow: var(--shadow-soft);
+}
+.page-about dl > div { border-color: var(--border); }
+.page-about .rounded-md.bg-white {
+  border: 1px solid rgba(224, 230, 239, .9);
+  box-shadow: var(--shadow-card);
+}
+
+/* Product catalogue: consistent card rhythm, filters and result count. */
+.page-products > section { padding-top: clamp(2.5rem, 5vw, 4rem); }
+.page-products [role="group"][aria-label] button {
+  min-height: 2.65rem;
+  border-radius: 999px;
+  padding-inline: 1.1rem;
+}
+.page-products [role="status"] { font-weight: 600; }
+.page-products .grid > .reveal { min-width: 0; }
+.page-products button.group.block {
+  height: 100%; border-radius: 14px; padding: 0 0 1.25rem;
+  background: #fff; border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft); overflow: hidden;
+}
+.page-products button.group.block > span:first-child {
+  border-radius: 0; background: linear-gradient(145deg, #f7f9fc, #edf2f8);
+}
+.page-products button.group.block > span:first-child img {
+  padding: 1.5rem; transition: transform .45s ease;
+}
+.page-products button.group.block:hover > span:first-child img { transform: scale(1.055); }
+.page-products button.group.block > span:nth-child(2) { padding-inline: 1.25rem; }
+
+/* Product detail: unify the product visual and technical information. */
+.page-product-detail > section:first-of-type {
+  background: linear-gradient(180deg, #fff 0%, #f7f9fc 100%);
+}
+.page-product-detail > section:first-of-type > div > div > div:last-child {
+  border-radius: 16px; box-shadow: 0 18px 48px rgba(12, 30, 58, .09);
+}
+.page-product-detail > section:first-of-type img { transition: transform .35s ease; }
+.page-product-detail > section:first-of-type button[aria-label] { border-radius: 10px; }
+.page-product-detail h2 { letter-spacing: -.02em; }
+.page-product-detail .overflow-x-auto {
+  border-radius: 12px; box-shadow: var(--shadow-soft);
+}
+
+/* Solutions: distinct, elevated application modules. */
+.page-solutions article.group {
+  border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.page-solutions article.group:hover {
+  transform: translateY(-4px); border-color: rgba(36, 86, 166, .25);
+  box-shadow: var(--shadow-hover);
+}
+.page-solutions article.group > div:first-child {
+  background: linear-gradient(145deg, #f7f9fc, #edf2f8);
+}
+.page-solutions > section:nth-of-type(2) li { padding-block: .25rem; }
+.page-solutions > section:nth-of-type(2) > div > img {
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 18px 44px rgba(0,0,0,.18);
+}
+
+/* Manufacturing: photography and capability figures. */
+.page-manufacturing figure > div,
+.page-manufacturing img[class~="rounded-[6px]"] {
+  overflow: hidden; border-radius: 12px; background: #edf2f8;
+}
+.page-manufacturing figure img,
+.page-manufacturing section img { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.page-manufacturing figure:hover img { transform: scale(1.035); }
+.page-manufacturing dl > div { border-color: var(--border); }
+.page-manufacturing ol > li,
+.page-manufacturing ol > li > div { border-radius: 12px; }
+
+/* Case studies: make scale, configuration and project logic easy to scan. */
+.page-cases article.group {
+  border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.page-cases article.group:hover {
+  transform: translateY(-4px); border-color: rgba(36, 86, 166, .25);
+  box-shadow: var(--shadow-hover);
+}
+.page-cases article.group > div:first-child { background: #edf2f8; }
+.page-cases article.group dd { line-height: 1.7; }
+
+/* Resources and articles: stronger reading hierarchy and quieter separators. */
+.page-resources article {
+  border: 1px solid var(--border); border-radius: 14px; background: #fff;
+  padding: 1.5rem; box-shadow: var(--shadow-soft);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.page-resources article:hover {
+  transform: translateY(-3px); border-color: rgba(36, 86, 166, .25);
+  box-shadow: var(--shadow-card);
+}
+.page-article {
+  max-width: 54rem; padding-top: clamp(2.5rem, 6vw, 5rem);
+  padding-bottom: clamp(4rem, 8vw, 7rem);
+}
+.page-article article { border-top: 1px solid var(--border); padding-top: 2rem; }
+.page-article article > div { color: #34445c; line-height: 1.95; }
+.page-article article > div p { max-width: 70ch; }
+
+@media (max-width: 639px) {
+  .page-products button.group.block > span:nth-child(2) { padding-inline: 1rem; }
+  .page-resources article { padding: 1.15rem; }
+  .page-article { padding-inline: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-about *, .page-products *, .page-product-detail *,
+  .page-solutions *, .page-manufacturing *, .page-cases *, .page-resources * {
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* Home page finishing pass: preserve the existing section order and content. */
+.page-home > section { scroll-margin-top: 6rem; }
+.page-home > section:first-of-type > div > div > button.group.block,
+.page-home > section:nth-of-type(2) button.group.block,
+.page-home > section:nth-of-type(3) button.group.block {
+  border-radius: 14px;
+}
+.page-home > section:first-of-type > div > div > button.group.block:hover,
+.page-home > section:nth-of-type(2) button.group.block:hover,
+.page-home > section:nth-of-type(3) button.group.block:hover {
+  transform: translateY(-4px);
+}
+.page-home > section:nth-of-type(2) button.group.block > span:first-child,
+.page-home > section:nth-of-type(3) button.group.block > span:first-child {
+  border-radius: 12px;
+  background: #edf2f8;
+}
+.page-home > section:nth-of-type(2) button.group.block > span:first-child img,
+.page-home > section:nth-of-type(3) button.group.block > span:first-child img {
+  border-radius: 12px;
+}
+.page-home > section:nth-of-type(4) [class*="bg-white/[0.05]"] {
+  border: 1px solid rgba(255,255,255,.10);
+  transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.page-home > section:nth-of-type(4) [class*="bg-white/[0.05]"]:hover {
+  background: rgba(255,255,255,.09);
+  border-color: rgba(255,255,255,.2);
+  transform: translateY(-3px);
+}
+.page-home > section:nth-of-type(5) button.group {
+  border-radius: 14px;
+  border-color: var(--border);
+  box-shadow: var(--shadow-soft);
+}
+.page-home > section:nth-of-type(5) button.group:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+.page-home details {
+  border-radius: 12px;
+  border-color: var(--border);
+  box-shadow: 0 4px 16px rgba(15,35,65,.035);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.page-home details[open] {
+  border-color: rgba(36,86,166,.32);
+  box-shadow: var(--shadow-soft);
+}
+.page-home details summary { line-height: 1.55; }
+.page-home details summary::marker { color: var(--accent); }
+@media (max-width: 639px) {
+  .page-home > section { padding-block: 3.25rem; }
+  .page-home > section:nth-of-type(2) button.group.block > span:first-child img,
+  .page-home > section:nth-of-type(3) button.group.block > span:first-child img {
+    border-radius: 10px;
+  }
+}
