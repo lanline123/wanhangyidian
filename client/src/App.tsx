@@ -12,8 +12,6 @@ import {
   CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, SLOGAN, bi, pageCopy,
   type BiText, type CatKey, type PageCopy, type Product, type SpecTable,
 } from "./content";
-import slideEssImg from "./assets/hero/slide-ess-solar-farm.jpg";
-import slideResidentialImg from "./assets/hero/slide-residential-solar.jpg";
 import bmsEnclosureImg from "./assets/bms-enclosure.jpg";
 import testingLabImg from "./assets/testing-lab.jpg";
 import logoImg from "./assets/logo.png";
@@ -344,252 +342,184 @@ function QuoteCta({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p: Page) =
 }
 
 /* ---------- home hero slideshow: add or remove slides here ---------- */
-const HERO_SLIDES = [
-  {
-    src: slideEssImg,
-    alt: "Aerial view of a solar farm and wind turbines with containerized battery energy storage systems",
-    position: "object-center",
-  },
-  {
-    src: slideResidentialImg,
-    alt: "Modern home with rooftop solar panels and wall-mounted residential battery storage at sunset",
-    position: "object-[40%_center] sm:object-center",
-  },
+const HOME_HERO_SLIDES: { productId: string; kicker: BiText; title: BiText; subtitle: BiText }[] = [
+  { productId: "vehicle-lfp-pack", kicker: { en: "POWER BATTERY PACK", zh: "动力电池 PACK" }, title: { en: "Battery systems engineered for mobility", zh: "面向移动设备的电池系统" }, subtitle: { en: "Vehicle LFP battery packs designed around your platform, operating conditions and integration requirements.", zh: "围绕整车平台、运行工况与集成要求，提供车用磷酸铁锂电池 PACK 方案。" } },
+  { productId: "residential-storage", kicker: { en: "RESIDENTIAL ENERGY STORAGE", zh: "户用储能电池" }, title: { en: "Reliable energy storage for the home", zh: "为家庭能源提供可靠储备" }, subtitle: { en: "Wall-mounted and floor-standing 5 / 10 / 16 kWh battery systems for residential solar and backup power.", zh: "覆盖 5 / 10 / 16 kWh 壁挂与落地产品，适配户用光伏与家庭备电场景。" } },
+  { productId: "ess-261-liquid-cooled", kicker: { en: "COMMERCIAL & INDUSTRIAL STORAGE", zh: "工商业储能系统" }, title: { en: "Storage solutions built for demanding sites", zh: "面向复杂工商业场景的储能方案" }, subtitle: { en: "Explore the 261 kWh liquid-cooled system and integrated battery solutions for commercial and industrial projects.", zh: "了解 261 kWh 液冷储能系统及面向工商业项目的电池系统方案。" } },
 ];
 
-/* Crossfading hero background: auto-advances every 5s, pauses on hover or
-   keyboard focus, and never auto-plays under prefers-reduced-motion.
-   The title / subtitle / quote CTA render as children above the slides. */
-function HeroSlideshow({ children }: { children: ReactNode }) {
+function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go: (p: Page) => void; openProduct: (id: string) => void }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-
+  const zh = lang.startsWith("zh");
+  const slide = HOME_HERO_SLIDES[index];
+  const product = PRODUCTS.find((p) => p.id === slide.productId);
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(media.matches);
+    const onChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
   }, []);
-
   useEffect(() => {
-    if (paused || reducedMotion || HERO_SLIDES.length < 2) return;
-    const id = window.setInterval(
-      () => setIndex((i) => (i + 1) % HERO_SLIDES.length),
-      5000,
-    );
-    return () => window.clearInterval(id);
-  }, [paused, reducedMotion, index]);
-
+    if (paused || reducedMotion) return;
+    const timer = window.setInterval(() => setIndex((current) => (current + 1) % HOME_HERO_SLIDES.length), 6500);
+    return () => window.clearInterval(timer);
+  }, [paused, reducedMotion]);
+  if (!product) return null;
   return (
-    <section
-      className="relative overflow-hidden bg-[var(--ink)] text-white"
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Universal Aerial Power"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+    <section className="relative isolate overflow-hidden bg-[var(--ink)] text-white" role="region"
+      aria-roledescription="carousel" aria-label={zh ? "万航益电核心电池产品" : "Universal Aerial Power battery solutions"}
+      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-    >
-      {HERO_SLIDES.map((slide, i) => (
-        <img
-          key={slide.src}
-          src={slide.src}
-          alt={i === index ? slide.alt : ""}
-          aria-hidden={i !== index}
-          fetchPriority={i === 0 ? "high" : "auto"}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 motion-reduce:transition-none ${slide.position} ${i === index ? "opacity-100" : "opacity-0"}`}
-        />
-      ))}
-      <div className="absolute inset-0 bg-gradient-to-r from-[var(--ink)]/88 via-[var(--ink)]/58 to-[var(--ink)]/30 rtl:bg-gradient-to-l sm:via-[var(--ink)]/42 sm:to-[var(--ink)]/5" />
-      {children}
-      {HERO_SLIDES.length > 1 && (
-        <div className="absolute inset-x-0 bottom-5 z-10 sm:bottom-7">
-          <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 sm:px-6">
-            {HERO_SLIDES.map((slide, i) => (
-              <button
-                key={slide.src}
-                type="button"
-                onClick={() => setIndex(i)}
-                aria-label={`Slide ${i + 1} of ${HERO_SLIDES.length}`}
-                aria-current={i === index}
-                className="flex h-6 items-center"
-              >
-                <span
-                  className={`block h-[3px] rounded-full transition-all duration-500 motion-reduce:transition-none ${i === index ? "w-10 bg-white" : "w-6 bg-white/40 hover:bg-white/70"}`}
-                />
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}>
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_48%,rgba(18,165,189,0.24),transparent_42%),linear-gradient(115deg,#07172e_0%,#102b50_62%,#163e67_100%)]" />
+      <div className="relative mx-auto grid min-h-[620px] max-w-7xl items-center gap-8 px-4 pb-20 pt-16 sm:px-6 sm:pb-24 lg:min-h-[650px] lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:pt-20">
+        <div className="relative z-10 max-w-2xl">
+          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#6bd3e2]"><span className="h-px w-8 bg-[#6bd3e2]" />{bi(slide.kicker, lang)}</p>
+          <p className="mt-7 text-sm font-semibold tracking-wide text-white/65">UNIVERSAL AERIAL POWER</p>
+          <h1 className="mt-4 max-w-[13ch] font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.65rem]">{bi(slide.title, lang)}</h1>
+          <p className="mt-6 max-w-xl text-base leading-8 text-white/75 sm:text-lg">{bi(slide.subtitle, lang)}</p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <button type="button" onClick={() => openProduct(product.id)} className="rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] transition hover:bg-[#b8edf2]">{zh ? "查看产品规格" : "Explore this product"}</button>
+            <button type="button" onClick={() => go("contact")} className="rounded-md border border-white/35 px-6 py-3.5 text-sm font-bold text-white transition hover:border-white hover:bg-white/10">{t.getQuote}</button>
+          </div>
+          <p className="mt-8 text-sm font-semibold text-white/65"><span className="text-white">{product.headline}</span><span className="mx-2 text-white/30">·</span>{zh ? "查看技术参数与定制选项" : "Technical specifications and customization"}</p>
+        </div>
+        <div className="relative flex min-h-[300px] items-center justify-center sm:min-h-[390px] lg:min-h-[470px]">
+          <div className="absolute inset-4 rounded-full bg-[#38b8d0]/10 blur-3xl" />
+          <div className="relative flex h-[300px] w-full items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] p-5 shadow-2xl shadow-black/20 backdrop-blur-sm sm:h-[390px] lg:h-[450px]">
+            <img key={product.id} src={product.image.src} alt={bi(product.image.alt, lang)} fetchPriority="high" className="max-h-full w-full object-contain drop-shadow-[0_24px_32px_rgba(0,0,0,0.32)]" />
+            <div className="absolute bottom-4 left-4 rounded-md border border-white/15 bg-[#07172e]/75 px-4 py-2 text-xs font-semibold tracking-wide text-white/85 backdrop-blur">{bi(product.name, lang)}</div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute inset-x-0 bottom-5 z-20">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-2" role="group" aria-label={zh ? "选择首页主视觉" : "Choose featured product"}>
+            {HOME_HERO_SLIDES.map((item, i) => (
+              <button key={item.productId} type="button" onClick={() => setIndex(i)} aria-label={(zh ? "第" : "Slide ") + (i + 1) + (zh ? "张" : "")} aria-current={i === index} className="flex h-8 items-center">
+                <span className={"block h-[3px] rounded-full transition-all " + (i === index ? "w-10 bg-white" : "w-6 bg-white/35 hover:bg-white/70")} />
               </button>
             ))}
           </div>
+          <span className="text-xs font-semibold tracking-[0.16em] text-white/55">0{index + 1} <span className="mx-1">/</span> 0{HOME_HERO_SLIDES.length}</span>
         </div>
-      )}
+      </div>
     </section>
   );
 }
 
-/* ---------- home: entry page only — hero, featured products, application
-   entries, five-step delivery, two case cards, quote CTA. Detail lives on
-   the inner pages (About / Solutions / Manufacturing / Cases). ---------- */
-function HomePage({ t, lang, copy, go, openProduct }: {
-  t: Strings; lang: LangCode; copy: PageCopy;
-  go: (p: Page) => void; openProduct: (id: string) => void;
-}) {
-  const featured = PRODUCTS.filter((p) => p.featured);
-  const homeAreas = [0, 2, 3, 8, 5, 9].map((i) => AREAS[i]).filter(Boolean) as typeof AREAS;
-  /* data center + textile plant: real site photos that do not repeat the
-     PV-storage-charging application photo above on the same page */
+function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCode; copy: PageCopy; go: (p: Page) => void; openProduct: (id: string) => void }) {
+  const zh = lang.startsWith("zh");
+  const featuredIds = ["vehicle-lfp-pack", "autonomous-tractor-battery", "residential-storage", "ess-261-liquid-cooled"];
+  const featured = featuredIds.map((id) => PRODUCTS.find((p) => p.id === id)).filter((p): p is Product => Boolean(p));
+  const powerLead = PRODUCTS.find((p) => p.id === "vehicle-lfp-pack");
+  const storageLead = PRODUCTS.find((p) => p.id === "residential-storage");
   const homeCases = [CASES[1], CASES[3]].filter(Boolean) as typeof CASES;
-  /* Hero title sized from its estimated rendered width (CJK glyph = 1em,
-     Latin ≈ 0.52em) so it stays on one line from phone to desktop in every
-     language; only the longest titles on small screens wrap, balanced. */
-  const titleEm = [...t.heroTitle].reduce(
-    (sum, ch) => sum + (/[ᄀ-ᇿ⺀-鿿가-힯豈-﫿＀-￯]/.test(ch) ? 1 : ch === " " ? 0.3 : 0.52),
-    0,
-  );
-  const titleSize = `clamp(1.3125rem, min(${(88 / titleEm).toFixed(2)}vw, ${Math.floor(1170 / titleEm)}px), 3rem)`;
+  const homeAreaLinks = [
+    { areaIndex: 0, productId: "autonomous-tractor-battery" },
+    { areaIndex: 2, productId: "vehicle-lfp-pack" },
+    { areaIndex: 9, productId: "residential-storage" },
+    { areaIndex: 8, productId: "pv-storage-charging-unit" },
+    { areaIndex: 1, productId: "laser-mower-battery" },
+    { areaIndex: 5, productId: "parking-start-battery" },
+  ];
   const sectionLink = (label: string, onClick: () => void) => (
-    <button type="button" onClick={onClick}
-      className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">
-      {label}
-    </button>
+    <button type="button" onClick={onClick} className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">{label} <span aria-hidden="true">↗</span></button>
   );
   return (
     <main>
-      {/* hero slideshow: title + one-line positioning + quote CTA only, so
-          the photos breathe; key figures and qualifications sit below */}
-      <HeroSlideshow>
-        <div className="relative mx-auto flex min-h-[30rem] max-w-7xl flex-col justify-center px-4 py-24 sm:min-h-[36rem] sm:px-6 sm:py-32">
-          <Reveal>
-            <h1 className="font-display font-bold leading-[1.12] tracking-tight [text-wrap:balance]"
-              style={{ fontSize: titleSize }}>
-              {t.heroTitle}
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">{t.heroSub}</p>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={() => go("contact")}
-                className="inline-flex items-center gap-2 rounded-[6px] bg-white px-7 py-3.5 text-base font-bold text-[var(--ink)] transition hover:bg-[var(--volt)]">
-                {t.getQuote}
-              </button>
-            </div>
-          </Reveal>
-        </div>
-      </HeroSlideshow>
-
-      {/* key figures + qualifications: one ruled strip below the hero image */}
-      <section className="bg-white">
+      <HomeHero t={t} lang={lang} go={go} openProduct={openProduct} />
+      <section className="border-b border-[var(--border)] bg-white">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          <Reveal>
-            <dl className="grid grid-cols-2 lg:grid-cols-4">
-              {copy.homeFigures.map(([value, label], i) => (
-                <div key={label} className={`py-1 pe-5 ${i >= 2 ? "max-lg:mt-5" : ""}`}>
-                  <dd className="tnum font-display text-2xl font-bold text-[var(--ink)] sm:text-[28px]">{value}</dd>
-                  <dt className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--dim)]">{label}</dt>
-                </div>
-              ))}
-            </dl>
-            {/* one-line qualification badges; detail on the Manufacturing page */}
-            <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-4 text-[13px] font-semibold text-[var(--dim)]">
-              <span className="tnum">{copy.aboutCerts.map((c) => c.name).join("  ·  ")}</span>
-              <button type="button" onClick={() => go("manufacturing")}
-                className="font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">
-                {copy.viewManufacturing}
-              </button>
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* featured products */}
-      <section className="bg-white py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="min-w-64 flex-1">
-              <SectionHead title={t.featuredProducts} />
-            </div>
-            <Reveal delay={80}>{sectionLink(copy.viewAllProducts, () => go("products"))}</Reveal>
-          </div>
-          <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
-            {featured.map((p, i) => (
-              <Reveal key={p.id} delay={(i % 4) * 70}>
-                <ProductCard t={t} lang={lang} product={p} open={openProduct} compact />
-              </Reveal>
-            ))}
+          <dl className="grid grid-cols-2 gap-y-6 lg:grid-cols-4 lg:gap-y-0">
+            {copy.homeFigures.map(([value, label]) => <div key={label} className="border-s-[3px] border-[#12a5bd] ps-4 sm:ps-6"><dd className="tnum font-display text-2xl font-bold text-[var(--ink)] sm:text-[30px]">{value}</dd><dt className="mt-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">{label}</dt></div>)}
+          </dl>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--border)] pt-4 text-xs font-semibold text-[var(--dim)]">
+            <span>{copy.aboutCerts.map((c) => c.name).join("  ·  ")}</span>
+            <button type="button" onClick={() => go("manufacturing")} className="font-bold text-[#1b4b96] hover:underline">{copy.viewManufacturing} ↗</button>
           </div>
         </div>
       </section>
 
-      {/* application entries: image + title only, into Solutions for detail */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="min-w-64 flex-1">
-            <SectionHead index="02" kicker={t.applications} title={t.applicationsTitle} />
-          </div>
-          <Reveal delay={80}>{sectionLink(copy.viewAllApplications, () => go("solutions"))}</Reveal>
+        <div className="max-w-2xl">
+          <SectionHead index="01" kicker={zh ? "业务方向" : "WHAT WE BUILD"} title={zh ? "两大产品方向，一套工程交付能力" : "Two product lines. One engineering partner."} />
+          <p className="mt-4 text-sm leading-7 text-[var(--dim)]">{zh ? "从车用动力电池 PACK 到户用、工商业储能系统，围绕实际设备与项目需求提供电池系统设计、集成和制造。" : "From vehicle power battery PACKs to residential and commercial energy storage, we engineer and manufacture battery systems around real equipment and project requirements."}</p>
         </div>
-        <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {homeAreas.map((a, i) => (
-            <Reveal key={a.title.en} delay={(i % 3) * 70}>
-              <button type="button" onClick={() => go("solutions")} aria-label={`${bi(a.title, lang)} — ${t.solutions}`}
-                className="group block h-full w-full overflow-hidden rounded-[6px] bg-white text-start">
-                <span className="relative block aspect-[16/9] bg-[#edf1f6]">
-                  <img src={a.image.src} alt={bi(a.image.alt, lang)} loading="lazy"
-                    className="absolute inset-0 h-full w-full object-contain p-4" />
-                </span>
-                <span className="flex items-center justify-between gap-4 p-5 pt-4">
-                  <span className="font-display block text-lg font-bold leading-snug">{bi(a.title, lang)}</span>
-                </span>
-              </button>
-            </Reveal>
+        <div className="mt-9 grid gap-5 lg:grid-cols-2">
+          {[
+            { product: powerLead, number: "01", title: zh ? "动力电池 PACK" : "Power Battery PACK", desc: zh ? "车用、农机、物流车、低速车与特种设备动力系统。" : "Power systems for vehicles, agricultural machinery, logistics fleets, low-speed vehicles and special equipment.", tags: zh ? ["车用 LFP PACK", "农机电池", "工业设备电池"] : ["Vehicle LFP PACK", "Agricultural", "Industrial equipment"] },
+            { product: storageLead, number: "02", title: zh ? "储能电池系统" : "Energy Storage Systems", desc: zh ? "户用储能、工商业液冷储能、光储充及移动应急电源。" : "Residential storage, C&I liquid-cooled systems, PV-storage-charging and mobile backup power.", tags: zh ? ["户用储能", "工商业储能", "移动储能"] : ["Residential", "Commercial & industrial", "Mobile storage"] },
+          ].map((line) => line.product && (
+            <button key={line.number} type="button" onClick={() => go("products")} className="group grid min-h-[260px] overflow-hidden rounded-xl border border-[var(--border)] bg-white text-start transition hover:-translate-y-1 hover:shadow-xl sm:grid-cols-[0.9fr_1.1fr]">
+              <span className="relative flex min-h-[210px] items-center justify-center bg-[#edf2f8] p-5"><img src={line.product.image.src} alt={bi(line.product.image.alt, lang)} loading="lazy" className="max-h-[220px] w-full object-contain transition duration-500 group-hover:scale-[1.04]" /></span>
+              <span className="flex flex-col justify-center p-6 sm:p-7">
+                <span className="text-xs font-bold tracking-[0.18em] text-[#1b4b96]">{line.number} / {zh ? "核心业务" : "CORE BUSINESS"}</span>
+                <span className="mt-3 font-display text-2xl font-bold tracking-tight text-[var(--ink)]">{line.title}</span>
+                <span className="mt-3 text-sm leading-7 text-[var(--dim)]">{line.desc}</span>
+                <span className="mt-5 flex flex-wrap gap-2">{line.tags.map((tag) => <span key={tag} className="rounded-full bg-[#edf2f8] px-3 py-1.5 text-xs font-semibold text-[#28466e]">{tag}</span>)}</span>
+                <span className="mt-5 text-sm font-bold text-[#1b4b96]">{zh ? "浏览产品" : "Explore products"} ↗</span>
+              </span>
+            </button>
           ))}
         </div>
       </section>
 
-      {/* one-stop delivery, five steps in brief */}
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead index="02" kicker={zh ? "产品中心" : "PRODUCT PORTFOLIO"} title={zh ? "主推电池 PACK 与储能产品" : "Featured Battery PACKs & Storage"} /><p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--dim)]">{copy.homeFeaturedSub}</p></div>{sectionLink(copy.viewAllProducts, () => go("products"))}</div>
+          <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">{featured.map((product, i) => <Reveal key={product.id} delay={i * 60}><ProductCard t={t} lang={lang} product={product} open={openProduct} compact /></Reveal>)}</div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead index="03" kicker={t.applications} title={zh ? "从设备应用，找到对应电池方案" : "Start with your application"} /><p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--dim)]">{zh ? "按车辆、农机和储能场景进入对应产品，查看规格与定制选项。" : "Choose the equipment or energy application first, then open a relevant battery product to review specifications and customization options."}</p></div>{sectionLink(copy.viewAllApplications, () => go("solutions"))}</div>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {homeAreaLinks.map(({ areaIndex, productId }, i) => {
+            const area = AREAS[areaIndex]; const product = PRODUCTS.find((p) => p.id === productId);
+            if (!area || !product) return null;
+            return <Reveal key={productId} delay={(i % 3) * 60}><button type="button" onClick={() => openProduct(product.id)} className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-white text-start transition hover:-translate-y-1 hover:shadow-lg">
+              <span className="relative block aspect-[16/10] w-full overflow-hidden bg-[#edf2f8]"><img src={area.image.src} alt={bi(area.image.alt, lang)} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" /></span>
+              <span className="flex flex-1 flex-col p-5"><span className="font-display text-lg font-bold text-[var(--ink)]">{bi(area.title, lang)}</span><span className="mt-2 text-sm leading-6 text-[var(--dim)]">{bi(area.text, lang)}</span><span className="mt-auto pt-5 text-xs font-bold text-[#1b4b96]">{(zh ? "查看匹配产品：" : "Matched product: ") + bi(product.name, lang)} ↗</span></span>
+            </button></Reveal>;
+          })}
+        </div>
+      </section>
+
       <section className="bg-[var(--ink)] py-16 text-white sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SectionHead index="03" dark kicker={t.solutions} title={copy.homeProcessTitle} />
-          <ol className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
-            {copy.homeProcess.map((step, i) => (
-              <Reveal key={step.title} delay={i * 70}>
-                <li className="h-full">
-                  <p className="font-display mt-3 text-lg font-bold leading-snug">{step.title}</p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-white/65">{step.text}</p>
-                </li>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* two selected cases, small cards into the Cases page */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="min-w-64 flex-1">
-            <SectionHead index="04" kicker={t.cases} title={copy.homeCasesTitle} />
+        <div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
+          <div><SectionHead index="04" dark kicker="OEM / ODM" title={zh ? "按设备需求定制电池 PACK" : "Custom battery PACKs, built around your equipment"} />
+            <p className="mt-5 text-sm leading-7 text-white/70">{zh ? "提供从需求梳理、电芯与 BMS 选型、结构设计到样机验证和批量制造的工程协作。" : "Work with one engineering team from requirements and cell / BMS selection through mechanical design, prototype validation and production."}</p>
+            <button type="button" onClick={() => go("contact")} className="mt-7 rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] transition hover:bg-[#b8edf2]">{zh ? "提交定制需求" : "Submit your requirements"} ↗</button>
           </div>
-          <Reveal delay={80}>{sectionLink(copy.viewAllCases, () => go("cases"))}</Reveal>
-        </div>
-        <div className="mt-12 grid gap-x-6 gap-y-12 md:grid-cols-2">
-          {homeCases.map((c, i) => (
-            <Reveal key={c.title.en} delay={i * 70}>
-              <button type="button" onClick={() => go("cases")} aria-label={`${bi(c.title, lang)} — ${t.cases}`}
-                className="group block h-full w-full overflow-hidden rounded-[6px] bg-white text-start">
-                <span className="relative block aspect-[16/10] overflow-hidden bg-[#edf1f6]">
-                  <img src={c.image.src} alt={bi(c.image.alt, lang)} loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover" />
-                </span>
-                <span className="block p-6">
-                  <span className="font-display block text-lg font-bold leading-snug">{bi(c.title, lang)}</span>
-                  <span className="tnum font-display mt-2 block text-xl font-bold text-[#1b4b96]">{c.scale}</span>
-                </span>
-              </button>
-            </Reveal>
-          ))}
+          <div className="grid gap-3 sm:grid-cols-2">{copy.homeProcess.map((step, i) => <Reveal key={step.title} delay={i * 50}><div className="h-full rounded-lg border border-white/15 bg-white/[0.05] p-5"><span className="font-display text-sm font-bold tracking-[0.16em] text-[#70d8e6]">0{i + 1}</span><h3 className="mt-3 font-display text-lg font-bold">{step.title}</h3><p className="mt-2 text-sm leading-6 text-white/65">{step.text}</p></div></Reveal>)}</div>
+        </div></div>
+      </section>
+
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="flex flex-wrap items-end justify-between gap-5"><div className="max-w-2xl"><SectionHead index="05" kicker={zh ? "制造与质量" : "ENGINEERING & QUALITY"} title={zh ? "从设计、仿真到生产测试" : "Engineering through manufacturing and testing"} /><p className="mt-3 text-sm leading-7 text-[var(--dim)]">{copy.aboutMfgSub}</p></div>{sectionLink(copy.viewManufacturing, () => go("manufacturing"))}</div>
+          <div className="mt-9 grid gap-5 lg:grid-cols-[1.1fr_0.9fr]"><div className="grid grid-cols-2 gap-3">
+            {[{ src: processCellTestImg, label: zh ? "电芯检测" : "Cell testing" }, { src: processStackingImg, label: zh ? "模组堆叠" : "Module stacking" }, { src: processLaserImg, label: zh ? "激光焊接" : "Laser welding" }, { src: processChargeImg, label: zh ? "充放电测试" : "Charge / discharge testing" }].map((item) => <div key={item.label} className="overflow-hidden rounded-lg bg-[#edf2f8]"><img src={item.src} alt={item.label} loading="lazy" className="aspect-[4/3] w-full object-cover" /><p className="px-3 py-2.5 text-xs font-semibold text-[var(--dim)]">{item.label}</p></div>)}
+          </div><div className="flex flex-col justify-center rounded-xl bg-[#f2f5f9] p-6 sm:p-8"><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1b4b96]">{zh ? "制造能力" : "MANUFACTURING CAPABILITY"}</p><div className="mt-5 space-y-5">{copy.aboutMfgPoints.map((point) => <div key={point.title} className="border-b border-[var(--border)] pb-4 last:border-0 last:pb-0"><h3 className="font-display text-base font-bold text-[var(--ink)]">{point.title}</h3><p className="mt-1.5 text-sm leading-6 text-[var(--dim)]">{point.text}</p></div>)}</div></div></div>
         </div>
       </section>
 
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead index="06" kicker={t.cases} title={copy.homeCasesTitle} /><p className="mt-3 text-sm leading-7 text-[var(--dim)]">{zh ? "了解储能项目的系统构成与应用场景。" : "Explore selected deployments and the system configurations behind them."}</p></div>{sectionLink(copy.viewAllCases, () => go("cases"))}</div>
+        <div className="mt-9 grid gap-5 md:grid-cols-2">{homeCases.map((item, i) => <Reveal key={item.title.en} delay={i * 70}><button type="button" onClick={() => go("cases")} className="group block w-full overflow-hidden rounded-xl border border-[var(--border)] bg-white text-start transition hover:shadow-lg">
+          <span className="block aspect-[16/9] overflow-hidden bg-[#edf2f8]"><img src={item.image.src} alt={bi(item.image.alt, lang)} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" /></span>
+          <span className="block p-5"><span className="block font-display text-xl font-bold text-[var(--ink)]">{bi(item.title, lang)}</span><span className="mt-2 block font-display text-lg font-bold text-[#1b4b96]">{item.scale}</span><span className="mt-2 block text-sm leading-6 text-[var(--dim)]">{bi(item.config, lang)}</span></span>
+        </button></Reveal>)}</div>
+      </section>
+
+      <section className="bg-[#f2f5f9] py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="flex flex-wrap items-end justify-between gap-5"><div><SectionHead index="07" kicker={t.resources} title={zh ? "采购与工程评估常见问题" : "Questions from battery buyers and engineers"} /><p className="mt-3 text-sm leading-7 text-[var(--dim)]">{zh ? "先了解项目需求需要哪些参数，再与工程团队沟通。" : "Understand the information that helps scope a battery project before speaking with our engineering team."}</p></div>{sectionLink(zh ? "更多技术资料" : "More resources", () => go("resources"))}</div>
+          <div className="mt-8 grid gap-3 md:grid-cols-2">{copy.faq.slice(0, 4).map((item) => <details key={item.q} className="rounded-lg border border-[var(--border)] bg-white p-5"><summary className="cursor-pointer font-semibold text-[var(--ink)]">{item.q}</summary><p className="mt-3 text-sm leading-7 text-[var(--dim)]">{item.a}</p></details>)}</div>
+        </div>
+      </section>
       <QuoteCta t={t} copy={copy} go={go} />
     </main>
   );
