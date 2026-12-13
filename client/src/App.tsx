@@ -12,7 +12,8 @@ import {
   CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, SLOGAN, bi, pageCopy,
   type BiText, type CatKey, type PageCopy, type Product, type SpecTable,
 } from "./content";
-import heroImg from "./assets/hero-real.jpg";
+import slideEssImg from "./assets/hero/slide-ess-solar-farm.jpg";
+import slideResidentialImg from "./assets/hero/slide-residential-solar.jpg";
 import bmsEnclosureImg from "./assets/bms-enclosure.jpg";
 import testingLabImg from "./assets/testing-lab.jpg";
 import logoImg from "./assets/logo.png";
@@ -342,6 +343,92 @@ function QuoteCta({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p: Page) =
   );
 }
 
+/* ---------- home hero slideshow: add or remove slides here ---------- */
+const HERO_SLIDES = [
+  {
+    src: slideEssImg,
+    alt: "Aerial view of a solar farm and wind turbines with containerized battery energy storage systems",
+    position: "object-center",
+  },
+  {
+    src: slideResidentialImg,
+    alt: "Modern home with rooftop solar panels and wall-mounted residential battery storage at sunset",
+    position: "object-[40%_center] sm:object-center",
+  },
+];
+
+/* Crossfading hero background: auto-advances every 5s, pauses on hover or
+   keyboard focus, and never auto-plays under prefers-reduced-motion.
+   The title / subtitle / quote CTA render as children above the slides. */
+function HeroSlideshow({ children }: { children: ReactNode }) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (paused || reducedMotion || HERO_SLIDES.length < 2) return;
+    const id = window.setInterval(
+      () => setIndex((i) => (i + 1) % HERO_SLIDES.length),
+      5000,
+    );
+    return () => window.clearInterval(id);
+  }, [paused, reducedMotion, index]);
+
+  return (
+    <section
+      className="relative overflow-hidden bg-[var(--ink)] text-white"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Universal Aerial Power"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      {HERO_SLIDES.map((slide, i) => (
+        <img
+          key={slide.src}
+          src={slide.src}
+          alt={i === index ? slide.alt : ""}
+          aria-hidden={i !== index}
+          fetchPriority={i === 0 ? "high" : "auto"}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 motion-reduce:transition-none ${slide.position} ${i === index ? "opacity-100" : "opacity-0"}`}
+        />
+      ))}
+      <div className="absolute inset-0 bg-gradient-to-r from-[var(--ink)]/88 via-[var(--ink)]/58 to-[var(--ink)]/30 rtl:bg-gradient-to-l sm:via-[var(--ink)]/42 sm:to-[var(--ink)]/5" />
+      {children}
+      {HERO_SLIDES.length > 1 && (
+        <div className="absolute inset-x-0 bottom-5 z-10 sm:bottom-7">
+          <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 sm:px-6">
+            {HERO_SLIDES.map((slide, i) => (
+              <button
+                key={slide.src}
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-label={`Slide ${i + 1} of ${HERO_SLIDES.length}`}
+                aria-current={i === index}
+                className="flex h-6 items-center"
+              >
+                <span
+                  className={`block h-[3px] rounded-full transition-all duration-500 motion-reduce:transition-none ${i === index ? "w-10 bg-white" : "w-6 bg-white/40 hover:bg-white/70"}`}
+                />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 /* ---------- home: entry page only — hero, featured products, application
    entries, five-step delivery, two case cards, quote CTA. Detail lives on
    the inner pages (About / Solutions / Manufacturing / Cases). ---------- */
@@ -370,12 +457,9 @@ function HomePage({ t, lang, copy, go, openProduct }: {
   );
   return (
     <main>
-      {/* hero: title + one-line positioning + quote CTA only, so the photo
-          breathes; key figures and qualifications sit below the image */}
-      <section className="relative overflow-hidden bg-[var(--ink)] text-white">
-        <img src={heroImg} alt="Workers assembling power battery packs on a bright, modern PACK production line"
-          className="absolute inset-0 h-full w-full object-cover object-[68%_center] sm:object-center" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[var(--ink)]/90 via-[var(--ink)]/62 to-[var(--ink)]/25 rtl:bg-gradient-to-l sm:via-[var(--ink)]/45 sm:to-transparent" />
+      {/* hero slideshow: title + one-line positioning + quote CTA only, so
+          the photos breathe; key figures and qualifications sit below */}
+      <HeroSlideshow>
         <div className="relative mx-auto flex min-h-[30rem] max-w-7xl flex-col justify-center px-4 py-24 sm:min-h-[36rem] sm:px-6 sm:py-32">
           <Reveal>
             <h1 className="font-display font-bold leading-[1.12] tracking-tight [text-wrap:balance]"
@@ -391,7 +475,7 @@ function HomePage({ t, lang, copy, go, openProduct }: {
             </div>
           </Reveal>
         </div>
-      </section>
+      </HeroSlideshow>
 
       {/* key figures + qualifications: one ruled strip below the hero image */}
       <section className="bg-white">
