@@ -8,8 +8,8 @@ LANGS, STRINGS, isLangCode, langFromBrowserTag, langFromCountry, langMeta,
 type LangCode, type Strings,
 } from "./i18n";
 import {
-ADDRESS_CN, ADDRESS_EN, AREAS, BRAND, BRAND_CN, CASES, CATEGORIES, COMPANY_CN, COMPANY_EN,
-CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, SLOGAN, bi, pageCopy,
+AREAS, BRAND, BRAND_CN, CASES, CATEGORIES, addressLine, companyName,
+CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, SLOGAN, bi, pageCopy, tr,
 type BiText, type CatKey, type PageCopy, type Product, type SpecTable,
 } from "./content";
 import solutionCompositionImg from "./assets/solutions/solution-composition.jpg";
@@ -292,7 +292,7 @@ function Header({ t, lang, setLang, page, go }: {
         <button type="button" onClick={() => goPage("home")} aria-label={`${BRAND} ${BRAND_CN} — ${t.home}`} className="shrink-0">
           <img src={logoImg} alt="" aria-hidden="true" className="h-10 w-auto sm:h-11" />
         </button>
-        <nav className="ms-6 hidden flex-1 items-center gap-5 xl:flex" aria-label="Primary">
+        <nav className="ms-6 hidden flex-1 items-center gap-5 xl:flex" aria-label={tr(lang, "Primary", "主导航")}>
           {nav.map(([label, p]) => (
             <button key={p} type="button" onClick={() => goPage(p)} aria-current={page === p ? "page" : undefined}
               className={`relative py-1 text-sm font-semibold transition hover:text-[#1b4b96] ${page === p ? "text-[#1b4b96]" : "text-[var(--text)]/80"}`}>
@@ -315,7 +315,7 @@ function Header({ t, lang, setLang, page, go }: {
         </div>
       </div>
       {menuOpen && (
-        <nav className="bg-white px-4 pb-5 pt-2 xl:hidden" aria-label="Mobile">
+        <nav className="bg-white px-4 pb-5 pt-2 xl:hidden" aria-label={tr(lang, "Mobile", "移动端导航")}>
           {([[t.home, "home"], ...nav] as [string, Page][]).map(([label, p]) => (
             <button key={p} type="button" onClick={() => goPage(p)} aria-current={page === p ? "page" : undefined}
               className={`flex w-full items-center justify-between py-3.5 text-start text-base font-semibold ${page === p ? "text-[#1b4b96]" : ""}`}>
@@ -482,7 +482,6 @@ function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const zh = lang.startsWith("zh");
   const slide = HOME_HERO_SLIDES[index] ?? HOME_HERO_SLIDES[0];
   const product = slide ? PRODUCTS.find((p) => p.id === slide.productId) : undefined;
   useEffect(() => {
@@ -502,7 +501,7 @@ function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go
   if (!slide || !product) return null;
   return (
     <section className="relative isolate h-[560px] overflow-hidden bg-[var(--ink)] text-white sm:h-[600px] lg:h-[640px]" role="region"
-      aria-roledescription="carousel" aria-label={zh ? "万航益电核心电池产品" : "Universal Aerial Power battery solutions"}
+      aria-roledescription="carousel" aria-label={tr(lang, "Universal Aerial Power battery solutions", "万航益电核心电池产品")}
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}>
@@ -525,16 +524,16 @@ function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go
           <p ref={(el) => { subtitleFit.ref.current = el; }} style={{ ...subtitleFit.style, animationDelay: "120ms" }} className="hero-text-in mt-5 leading-8 text-white/85 [text-shadow:0_1px_16px_rgba(6,20,40,0.5)]">{bi(slide.subtitle, lang)}</p>
           <div className="hero-text-in mt-8 flex flex-wrap gap-3" style={{ animationDelay: "240ms" }}>
             <button type="button" onClick={() => go("contact")} className="rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] shadow-lg shadow-black/20 transition hover:bg-[#b8edf2]">{t.getQuote}</button>
-            <button type="button" onClick={() => openProduct(product.id)} className="rounded-md border border-white/50 bg-[#061428]/25 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-[2px] transition hover:border-white hover:bg-white/10">{zh ? "查看产品" : "View product"}</button>
+            <button type="button" onClick={() => openProduct(product.id)} className="rounded-md border border-white/50 bg-[#061428]/25 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-[2px] transition hover:border-white hover:bg-white/10">{tr(lang, "View product", "查看产品")}</button>
           </div>
         </div>
       </div>
       <div className="absolute inset-x-0 bottom-0 z-20">
         <div className="mx-auto flex max-w-7xl px-4 pb-5 sm:px-6 sm:pb-7">
-          <div className="flex items-end gap-3" role="group" aria-label={zh ? "选择首页主视觉" : "Choose featured product"}>
+          <div className="flex items-end gap-3" role="group" aria-label={tr(lang, "Choose featured product", "选择首页主视觉")}>
             {HOME_HERO_SLIDES.map((item, i) => (
               <button key={item.productId} type="button" onClick={() => setIndex(i)}
-                aria-label={(zh ? "第" : "Slide ") + (i + 1) + (zh ? "张：" : ": ") + bi(item.tab, lang)} aria-current={i === index}
+                aria-label={tr(lang, "Slide {n}: {name}", "第 {n} 张：{name}").replace("{n}", String(i + 1)).replace("{name}", bi(item.tab, lang))} aria-current={i === index}
                 className="group flex min-h-11 items-end">
                 <span className={"block h-[3px] overflow-hidden rounded-full transition-all " + (i === index ? "w-14 bg-white/30 sm:w-20" : "w-8 bg-white/30 group-hover:bg-white/50 sm:w-10")}>
                   {i === index && (
@@ -552,7 +551,6 @@ function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go
 }
 
 function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCode; copy: PageCopy; go: (p: Page) => void; openProduct: (id: string) => void }) {
-  const zh = lang.startsWith("zh");
   const featuredIds = ["vehicle-lfp-pack", "autonomous-tractor-battery", "residential-storage", "ess-261-liquid-cooled"];
   const featured = featuredIds.map((id) => PRODUCTS.find((p) => p.id === id)).filter((p): p is Product => Boolean(p));
   const homeCases = [CASES[1], CASES[3]].filter(Boolean) as typeof CASES;
@@ -563,18 +561,18 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
      product's spec table (tractor Ah is not published in the source
      profile, so that card keeps its published V · kWh line) */
   const featuredScenes: Record<string, { image: string; alt: string; focal: string; spec: string }> = {
-    "vehicle-lfp-pack": { image: productVehicleImg, focal: "object-[50%_55%]", spec: "76.8–332.8 V · 100–200 Ah · 8–34.6 kWh", alt: zh ? "电动轿车、商用货车充电与车用动力电池 PACK" : "Electric sedan and commercial van charging beside a vehicle battery PACK" },
-    "autonomous-tractor-battery": { image: productTractorImg, focal: "object-[45%_50%]", spec: "537.6 V · 123–369 kWh", alt: zh ? "田间的无人电动拖拉机与模块化电池包" : "Autonomous electric tractor and modular battery pack in a field" },
-    "residential-storage": { image: sectionMainProductsImg, focal: "object-[72%_55%]", spec: "51.2 V · 100–314 Ah · 5.12–16.076 kWh", alt: zh ? "别墅旁的壁挂户用储能与堆叠式电池模块" : "Wall-mounted home storage and stacked battery modules beside a house" },
-    "ess-261-liquid-cooled": { image: productCiStorageImg, focal: "object-[65%_50%]", spec: "702–936 V · 314 Ah · 261 kWh", alt: zh ? "工厂园区光伏旁的工商业储能柜" : "Commercial and industrial storage cabinets beside factory solar panels" },
+    "vehicle-lfp-pack": { image: productVehicleImg, focal: "object-[50%_55%]", spec: "76.8–332.8 V · 100–200 Ah · 8–34.6 kWh", alt: tr(lang, "Electric sedan and commercial van charging beside a vehicle battery PACK", "电动轿车、商用货车充电与车用动力电池 PACK") },
+    "autonomous-tractor-battery": { image: productTractorImg, focal: "object-[45%_50%]", spec: "537.6 V · 123–369 kWh", alt: tr(lang, "Autonomous electric tractor and modular battery pack in a field", "田间的无人电动拖拉机与模块化电池包") },
+    "residential-storage": { image: sectionMainProductsImg, focal: "object-[72%_55%]", spec: "51.2 V · 100–314 Ah · 5.12–16.076 kWh", alt: tr(lang, "Wall-mounted home storage and stacked battery modules beside a house", "别墅旁的壁挂户用储能与堆叠式电池模块") },
+    "ess-261-liquid-cooled": { image: productCiStorageImg, focal: "object-[65%_50%]", spec: "702–936 V · 314 Ah · 261 kWh", alt: tr(lang, "Commercial and industrial storage cabinets beside factory solar panels", "工厂园区光伏旁的工商业储能柜") },
   };
   const homeAreaLinks = [
-    { areaIndex: 0, productId: "autonomous-tractor-battery", image: applicationAgricultureImg, focal: "object-[50%_50%]", alt: zh ? "田间作业的无人电动拖拉机" : "Autonomous electric tractor working in a field" },
-    { areaIndex: 2, productId: "vehicle-lfp-pack", image: applicationLogisticsImg, focal: "object-[50%_50%]", alt: zh ? "城市充电站充电的商用物流货车" : "Commercial logistics van charging in the city" },
-    { areaIndex: 9, productId: "residential-storage", image: homeResidentialSolarImg, focal: "object-[35%_50%]", alt: zh ? "屋顶光伏住宅与壁挂户用储能" : "Rooftop solar home with wall-mounted storage batteries" },
-    { areaIndex: 8, productId: "pv-storage-charging-unit", image: sectionApplicationsImg, focal: "object-[50%_40%]", alt: zh ? "光伏电站与储能集装箱航拍" : "Aerial view of a solar plant and battery storage containers" },
-    { areaIndex: 1, productId: "laser-mower-battery", image: applicationMowerImg, focal: "object-[50%_50%]", alt: zh ? "草坪上的激光割草设备" : "Laser-guided mower vehicle on a manicured lawn" },
-    { areaIndex: 5, productId: "parking-start-battery", image: applicationSpecialImg, focal: "object-[50%_50%]", alt: zh ? "园区道路上的高尔夫球车" : "Golf cart on a landscaped grounds path" },
+    { areaIndex: 0, productId: "autonomous-tractor-battery", image: applicationAgricultureImg, focal: "object-[50%_50%]", alt: tr(lang, "Autonomous electric tractor working in a field", "田间作业的无人电动拖拉机") },
+    { areaIndex: 2, productId: "vehicle-lfp-pack", image: applicationLogisticsImg, focal: "object-[50%_50%]", alt: tr(lang, "Commercial logistics van charging in the city", "城市充电站充电的商用物流货车") },
+    { areaIndex: 9, productId: "residential-storage", image: homeResidentialSolarImg, focal: "object-[35%_50%]", alt: tr(lang, "Rooftop solar home with wall-mounted storage batteries", "屋顶光伏住宅与壁挂户用储能") },
+    { areaIndex: 8, productId: "pv-storage-charging-unit", image: sectionApplicationsImg, focal: "object-[50%_40%]", alt: tr(lang, "Aerial view of a solar plant and battery storage containers", "光伏电站与储能集装箱航拍") },
+    { areaIndex: 1, productId: "laser-mower-battery", image: applicationMowerImg, focal: "object-[50%_50%]", alt: tr(lang, "Laser-guided mower vehicle on a manicured lawn", "草坪上的激光割草设备") },
+    { areaIndex: 5, productId: "parking-start-battery", image: applicationSpecialImg, focal: "object-[50%_50%]", alt: tr(lang, "Golf cart on a landscaped grounds path", "园区道路上的高尔夫球车") },
   ];
   const sectionLink = (label: string, onClick: () => void) => (
     <button type="button" onClick={onClick} className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">{label} <span aria-hidden="true">↗</span></button>
@@ -588,12 +586,12 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="max-w-2xl">
-          <SectionHead index="01" kicker={zh ? "业务方向" : "WHAT WE BUILD"} title={zh ? "覆盖动力与储能，提供一体化解决方案" : "Covering Power and Energy Storage with Integrated Solutions"} />
+          <SectionHead index="01" kicker={tr(lang, "WHAT WE BUILD", "业务方向")} title={tr(lang, "Covering Power and Energy Storage with Integrated Solutions", "覆盖动力与储能，提供一体化解决方案")} />
         </div>
         <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-6 lg:gap-8">
           {[
-            { image: sectionPowerImg, focal: "object-[50%_50%] md:object-[32%_50%]", alt: zh ? "电动轿车、动力电池 PACK 与电动拖拉机" : "Electric car, power battery PACK and electric tractor", title: zh ? "动力电池 PACK" : "Power Battery PACK", desc: zh ? "车用、农机、物流车、低速车与特种设备动力系统。" : "Power systems for vehicles, agricultural machinery, logistics fleets, low-speed vehicles and special equipment.", tags: zh ? ["车用 LFP PACK", "农机电池", "工业设备电池"] : ["Vehicle LFP PACK", "Agricultural", "Industrial equipment"] },
-            { image: sectionStorageImg, focal: "object-[72%_50%] md:object-[68%_50%]", alt: zh ? "光伏电站旁的工商业储能柜" : "Commercial and industrial energy storage cabinets beside a solar plant", title: zh ? "储能电池系统" : "Energy Storage Systems", desc: zh ? "户用储能、工商业液冷储能、光储充及移动应急电源。" : "Residential storage, C&I liquid-cooled systems, PV-storage-charging and mobile backup power.", tags: zh ? ["户用储能", "工商业储能", "移动储能"] : ["Residential", "Commercial & industrial", "Mobile storage"] },
+            { image: sectionPowerImg, focal: "object-[50%_50%] md:object-[32%_50%]", alt: tr(lang, "Electric car, power battery PACK and electric tractor", "电动轿车、动力电池 PACK 与电动拖拉机"), title: tr(lang, "Power Battery PACK", "动力电池 PACK"), desc: tr(lang, "Power systems for vehicles, agricultural machinery, logistics fleets, low-speed vehicles and special equipment.", "车用、农机、物流车、低速车与特种设备动力系统。"), tags: [tr(lang, "Vehicle LFP PACK", "车用 LFP PACK"), tr(lang, "Agricultural", "农机电池"), tr(lang, "Industrial equipment", "工业设备电池")] },
+            { image: sectionStorageImg, focal: "object-[72%_50%] md:object-[68%_50%]", alt: tr(lang, "Commercial and industrial energy storage cabinets beside a solar plant", "光伏电站旁的工商业储能柜"), title: tr(lang, "Energy Storage Systems", "储能电池系统"), desc: tr(lang, "Residential storage, C&I liquid-cooled systems, PV-storage-charging and mobile backup power.", "户用储能、工商业液冷储能、光储充及移动应急电源。"), tags: [tr(lang, "Residential", "户用储能"), tr(lang, "Commercial & industrial", "工商业储能"), tr(lang, "Mobile storage", "移动储能")] },
           ].map((line, i) => (
             <Reveal key={line.title} delay={i * 80}>
               <button type="button" onClick={() => go("products")} aria-label={line.title} className="home-image-card group flex h-full w-full flex-col text-start">
@@ -613,7 +611,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
 
       <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={zh ? "主要产品" : "Main Products"} /></div>{plainSectionLink(copy.viewAllProducts, () => go("products"))}</div>
+          <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={tr(lang, "Main Products", "主要产品")} /></div>{plainSectionLink(copy.viewAllProducts, () => go("products"))}</div>
           <div className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2">
             {featured.map((product, i) => {
               const scene = featuredScenes[product.id];
@@ -639,7 +637,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={zh ? "根据应用场景，匹配专业电池解决方案" : "Professional Battery Solutions Matched to Your Application"} /></div>{plainSectionLink(copy.viewAllApplications, () => go("solutions"))}</div>
+        <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={tr(lang, "Professional Battery Solutions Matched to Your Application", "根据应用场景，匹配专业电池解决方案")} /></div>{plainSectionLink(copy.viewAllApplications, () => go("solutions"))}</div>
         <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
           {homeAreaLinks.map(({ areaIndex, productId, image, focal, alt }, i) => {
             const area = AREAS[areaIndex]; const product = PRODUCTS.find((p) => p.id === productId);
@@ -653,7 +651,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
                   <span className="block pt-5">
                     <span className="block font-display text-xl font-bold tracking-tight text-[var(--ink)] transition group-hover:text-[#1b4b96]">{bi(area.title, lang)}</span>
                     <span className="mt-2 block text-sm leading-6 text-[var(--dim)]">{bi(area.text, lang)}</span>
-                    <span className="mt-3 block text-[13px] font-semibold text-[#1b4b96]">{(zh ? "匹配产品：" : "Matched product: ") + bi(product.name, lang)}</span>
+                    <span className="mt-3 block text-[13px] font-semibold text-[#1b4b96]">{tr(lang, "Matched product: {name}", "匹配产品：{name}").replace("{name}", bi(product.name, lang))}</span>
                   </span>
                 </button>
               </Reveal>
@@ -665,8 +663,8 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
       <section className="bg-[var(--ink)] py-16 text-white sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-            <SectionHead dark title={zh ? "按设备需求定制电池 PACK" : "Custom battery PACKs, built around your equipment"} />
-            <button type="button" onClick={() => go("contact")} className="shrink-0 rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] transition hover:bg-[#b8edf2]">{zh ? "提交定制需求" : "Submit your requirements"}</button>
+            <SectionHead dark title={tr(lang, "Custom battery PACKs, built around your equipment", "按设备需求定制电池 PACK")} />
+            <button type="button" onClick={() => go("contact")} className="shrink-0 rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] transition hover:bg-[#b8edf2]">{tr(lang, "Submit your requirements", "提交定制需求")}</button>
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {copy.homeProcess.map((step, i) => (
@@ -690,7 +688,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
       </section>
 
       <section className="bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="flex flex-wrap items-end justify-between gap-5"><div><SectionHead index="07" kicker={t.resources} title={zh ? "采购与工程评估常见问题" : "Questions from battery buyers and engineers"} /></div>{sectionLink(zh ? "更多新闻" : "More news", () => go("resources"))}</div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="flex flex-wrap items-end justify-between gap-5"><div><SectionHead index="07" kicker={t.resources} title={tr(lang, "Questions from battery buyers and engineers", "采购与工程评估常见问题")} /></div>{sectionLink(tr(lang, "More news", "更多新闻"), () => go("resources"))}</div>
           <div className="mt-8 grid gap-3 md:grid-cols-2">{copy.faq.slice(0, 4).map((item) => <details key={item.q} className="rounded-lg border border-[var(--border)] bg-white p-5"><summary className="cursor-pointer font-semibold text-[var(--ink)]">{item.q}</summary><p className="mt-3 text-sm leading-7 text-[var(--dim)]">{item.a}</p></details>)}</div>
         </div>
       </section>
@@ -731,7 +729,6 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [lightbox]);
-  const zh = lang.startsWith("zh");
   /* one representative product image per business line
      (full cards and spec tables live on Products) */
   const lineHeroIds = ["vehicle-lfp-pack", "ess-261-liquid-cooled"];
@@ -748,12 +745,10 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
               <h1 className="font-display text-2xl font-bold leading-[1.15] tracking-tight text-[var(--ink)] sm:text-[32px]">{copy.aboutTitle}</h1>
               <p className="mt-6 text-[17px] font-semibold leading-[1.75] text-[var(--ink)]">{copy.aboutPositioning}</p>
               <p className="mt-5 text-[15px] leading-[1.9] text-[var(--dim)]">
-                {zh
-                  ? "公司位于安徽蚌埠禹会新型材料产业园，产品应用覆盖新能源农机、物流车、低速车、储能与特种装备，提供从电芯选型、系统集成到落地交付的一站式电池系统解决方案。"
-                  : "Based in the Yuhui New Material Industrial Park in Bengbu, Anhui, the company serves new-energy agricultural machinery, logistics and low-speed vehicles, energy storage and special equipment — one-stop, from cell selection and system integration to delivered, commissioned systems."}
+                {tr(lang, "Based in the Yuhui New Material Industrial Park in Bengbu, Anhui, the company serves new-energy agricultural machinery, logistics and low-speed vehicles, energy storage and special equipment — one-stop, from cell selection and system integration to delivered, commissioned systems.", "公司位于安徽蚌埠禹会新型材料产业园，产品应用覆盖新能源农机、物流车、低速车、储能与特种装备，提供从电芯选型、系统集成到落地交付的一站式电池系统解决方案。")}
               </p>
               <p className="mt-8 text-sm font-bold tracking-wide text-[#1b4b96]">
-                {zh ? "设计 · 仿真 · 制造 · 测试" : "Design · Simulation · Manufacturing · Testing"}
+                {tr(lang, "Design · Simulation · Manufacturing · Testing", "设计 · 仿真 · 制造 · 测试")}
               </p>
             </div>
           </Reveal>
@@ -947,7 +942,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
                 <Reveal key={item.title} delay={(i % 4) * 70} className="h-full">
                   <article className="group h-full overflow-hidden rounded-[14px] border border-[var(--border)] bg-white shadow-[0_8px_28px_rgba(15,35,65,0.055)] transition hover:border-[#2456a6]/30 hover:shadow-[0_20px_48px_rgba(15,35,65,0.14)]">
                     <div className="h-40 overflow-hidden sm:h-44">
-                      <img src={img?.src} alt={zh ? img?.altZh : img?.altEn} loading="lazy"
+                      <img src={img?.src} alt={img ? tr(lang, img.altEn, img.altZh) : ""} loading="lazy"
                         className={`h-full w-full object-cover transition duration-500 group-hover:scale-[1.04] ${img?.focal ?? ""}`} />
                     </div>
                     <div className="p-5">
@@ -1019,15 +1014,15 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
     if (cat !== "all" && p.category !== cat) return false;
     if (!q) return true;
     const specifications = p.specTables.flatMap((table) => [
-      table.title?.en ?? "", table.title?.zh ?? "",
-      ...table.columns.flatMap((column) => [column.en, column.zh]),
+      table.title ? bi(table.title, lang) : "", table.title?.en ?? "", table.title?.zh ?? "",
+      ...table.columns.flatMap((column) => [bi(column, lang), column.en, column.zh]),
       ...table.rows.flatMap((row) => row.map((cell) =>
-        typeof cell === "string" ? cell : `${cell.en} ${cell.zh}`)),
+        typeof cell === "string" ? cell : `${bi(cell, lang)} ${cell.en} ${cell.zh}`)),
     ]);
-    const features = (p.features ?? []).flatMap((f) => [f.en, f.zh]);
+    const features = (p.features ?? []).flatMap((f) => [bi(f, lang), f.en, f.zh]);
     return [
-      p.name.en, p.name.zh, p.tagline.en, p.tagline.zh, p.headline, t[p.category],
-      ...features, ...specifications,
+      bi(p.name, lang), p.name.en, p.name.zh, bi(p.tagline, lang), p.tagline.en, p.tagline.zh,
+      p.headline, t[p.category], ...features, ...specifications,
     ].some((value) => value.toLowerCase().includes(q));
   });
   const chip = (active: boolean) =>
@@ -1038,7 +1033,7 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
     <main className="page-products">
       <PageHead title={t.productsTitle} sub={t.productsSub}
         image={{ src: headerProductsImg, focal: "object-[78%_50%]",
-          alt: lang.startsWith("zh") ? "工业园区一排工商业储能柜，最近一台开门露出电池模组" : "Row of commercial and industrial storage cabinets at an industrial park, the nearest open showing its battery modules" }} />
+          alt: tr(lang, "Row of commercial and industrial storage cabinets at an industrial park, the nearest open showing its battery modules", "工业园区一排工商业储能柜，最近一台开门露出电池模组") }} />
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="mb-5 max-w-md">
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
@@ -1170,7 +1165,7 @@ function SolutionsPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: Pa
     <main className="page-solutions">
       <PageHead title={t.solutionsTitle} sub={t.solutionsSub}
         image={{ src: headerSolutionsImg, focal: "object-[78%_50%]",
-          alt: lang.startsWith("zh") ? "光伏车棚下的储能柜与充电桩为电动汽车充电" : "Storage cabinet and charging post under a solar canopy charging an electric car" }} />
+          alt: tr(lang, "Storage cabinet and charging post under a solar canopy charging an electric car", "光伏车棚下的储能柜与充电桩为电动汽车充电") }} />
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <SectionHead index="01" kicker={t.applications} title={t.applicationsTitle} />
         <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -1196,9 +1191,7 @@ function SolutionsPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: Pa
           <Reveal delay={60}>
             <div className="mt-10 overflow-hidden rounded-[14px] sm:mt-12">
               <img src={solutionCompositionImg} loading="lazy"
-                alt={lang.startsWith("zh")
-                  ? "工业园区光伏、储能柜与充电桩为电动汽车供电"
-                  : "Solar panels, a storage cabinet and a charging post powering an electric car at an industrial park"}
+                alt={tr(lang, "Solar panels, a storage cabinet and a charging post powering an electric car at an industrial park", "工业园区光伏、储能柜与充电桩为电动汽车供电")}
                 className="aspect-[4/3] w-full object-cover object-[68%_50%] sm:aspect-[21/9] sm:object-[50%_50%]" />
             </div>
           </Reveal>
@@ -1246,12 +1239,12 @@ const CAPACITY_CARD_IMAGES: { src: string; focal: string; altZh: string; altEn: 
   { src: cellsCloseupImg, focal: "object-[50%_55%]", altZh: "电芯模组与 BMS 特写", altEn: "Close-up of battery cells, module and BMS" },
 ];
 
-function ManufacturingPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; copy: PageCopy; go: (p: Page) => void }) {
+function ManufacturingPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCopy }) {
   return (
     <main className="page-manufacturing">
       <PageHead title={t.manufacturingTitle} sub={t.manufacturingSub}
         image={{ src: headerManufacturingImg, focal: "object-[75%_50%]",
-          alt: lang.startsWith("zh") ? "PACK 产线上机械臂激光焊接电池模组" : "Robotic arms laser-welding battery modules on the PACK production line" }} />
+          alt: tr(lang, "Robotic arms laser-welding battery modules on the PACK production line", "PACK 产线上机械臂激光焊接电池模组") }} />
 
       {/* 01 production capacity: image cards — the photograph fills the
           card behind the figure, a navy gradient deepens toward the
@@ -1265,7 +1258,7 @@ function ManufacturingPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; 
             return (
               <Reveal key={label} delay={i * 70}>
                 <div className="group relative isolate h-[210px] overflow-hidden rounded-[14px] bg-[var(--ink)] text-white shadow-[var(--shadow-soft)] sm:h-[260px] lg:h-[300px]">
-                  <img src={image.src} alt={lang.startsWith("zh") ? image.altZh : image.altEn} loading="lazy"
+                  <img src={image.src} alt={tr(lang, image.altEn, image.altZh)} loading="lazy"
                     className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04] ${image.focal}`} />
                   <div aria-hidden="true" className="absolute inset-0"
                     style={{ background: "linear-gradient(180deg, rgba(6,20,40,0.10) 0%, rgba(6,20,40,0.30) 42%, rgba(6,20,40,0.84) 100%)" }} />
@@ -1332,7 +1325,7 @@ function ManufacturingPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; 
           <div className="mt-12 grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
             <Reveal>
               <div className="overflow-hidden rounded-[14px]">
-                <img src={rdTestLabImg} alt={lang.startsWith("zh") ? "电池包测试台架经橙色高压线束连接充放电测试柜" : "Battery pack on a test bench connected by orange high-voltage cables to charge-discharge test cabinets"}
+                <img src={rdTestLabImg} alt={tr(lang, "Battery pack on a test bench connected by orange high-voltage cables to charge-discharge test cabinets", "电池包测试台架经橙色高压线束连接充放电测试柜")}
                   className="aspect-[16/11] w-full object-cover" loading="lazy" />
               </div>
             </Reveal>
@@ -1376,7 +1369,7 @@ function CasesPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCo
     <main className="page-cases">
       <PageHead title={t.cases} sub={copy.casesIntro}
         image={{ src: headerCasesImg, focal: "object-[68%_55%]",
-          alt: lang.startsWith("zh") ? "航拍光伏电站与储能系统项目现场" : "Aerial view of a solar plant and energy storage project site" }} />
+          alt: tr(lang, "Aerial view of a solar plant and energy storage project site", "航拍光伏电站与储能系统项目现场") }} />
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <div className="grid gap-x-6 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
           {CASES.map((c, i) => (
@@ -1414,6 +1407,20 @@ function CasesPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCo
   );
 }
 
+/* Article categories are stored in English; display them in the
+   visitor's language. Unknown (admin-typed) categories show as stored. */
+const ARTICLE_CATEGORIES = ["Company News", "Engineering", "Products", "Applications", "Quality"] as const;
+function categoryLabel(lang: LangCode, t: Strings, category: string): string {
+  switch (category) {
+    case "Company News": return tr(lang, "Company News", "公司新闻");
+    case "Engineering": return tr(lang, "Engineering", "工程技术");
+    case "Products": return t.products;
+    case "Applications": return t.applications;
+    case "Quality": return tr(lang, "Quality", "质量");
+    default: return category;
+  }
+}
+
 /* ---------- resources (articles from admin) ---------- */
 function ResourcesPage({ t, lang, openArticle }: { t: Strings; lang: LangCode; openArticle: (id: number) => void }) {
   const articles = useQuery({ queryKey: ["articles"], queryFn: () => api.listArticles({ limit: 60 }) });
@@ -1428,7 +1435,7 @@ function ResourcesPage({ t, lang, openArticle }: { t: Strings; lang: LangCode; o
     <main className="page-resources">
       <PageHead title={t.resourcesTitle} sub={t.resourcesSub}
         image={{ src: headerResourcesImg, focal: "object-[82%_50%]",
-          alt: lang.startsWith("zh") ? "黄昏时带屋顶光伏的住宅与墙挂式户用储能电池" : "Home with rooftop solar and a wall-mounted residential storage battery at dusk" }} />
+          alt: tr(lang, "Home with rooftop solar and a wall-mounted residential storage battery at dusk", "黄昏时带屋顶光伏的住宅与墙挂式户用储能电池") }} />
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         {articles.isPending ? (
           <p className="text-[var(--dim)]">…</p>
@@ -1440,7 +1447,7 @@ function ResourcesPage({ t, lang, openArticle }: { t: Strings; lang: LangCode; o
               <Reveal key={a.id} delay={(i % 3) * 70}>
                 <article className="flex h-full flex-col">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--dim)]">
-                    <span className="text-[#2456a6]">{a.category}</span>
+                    <span className="text-[#2456a6]">{categoryLabel(lang, t, a.category)}</span>
                     <span aria-hidden="true">·</span><time dateTime={a.createdAt}>{fmt(a.createdAt)}</time>
                     {a.language !== lang && (
                       <span className="border border-[var(--border)] px-2 py-0.5 normal-case tracking-normal text-[#1b4b96]">
@@ -1480,7 +1487,7 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
   const submit = useMutation({
     mutationFn: () => api.submitInquiry({ ...form, locale: lang }),
     onSuccess: () => { setSent(true); clearPrefill(); },
-    onError: () => setErrors({ form: "Something went wrong. Please try again." }),
+    onError: () => setErrors({ form: tr(lang, "Something went wrong. Please try again.", "提交失败，请重试。") }),
   });
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => {
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -1500,7 +1507,6 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
   const field = "w-full rounded-[6px] border border-[var(--border)] bg-white px-4 py-3 text-base outline-none transition focus:border-[#2456a6] focus:ring-2 focus:ring-[#2456a6]/20";
   const label = "mb-1.5 block text-[13px] font-bold";
   const err = (k: string) => errors[k] ? <p role="alert" className="mt-1.5 text-sm font-semibold text-[#c2410c]">{errors[k]}</p> : null;
-  const zh = lang.startsWith("zh");
 
   return (
     <section className="bg-[#eef3f9] py-20 sm:py-24">
@@ -1510,12 +1516,12 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
           <Reveal delay={100}>
             <ul className="mt-9 space-y-4 text-sm text-[var(--dim)]">
               <li className="flex items-center gap-3"><span className="h-px w-4 shrink-0 bg-[var(--volt)]" aria-hidden="true" />{t.heroResponse}</li>
-              <li className="flex items-center gap-3"><span className="h-px w-4 shrink-0 bg-[var(--volt)]" aria-hidden="true" />{zh ? "可按需签署保密协议（NDA）" : "NDA available on request"}</li>
-              <li className="flex items-center gap-3"><span className="h-px w-4 shrink-0 bg-[var(--volt)]" aria-hidden="true" />{zh ? "提供图纸、BOM 或样品照片，报价更快捷" : "Drawings, BOM or a sample photo help us quote faster"}</li>
+              <li className="flex items-center gap-3"><span className="h-px w-4 shrink-0 bg-[var(--volt)]" aria-hidden="true" />{tr(lang, "NDA available on request", "可按需签署保密协议（NDA）")}</li>
+              <li className="flex items-center gap-3"><span className="h-px w-4 shrink-0 bg-[var(--volt)]" aria-hidden="true" />{tr(lang, "Drawings, BOM or a sample photo help us quote faster", "提供图纸、BOM 或样品照片，报价更快捷")}</li>
             </ul>
             <div className="mt-10 space-y-5">
               <h3 className="font-display text-lg font-bold">{copy.contactInfoTitle}</h3>
-              <p className="font-semibold">{zh ? COMPANY_CN : COMPANY_EN}</p>
+              <p className="font-semibold">{companyName(lang)}</p>
               <dl className="space-y-4 text-sm">
                 <div>
                   <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.emailLabel}</dt>
@@ -1527,7 +1533,7 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
                 </div>
                 <div>
                   <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.addressLabel}</dt>
-                  <dd className="mt-1 max-w-md leading-relaxed text-[var(--dim)]">{zh ? ADDRESS_CN : ADDRESS_EN}</dd>
+                  <dd className="mt-1 max-w-md leading-relaxed text-[var(--dim)]">{addressLine(lang)}</dd>
                 </div>
               </dl>
             </div>
@@ -1552,7 +1558,7 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
               <form onSubmit={onSubmit} noValidate>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
-                    <label htmlFor="q-website">Leave this field empty</label>
+                    <label htmlFor="q-website">{tr(lang, "Leave this field empty", "请勿填写此字段")}</label>
                     <input id="q-website" {...FIELDS.submitInquiry.website} name="website" tabIndex={-1} autoComplete="off"
                       value={form.website} onChange={set("website")} />
                   </div>
@@ -1572,7 +1578,7 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
                   <div><label className={label} htmlFor="q-vc">{t.fVoltageCapacity}</label>
                     <input id="q-vc" {...FIELDS.submitInquiry.voltageCapacity} className={field} placeholder="48 V / 100 Ah" value={form.voltageCapacity} onChange={set("voltageCapacity")} /></div>
                   <div className="sm:col-span-2"><label className={label} htmlFor="q-qty">{t.fQuantity}</label>
-                    <input id="q-qty" {...FIELDS.submitInquiry.quantity} className={field} placeholder="e.g. 500 pcs / year" value={form.quantity} onChange={set("quantity")} /></div>
+                    <input id="q-qty" {...FIELDS.submitInquiry.quantity} className={field} placeholder={tr(lang, "e.g. 500 pcs / year", "如：500 套/年")} value={form.quantity} onChange={set("quantity")} /></div>
                   <div className="sm:col-span-2"><label className={label} htmlFor="q-msg">{t.fMessage}</label>
                     <textarea id="q-msg" {...FIELDS.submitInquiry.message} rows={4} className={field} value={form.message} onChange={set("message")} />{err("message")}</div>
                 </div>
@@ -1598,7 +1604,7 @@ function ContactPage({ t, lang, copy, prefill, clearPrefill }: {
     <main>
       <PageHead title={t.contact}
         image={{ src: headerContactImg, focal: "object-[80%_50%]",
-          alt: lang.startsWith("zh") ? "工程师在光伏电站旁检查打开的储能柜" : "Engineer inspecting an open energy storage cabinet beside a solar plant" }} />
+          alt: tr(lang, "Engineer inspecting an open energy storage cabinet beside a solar plant", "工程师在光伏电站旁检查打开的储能柜") }} />
       <QuoteForm t={t} lang={lang} copy={copy} prefill={prefill} clearPrefill={clearPrefill} />
       <section className="bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
@@ -1626,7 +1632,6 @@ function Footer({ t, lang, go, goAdmin }: {
   t: Strings; lang: LangCode; go: (p: Page) => void; goAdmin: () => void;
 }) {
   const [legal, setLegal] = useState<"privacy" | null>(null);
-  const zh = lang.startsWith("zh");
   return (
     <footer className="border-t border-white/10 bg-[var(--ink)] pb-28 pt-14 text-white sm:pb-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -1638,17 +1643,17 @@ function Footer({ t, lang, go, goAdmin }: {
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/65">{t.footerTag}</p>
             <p className="mt-3 text-sm text-white/50">{SLOGAN}</p>
           </div>
-          <nav aria-label="Footer" className="space-y-2.5 text-sm font-semibold">
+          <nav aria-label={tr(lang, "Footer", "页脚导航")} className="space-y-2.5 text-sm font-semibold">
             {([[t.home, "home"], [t.about, "about"], [t.products, "products"], [t.solutions, "solutions"],
                [t.manufacturing, "manufacturing"], [t.cases, "cases"], [t.resources, "resources"], [t.contact, "contact"]] as [string, Page][]).map(([label, p]) => (
               <p key={p}><button type="button" onClick={() => go(p)} className="text-white/75 transition hover:text-white">{label}</button></p>
             ))}
           </nav>
           <div className="space-y-2.5 text-sm">
-            <p className="font-semibold text-white/85">{zh ? COMPANY_CN : COMPANY_EN}</p>
+            <p className="font-semibold text-white/85">{companyName(lang)}</p>
             <p><a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-white/75 hover:text-white">{CONTACT_EMAIL}</a></p>
             <p className="tnum"><a href="tel:+865527158818" className="text-white/75 hover:text-white">{CONTACT_PHONE}</a></p>
-            <p className="max-w-xs leading-relaxed text-white/50">{zh ? ADDRESS_CN : ADDRESS_EN}</p>
+            <p className="max-w-xs leading-relaxed text-white/50">{addressLine(lang)}</p>
           </div>
         </div>
         {legal && (
@@ -1658,14 +1663,14 @@ function Footer({ t, lang, go, goAdmin }: {
               <button type="button" aria-label={t.close} onClick={() => setLegal(null)} className="text-white/60 hover:text-white">{I.x}</button>
             </div>
             <p className="mt-3">
-              {"We use the details you submit through the inquiry form only to respond to your request and prepare a quotation. We do not sell personal data. Language preference is stored on your device; country-level lookup is used only to suggest a display language and is not stored. Contact us to access or delete your data."}
+              {tr(lang, "We use the details you submit through the inquiry form only to respond to your request and prepare a quotation. We do not sell personal data. Language preference is stored on your device; country-level lookup is used only to suggest a display language and is not stored. Contact us to access or delete your data.", "我们仅将您通过询价表单提交的信息用于回复您的需求与准备报价，不会出售个人数据。语言偏好保存在您的设备上；国家级定位仅用于推荐显示语言，不会被存储。如需查询或删除您的数据，请联系我们。")}
             </p>
           </div>
         )}
         <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 pt-6 text-xs text-white/50">
-          <span>© {new Date().getFullYear()} {zh ? COMPANY_CN : COMPANY_EN} {t.rights}</span>
+          <span>© {new Date().getFullYear()} {companyName(lang)} {t.rights}</span>
           <button type="button" onClick={() => setLegal("privacy")} className="font-semibold hover:text-white">{t.privacy}</button>
-          <button type="button" onClick={goAdmin} className="ms-auto font-semibold hover:text-white">Admin · 后台</button>
+          <button type="button" onClick={goAdmin} className="ms-auto font-semibold hover:text-white">{tr(lang, "Admin", "后台")}</button>
         </div>
       </div>
     </footer>
@@ -1701,7 +1706,7 @@ function ArticleView({ t, lang, id, back, goContact }: {
       ) : (
         <article className="mt-8">
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">
-            <span className="text-[#2456a6]">{article.category}</span> · <time dateTime={article.createdAt}>{fmt(article.createdAt)}</time>
+            <span className="text-[#2456a6]">{categoryLabel(lang, t, article.category)}</span> · <time dateTime={article.createdAt}>{fmt(article.createdAt)}</time>
           </p>
           <h1 className="font-display mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{article.title}</h1>
           {article.excerpt && <p className="mt-4 text-lg leading-relaxed text-[var(--dim)]">{article.excerpt}</p>}
@@ -1718,21 +1723,27 @@ function ArticleView({ t, lang, id, back, goContact }: {
   );
 }
 
-/* ---------- admin (Chinese UI for the site owner) ---------- */
-const STATUS_LABEL: Record<Inquiry["status"], string> = {
-  new: "新询价", read: "已查看", replied: "已回复", archived: "已归档",
-};
+/* ---------- admin (follows the selected site language) ---------- */
+function statusLabel(lang: LangCode, status: Inquiry["status"]): string {
+  switch (status) {
+    case "new": return tr(lang, "New", "新询价");
+    case "read": return tr(lang, "Read", "已查看");
+    case "replied": return tr(lang, "Replied", "已回复");
+    case "archived": return tr(lang, "Archived", "已归档");
+  }
+}
 const STATUS_STYLE: Record<Inquiry["status"], string> = {
   new: "bg-[#e9f1fb] text-[#1b4b96]", read: "bg-slate-100 text-slate-600",
   replied: "bg-sky-50 text-sky-700", archived: "bg-zinc-100 text-zinc-500",
 };
 
-function downloadInquiryCsv(rows: Inquiry[]) {
+function downloadInquiryCsv(rows: Inquiry[], lang: LangCode) {
+  const A = (en: string, zh: string) => tr(lang, en, zh);
   const columns: [string, keyof Inquiry][] = [
-    ["编号", "id"], ["姓名", "name"], ["邮箱", "email"], ["公司", "company"],
-    ["国家/地区", "country"], ["应用", "application"], ["电压与容量", "voltageCapacity"],
-    ["预估数量", "quantity"], ["留言", "message"], ["语言", "locale"],
-    ["状态", "status"], ["提交时间", "createdAt"],
+    [A("ID", "编号"), "id"], [A("Name", "姓名"), "name"], [A("Email", "邮箱"), "email"], [A("Company", "公司"), "company"],
+    [A("Country / Region", "国家/地区"), "country"], [A("Application", "应用"), "application"], [A("Voltage & capacity", "电压与容量"), "voltageCapacity"],
+    [A("Estimated quantity", "预估数量"), "quantity"], [A("Message", "留言"), "message"], [A("Language", "语言"), "locale"],
+    [A("Status", "状态"), "status"], [A("Submitted at", "提交时间"), "createdAt"],
   ];
   const escape = (value: unknown) => {
     const raw = String(value ?? "");
@@ -1754,7 +1765,8 @@ function downloadInquiryCsv(rows: Inquiry[]) {
   URL.revokeObjectURL(url);
 }
 
-function Admin({ back }: { back: () => void }) {
+function Admin({ back, lang, t }: { back: () => void; lang: LangCode; t: Strings }) {
+  const A = (en: string, zh: string) => tr(lang, en, zh);
   const qc = useQueryClient();
   const [tab, setTab] = useState<"inquiries" | "articles">("inquiries");
   const [inquiryQuery, setInquiryQuery] = useState("");
@@ -1776,7 +1788,15 @@ function Admin({ back }: { back: () => void }) {
       qc.invalidateQueries({ queryKey: ["admin-inquiries"] });
       qc.invalidateQueries({ queryKey: ["admin-articles"] });
     },
-    onError: (error) => setLoginError(error instanceof Error && error.message ? error.message : "登录失败，请重试。"),
+    onError: (error) => {
+      const message = error instanceof Error ? error.message : "";
+      setLoginError(
+        message.includes("15") ? A("Too many failed sign-in attempts. Please try again in 15 minutes.", "登录失败次数过多，请 15 分钟后再试。")
+        : message.includes("ADMIN_USERNAME") ? A("Admin login is not configured. Set ADMIN_USERNAME and ADMIN_PASSWORD first.", "后台登录尚未配置，请先设置 ADMIN_USERNAME 与 ADMIN_PASSWORD。")
+        : message.includes("请输入密码") ? A("Please enter your password.", "请输入密码。")
+        : message.includes("账号或密码") ? A("Incorrect username or password.", "账号或密码不正确。")
+        : A("Login failed. Please try again.", "登录失败，请重试。"));
+    },
   });
   const logout = useMutation({
     mutationFn: () => api.adminLogout({}),
@@ -1785,7 +1805,7 @@ function Admin({ back }: { back: () => void }) {
       qc.removeQueries({ queryKey: ["admin-articles"] });
       qc.invalidateQueries({ queryKey: ["admin-session"] });
     },
-    onError: () => setNotice("退出登录失败，请刷新后重试。"),
+    onError: () => setNotice(A("Logout failed. Please refresh and try again.", "退出登录失败，请刷新后重试。")),
   });
   const inquiries = useQuery({
     queryKey: ["admin-inquiries"], queryFn: () => api.listInquiries({ limit: 200 }), enabled: authenticated,
@@ -1800,23 +1820,23 @@ function Admin({ back }: { back: () => void }) {
   };
   const setStatus = useMutation({
     mutationFn: (v: { id: number; status: Inquiry["status"] }) => api.updateInquiryStatus(v),
-    onSuccess: () => { invalidate(); setNotice("询价状态已更新。"); },
-    onError: () => setNotice("状态更新失败，请刷新后重试。"),
+    onSuccess: () => { invalidate(); setNotice(A("Inquiry status updated.", "询价状态已更新。")); },
+    onError: () => setNotice(A("Status update failed. Please refresh and try again.", "状态更新失败，请刷新后重试。")),
   });
   const delInquiry = useMutation({
     mutationFn: (id: number) => api.deleteInquiry({ id }),
-    onSuccess: () => { invalidate(); setNotice("询价已删除。"); },
-    onError: () => setNotice("删除询价失败，请刷新后重试。"),
+    onSuccess: () => { invalidate(); setNotice(A("Inquiry deleted.", "询价已删除。")); },
+    onError: () => setNotice(A("Failed to delete the inquiry. Please refresh and try again.", "删除询价失败，请刷新后重试。")),
   });
   const delArticle = useMutation({
     mutationFn: (id: number) => api.deleteArticle({ id }),
-    onSuccess: () => { invalidate(); setNotice("文章已删除。"); },
-    onError: () => setNotice("删除文章失败，请刷新后重试。"),
+    onSuccess: () => { invalidate(); setNotice(A("Article deleted.", "文章已删除。")); },
+    onError: () => setNotice(A("Failed to delete the article. Please refresh and try again.", "删除文章失败，请刷新后重试。")),
   });
   const saveArticle = useMutation({
     mutationFn: (v: Parameters<typeof api.saveArticle>[0]) => api.saveArticle(v),
-    onSuccess: () => { invalidate(); setEditing(null); setNotice("文章已保存，前台新闻页已更新。"); },
-    onError: () => setNotice("保存失败，请检查标题等必填项后重试。"),
+    onSuccess: () => { invalidate(); setEditing(null); setNotice(A("Article saved. The public News page is updated.", "文章已保存，前台新闻页已更新。")); },
+    onError: () => setNotice(A("Save failed. Check required fields such as the title and try again.", "保存失败，请检查标题等必填项后重试。")),
   });
 
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -1834,7 +1854,7 @@ function Admin({ back }: { back: () => void }) {
     [r.name, r.email, r.company, r.country, r.application, r.voltageCapacity, r.quantity, r.message]
       .some((value) => value.toLocaleLowerCase().includes(searchTerm))) : filteredRows;
   const newCount = rows.filter((r) => r.status === "new").length;
-  const fmt = (iso: string) => new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+  const fmt = (iso: string) => new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
   const input = "w-full rounded-[6px] border border-[var(--border)] bg-white px-4 py-3 text-base outline-none focus:border-[#2456a6] focus:ring-2 focus:ring-[#2456a6]/20";
   const tabBtn = (active: boolean) =>
     `rounded-[6px] px-5 py-2.5 text-sm font-bold transition ${active ? "bg-[var(--ink)] text-white" : "border border-[var(--border)] bg-white"}`;
@@ -1842,23 +1862,22 @@ function Admin({ back }: { back: () => void }) {
   return (
     <main
       className={`mx-auto max-w-6xl px-4 py-10 sm:px-6${authenticated ? "" : " flex min-h-[calc(100dvh-4.0625rem)] flex-col sm:min-h-[calc(100dvh-4.3125rem)]"}`}
-      lang="zh-CN" dir="ltr">
+      lang={lang} dir={langMeta(lang).dir}>
       <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
-        <span className="rotate-180">{I.arrow}</span>返回前台网站
+        <span className="rotate-180 rtl:rotate-0">{I.arrow}</span>{A("Back to website", "返回前台网站")}
       </button>
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <img src={logoImg} alt={`${BRAND_CN} ${BRAND}`} className="h-12 w-auto sm:h-14" />
-        <h1 className="font-display text-3xl font-bold tracking-tight">{BRAND_CN} · 网站后台</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">{BRAND_CN} · {A("Website admin", "网站后台")}</h1>
       </div>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--dim)]">
-        查看前台访客提交的询价/留言，发布文章到前台「新闻」。文章语言可选 25 种，
-        前台按访客语言优先展示、无对应语言时显示英文版。
+        {A("Review inquiries and messages submitted by visitors, and publish articles to the public News page. Articles can be in any of the 25 site languages; the front end shows the visitor's language first and the English version when no matching language exists.", "查看前台访客提交的询价/留言，发布文章到前台「新闻」。文章语言可选 25 种，前台按访客语言优先展示、无对应语言时显示英文版。")}
       </p>
       {session.isPending ? (
-        <p className="mt-10 text-[var(--dim)]">正在确认登录状态…</p>
+        <p className="mt-10 text-[var(--dim)]">{A("Checking sign-in status…", "正在确认登录状态…")}</p>
       ) : session.isError ? (
         <p role="alert" className="mt-10 max-w-xl rounded-[6px] border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
-          无法确认登录状态，请刷新页面重试。
+          {A("Could not confirm sign-in status. Please refresh the page and try again.", "无法确认登录状态，请刷新页面重试。")}
         </p>
       ) : !authenticated ? (
         /* Login card centered horizontally and vertically: while logged
@@ -1872,22 +1891,22 @@ function Admin({ back }: { back: () => void }) {
             onSubmit={(e) => {
               e.preventDefault();
               if (!loginForm.username.trim() || !loginForm.password) {
-                setLoginError("请输入管理员账号和密码。");
+                setLoginError(A("Please enter the administrator username and password.", "请输入管理员账号和密码。"));
                 return;
               }
               login.mutate();
             }}
           >
-            <h2 className="font-display text-xl font-bold">管理员登录</h2>
+            <h2 className="font-display text-xl font-bold">{A("Administrator sign-in", "管理员登录")}</h2>
             <div className="mt-6 space-y-5">
               <div>
-                <label className="mb-1.5 block text-sm font-bold" htmlFor="admin-username">账号</label>
+                <label className="mb-1.5 block text-sm font-bold" htmlFor="admin-username">{A("Username", "账号")}</label>
                 <input id="admin-username" {...FIELDS.adminLogin.username} className={input}
                   autoComplete="username" value={loginForm.username}
                   onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })} />
               </div>
               <div>
-                <label className="mb-1.5 block text-sm font-bold" htmlFor="admin-password">密码</label>
+                <label className="mb-1.5 block text-sm font-bold" htmlFor="admin-password">{A("Password", "密码")}</label>
                 <input id="admin-password" {...FIELDS.adminLogin.password} type="password" className={input}
                   autoComplete="current-password" value={loginForm.password}
                   onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })} />
@@ -1896,14 +1915,14 @@ function Admin({ back }: { back: () => void }) {
             {loginError && <p role="alert" className="mt-5 text-sm font-semibold text-red-600">{loginError}</p>}
             <button type="submit" disabled={login.isPending}
               className="mt-7 w-full rounded-[6px] bg-[var(--ink)] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#1b4b96] disabled:opacity-50">
-              {login.isPending ? "登录中…" : "登录后台"}
+              {login.isPending ? A("Signing in…", "登录中…") : A("Sign in to admin", "登录后台")}
             </button>
           </form>
         ) : (
           <p role="alert" className="w-full max-w-xl rounded-[6px] border border-[var(--border)] bg-white px-6 py-8 text-sm leading-relaxed text-[var(--dim)]">
             {IS_STANDALONE
-              ? "后台登录尚未配置：请在服务器环境变量中设置 ADMIN_USERNAME 与 ADMIN_PASSWORD 后重启服务，再访问 /admin 登录。"
-              : "当前账号没有后台权限。后台仅对站长开放，请使用站长账号打开本页。"}
+              ? A("Admin login is not configured yet: set ADMIN_USERNAME and ADMIN_PASSWORD in the server environment, restart the service, then open /admin to sign in.", "后台登录尚未配置：请在服务器环境变量中设置 ADMIN_USERNAME 与 ADMIN_PASSWORD 后重启服务，再访问 /admin 登录。")
+              : A("This account does not have admin access. The admin area is for the site owner only; please open this page with the owner account.", "当前账号没有后台权限。后台仅对站长开放，请使用站长账号打开本页。")}
           </p>
         )}
         </div>
@@ -1911,15 +1930,15 @@ function Admin({ back }: { back: () => void }) {
       <>
       <div className="mt-7 flex flex-wrap items-center gap-2">
         <button type="button" className={tabBtn(tab === "inquiries")} onClick={() => setTab("inquiries")}>
-          询价留言{newCount > 0 ? `（${newCount} 条新）` : ""}
+          {A("Inquiries", "询价留言")}{newCount > 0 ? ` (${A("{n} new", "{n} 条新").replace("{n}", String(newCount))})` : ""}
         </button>
         <button type="button" className={tabBtn(tab === "articles")} onClick={() => setTab("articles")}>
-          文章管理（{articles.data?.articles.length ?? 0}）
+          {A("Article management", "文章管理")} ({articles.data?.articles.length ?? 0})
         </button>
         {session.data?.mode === "password" && (
           <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending}
             className="ms-auto rounded-[6px] border border-[var(--border)] bg-white px-4 py-2.5 text-sm font-bold disabled:opacity-50">
-            {logout.isPending ? "退出中…" : "退出登录"}
+            {logout.isPending ? A("Signing out…", "退出中…") : A("Sign out", "退出登录")}
           </button>
         )}
       </div>
@@ -1929,71 +1948,71 @@ function Admin({ back }: { back: () => void }) {
         <section className="mt-7">
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <label className="min-w-56 flex-1">
-              <span className="sr-only">搜索询价</span>
+              <span className="sr-only">{A("Search inquiries", "搜索询价")}</span>
               <input type="search" value={inquiryQuery} onChange={(e) => setInquiryQuery(e.target.value)}
-                placeholder="搜索姓名、邮箱、公司、国家或留言" className={input} />
+                placeholder={A("Search name, email, company, country or message", "搜索姓名、邮箱、公司、国家或留言")} className={input} />
             </label>
-            <button type="button" onClick={() => downloadInquiryCsv(shownRows)} disabled={shownRows.length === 0}
+            <button type="button" onClick={() => downloadInquiryCsv(shownRows, lang)} disabled={shownRows.length === 0}
               className="rounded-[6px] border border-[var(--border)] bg-white px-4 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40">
-              导出当前结果 CSV（{shownRows.length}）
+              {A("Export current results as CSV ({n})", "导出当前结果 CSV（{n}）").replace("{n}", String(shownRows.length))}
             </button>
           </div>
           <div className="flex flex-wrap gap-2">
-            {([["all", "全部"], ...Object.entries(STATUS_LABEL)] as [string, string][]).map(([v, label]) => (
+            {([["all", A("All", "全部")], ...(["new", "read", "replied", "archived"] as const).map((st) => [st, statusLabel(lang, st)] as [string, string])] as [string, string][]).map(([v, label]) => (
               <button key={v} type="button" onClick={() => setStatusFilter(v)}
                 className={`rounded-[6px] border px-4 py-2 text-sm font-semibold transition ${statusFilter === v ? "border-[var(--ink)] bg-[var(--ink)] text-white" : "border-[var(--border)] bg-white"}`}>
                 {label}
               </button>
             ))}
           </div>
-          {inquiries.isPending ? <p className="mt-8 text-[var(--dim)]">加载中…</p>
+          {inquiries.isPending ? <p className="mt-8 text-[var(--dim)]">{A("Loading…", "加载中…")}</p>
             : inquiries.isError ? (
               <p role="alert" className="mt-8 rounded-[6px] border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
-                无法读取询价数据。请确认当前账号具有站长权限，然后刷新页面重试。
+                {A("Could not load inquiry data. Make sure this account has site-owner access, then refresh and try again.", "无法读取询价数据。请确认当前账号具有站长权限，然后刷新页面重试。")}
               </p>
             ) : shownRows.length === 0 ? (
               <p className="mt-8 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-12 text-center text-[var(--dim)]">
-                暂无询价留言。访客在前台提交「Get a Quote」表单后，会出现在这里。
+                {A("No inquiries yet. When a visitor submits the Get a Quote form, it will appear here.", "暂无询价留言。访客在前台提交「Get a Quote」表单后，会出现在这里。")}
               </p>
             ) : (
               <ul className="mt-6 space-y-3">
                 {shownRows.map((r) => (
                   <li key={r.id} className="rounded-[6px] border border-[var(--border)] bg-white p-5">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                      <span className={`rounded-[6px] px-2.5 py-1 text-xs font-bold ${STATUS_STYLE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
+                      <span className={`rounded-[6px] px-2.5 py-1 text-xs font-bold ${STATUS_STYLE[r.status]}`}>{statusLabel(lang, r.status)}</span>
                       <strong className="font-display">{r.name}</strong>
                       <span className="text-sm text-[var(--dim)]">{r.company || "—"} · {r.country || "—"}</span>
                       <time className="ms-auto text-xs text-[var(--dim)]" dateTime={r.createdAt}>{fmt(r.createdAt)}</time>
                     </div>
                     <p className="mt-2 line-clamp-2 text-sm text-[var(--dim)]">
-                      {[r.application, r.voltageCapacity, r.quantity, r.message].filter(Boolean).join(" · ") || "（无详细内容）"}
+                      {[r.application, r.voltageCapacity, r.quantity, r.message].filter(Boolean).join(" · ") || A("(No details)", "（无详细内容）")}
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2">
                       <button type="button" onClick={() => { setOpenId(openId === r.id ? null : r.id); if (r.status === "new") setStatus.mutate({ id: r.id, status: "read" }); }}
                         className="rounded-[6px] border border-[var(--border)] px-4 py-2 text-sm font-semibold">
-                        {openId === r.id ? "收起详情" : "查看详情"}
+                        {openId === r.id ? A("Hide details", "收起详情") : A("View details", "查看详情")}
                       </button>
-                      <a href={`mailto:${r.email}`} className="rounded-[6px] bg-[var(--ink)] px-4 py-2 text-sm font-bold text-white">邮件回复</a>
+                      <a href={`mailto:${r.email}`} className="rounded-[6px] bg-[var(--ink)] px-4 py-2 text-sm font-bold text-white">{A("Reply by email", "邮件回复")}</a>
                       {(["replied", "archived"] as const).map((s) => (
                         <button key={s} type="button" onClick={() => setStatus.mutate({ id: r.id, status: s })}
                           className="rounded-[6px] border border-[var(--border)] px-4 py-2 text-sm font-semibold">
-                          标记{STATUS_LABEL[s]}
+                          {A("Mark as {status}", "标记{status}").replace("{status}", statusLabel(lang, s))}
                         </button>
                       ))}
                       {confirmDel === `inq-${r.id}` ? (
                         <button type="button" onClick={() => { delInquiry.mutate(r.id); setConfirmDel(""); }}
-                          className="rounded-[6px] bg-red-600 px-4 py-2 text-sm font-bold text-white">确认删除</button>
+                          className="rounded-[6px] bg-red-600 px-4 py-2 text-sm font-bold text-white">{A("Confirm delete", "确认删除")}</button>
                       ) : (
                         <button type="button" onClick={() => setConfirmDel(`inq-${r.id}`)}
-                          className="rounded-[6px] border border-red-200 px-4 py-2 text-sm font-semibold text-red-600">删除</button>
+                          className="rounded-[6px] border border-red-200 px-4 py-2 text-sm font-semibold text-red-600">{A("Delete", "删除")}</button>
                       )}
                     </div>
                     {openId === r.id && (
                       <dl className="mt-5 grid gap-x-8 gap-y-2 pt-4 text-sm sm:grid-cols-2">
                         {[
-                          ["邮箱", r.email], ["公司", r.company], ["国家/地区", r.country],
-                          ["应用", r.application], ["电压与容量", r.voltageCapacity], ["预估数量", r.quantity],
-                          ["提交语言", r.locale], ["留言", r.message],
+                          [A("Email", "邮箱"), r.email], [A("Company", "公司"), r.company], [A("Country / Region", "国家/地区"), r.country],
+                          [A("Application", "应用"), r.application], [A("Voltage & capacity", "电压与容量"), r.voltageCapacity], [A("Estimated quantity", "预估数量"), r.quantity],
+                          [A("Submitted language", "提交语言"), r.locale], [A("Message", "留言"), r.message],
                         ].map(([k, v]) => (
                           <div key={k} className="flex gap-3"><dt className="w-24 shrink-0 font-bold text-[var(--dim)]">{k}</dt><dd className="whitespace-pre-wrap break-words">{v || "—"}</dd></div>
                         ))}
@@ -2011,42 +2030,42 @@ function Admin({ back }: { back: () => void }) {
           {!editing && (
             <button type="button" onClick={() => { setEditing({ ...blank }); setNotice(""); }}
               className="rounded-[6px] bg-[var(--ink)] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1b4b96]">
-              + 发布新文章
+              + {A("Publish new article", "发布新文章")}
             </button>
           )}
           {editing && (
             <form className="rounded-[6px] border border-[var(--border)] bg-white p-6 sm:p-8"
               onSubmit={(e) => { e.preventDefault(); if (editing.title.trim()) saveArticle.mutate(editing); }}>
-              <h2 className="font-display text-xl font-bold">{editing.id ? "编辑文章" : "发布新文章"}</h2>
+              <h2 className="font-display text-xl font-bold">{editing.id ? A("Edit article", "编辑文章") : A("Publish new article", "发布新文章")}</h2>
               <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-title">标题 *</label>
+                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-title">{A("Title *", "标题 *")}</label>
                   <input id="a-title" {...FIELDS.saveArticle.title} className={input} value={editing.title}
                     onChange={(e) => setEditing({ ...editing, title: e.target.value })} />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-lang">文章语言</label>
+                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-lang">{A("Article language", "文章语言")}</label>
                   <select id="a-lang" className={input} value={editing.language}
                     onChange={(e) => setEditing({ ...editing, language: e.target.value as LangCode })}>
                     {LANGS.map((l) => <option key={l.code} value={l.code}>{l.native}（{l.english}）</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-cat">分类</label>
+                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-cat">{A("Category", "分类")}</label>
                   <select id="a-cat" className={input} value={editing.category}
                     onChange={(e) => setEditing({ ...editing, category: e.target.value })}>
-                    {["Company News", "Engineering", "Products", "Applications", "Quality"].map((c) => (
-                      <option key={c} value={c}>{c}</option>
+                    {ARTICLE_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>{categoryLabel(lang, t, c)}</option>
                     ))}
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-excerpt">摘要（列表页显示）</label>
+                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-excerpt">{A("Excerpt (shown in the list)", "摘要（列表页显示）")}</label>
                   <textarea id="a-excerpt" {...FIELDS.saveArticle.excerpt} rows={2} className={input} value={editing.excerpt}
                     onChange={(e) => setEditing({ ...editing, excerpt: e.target.value })} />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-body">正文（空行分段）</label>
+                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-body">{A("Body (blank line between paragraphs)", "正文（空行分段）")}</label>
                   <textarea id="a-body" {...FIELDS.saveArticle.body} rows={10} className={input} value={editing.body}
                     onChange={(e) => setEditing({ ...editing, body: e.target.value })} />
                 </div>
@@ -2054,37 +2073,37 @@ function Admin({ back }: { back: () => void }) {
               <label className="mt-5 flex cursor-pointer items-center gap-3 text-sm font-semibold">
                 <input type="checkbox" className="h-5 w-5 accent-[#2456a6]" checked={editing.published}
                   onChange={(e) => setEditing({ ...editing, published: e.target.checked })} />
-                立即发布到前台（取消勾选则存为草稿）
+                {A("Publish to the front end now (uncheck to save as draft)", "立即发布到前台（取消勾选则存为草稿）")}
               </label>
               <div className="mt-7 flex flex-wrap gap-3">
                 <button type="submit" disabled={saveArticle.isPending || !editing.title.trim()}
                   className="rounded-[6px] bg-[var(--ink)] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#1b4b96] disabled:opacity-50">
-                  {saveArticle.isPending ? "保存中…" : "保存文章"}
+                  {saveArticle.isPending ? A("Saving…", "保存中…") : A("Save article", "保存文章")}
                 </button>
                 <button type="button" onClick={() => setEditing(null)}
-                  className="rounded-[6px] border border-[var(--border)] bg-white px-7 py-3 text-sm font-bold">取消</button>
+                  className="rounded-[6px] border border-[var(--border)] bg-white px-7 py-3 text-sm font-bold">{A("Cancel", "取消")}</button>
               </div>
             </form>
           )}
-          {articles.isPending ? <p className="mt-8 text-[var(--dim)]">加载中…</p>
+          {articles.isPending ? <p className="mt-8 text-[var(--dim)]">{A("Loading…", "加载中…")}</p>
             : articles.isError ? (
               <p role="alert" className="mt-8 rounded-[6px] border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
-                无法读取文章列表。请刷新页面重试。
+                {A("Could not load the article list. Please refresh and try again.", "无法读取文章列表。请刷新页面重试。")}
               </p>
             ) : (articles.data?.articles.length ?? 0) === 0 ? (
               <p className="mt-8 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-12 text-center text-[var(--dim)]">
-                暂无文章。点击「发布新文章」，文章会出现在前台新闻页。
+                {A("No articles yet. Choose “Publish new article” and it will appear on the public News page.", "暂无文章。点击「发布新文章」，文章会出现在前台新闻页。")}
               </p>
             ) : (
               <ul className="mt-6 space-y-3">
                 {articles.data?.articles.map((a) => (
                   <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[6px] border border-[var(--border)] bg-white p-5">
                     <span className={`rounded-[6px] px-2.5 py-1 text-xs font-bold ${a.published ? "bg-[#e9f1fb] text-[#1b4b96]" : "bg-zinc-100 text-zinc-500"}`}>
-                      {a.published ? "已发布" : "草稿"}
+                      {a.published ? A("Published", "已发布") : A("Draft", "草稿")}
                     </span>
                     <strong className="font-display">{a.title}</strong>
                     <span className="text-sm text-[var(--dim)]">
-                      {langMeta(isLangCode(a.language) ? a.language : "en").native} · {a.category} · {fmt(a.createdAt)}
+                      {langMeta(isLangCode(a.language) ? a.language : "en").native} · {categoryLabel(lang, t, a.category)} · {fmt(a.createdAt)}
                     </span>
                     <span className="ms-auto flex gap-2">
                       <button type="button"
@@ -2093,13 +2112,13 @@ function Admin({ back }: { back: () => void }) {
                           language: isLangCode(a.language) ? a.language : "en",
                           category: a.category, published: a.published,
                         })}
-                        className="rounded-[6px] border border-[var(--border)] px-4 py-2 text-sm font-semibold">编辑</button>
+                        className="rounded-[6px] border border-[var(--border)] px-4 py-2 text-sm font-semibold">{A("Edit", "编辑")}</button>
                       {confirmDel === `art-${a.id}` ? (
                         <button type="button" onClick={() => { delArticle.mutate(a.id); setConfirmDel(""); }}
-                          className="rounded-[6px] bg-red-600 px-4 py-2 text-sm font-bold text-white">确认删除</button>
+                          className="rounded-[6px] bg-red-600 px-4 py-2 text-sm font-bold text-white">{A("Confirm delete", "确认删除")}</button>
                       ) : (
                         <button type="button" onClick={() => setConfirmDel(`art-${a.id}`)}
-                          className="rounded-[6px] border border-red-200 px-4 py-2 text-sm font-semibold text-red-600">删除</button>
+                          className="rounded-[6px] border border-red-200 px-4 py-2 text-sm font-semibold text-red-600">{A("Delete", "删除")}</button>
                       )}
                     </span>
                   </li>
@@ -2186,17 +2205,17 @@ export function App() {
     const title = activeProduct
       ? `${bi(activeProduct.name, lang)} · ${BRAND}`
       : page === "home" || page === "other"
-        ? `${BRAND} ${BRAND_CN} — Power Batteries & Energy Storage`
+        ? `${BRAND} ${BRAND_CN} — ${tr(lang, "Power Batteries & Energy Storage", "动力电池与储能")}`
         : `${pageLabel[page]} · ${BRAND}`;
     const descriptions: Record<Page, string> = {
-      home: "Universal Aerial Power manufactures custom lithium battery packs and energy storage systems for vehicle, industrial and renewable energy applications.",
-      about: "Learn about Universal Aerial Power, our battery engineering capabilities, manufacturing facilities, quality systems and certifications.",
-      products: "Explore custom lithium battery packs, energy storage cabinets and battery solutions from Universal Aerial Power.",
-      solutions: "Discover battery and energy storage solutions for commercial and industrial storage, solar charging, vehicle and off-grid applications.",
-      manufacturing: "Explore Universal Aerial Power manufacturing processes, testing capabilities, quality control and battery production facilities.",
-      cases: "Review energy storage and battery application projects delivered by Universal Aerial Power.",
-      resources: "Read company news and technical insights from Universal Aerial Power.",
-      contact: "Contact Universal Aerial Power for custom battery pack engineering, energy storage solutions and project quotations.",
+      home: tr(lang, "Universal Aerial Power manufactures custom lithium battery packs and energy storage systems for vehicle, industrial and renewable energy applications.", "万航益电专注定制锂电池 PACK 与储能系统，服务车辆、工业与可再生能源应用。"),
+      about: tr(lang, "Learn about Universal Aerial Power, our battery engineering capabilities, manufacturing facilities, quality systems and certifications.", "了解万航益电的电池工程能力、制造设施、质量体系与资质认证。"),
+      products: tr(lang, "Explore custom lithium battery packs, energy storage cabinets and battery solutions from Universal Aerial Power.", "浏览万航益电定制锂电池 PACK、储能柜与电池解决方案。"),
+      solutions: tr(lang, "Discover battery and energy storage solutions for commercial and industrial storage, solar charging, vehicle and off-grid applications.", "了解面向工商业储能、光储充、车辆与离网应用的电池与储能解决方案。"),
+      manufacturing: tr(lang, "Explore Universal Aerial Power manufacturing processes, testing capabilities, quality control and battery production facilities.", "了解万航益电制造工艺、测试能力、质量控制与电池生产设施。"),
+      cases: tr(lang, "Review energy storage and battery application projects delivered by Universal Aerial Power.", "查看万航益电已交付的储能与电池应用项目。"),
+      resources: tr(lang, "Read company news and technical insights from Universal Aerial Power.", "阅读万航益电公司新闻与技术动态。"),
+      contact: tr(lang, "Contact Universal Aerial Power for custom battery pack engineering, energy storage solutions and project quotations.", "联系万航益电，获取定制电池 PACK 工程、储能方案与项目报价。"),
     };
     const descriptionText = activeProduct
       ? bi(activeProduct.tagline, lang)
@@ -2208,6 +2227,10 @@ export function App() {
     if (ogTitle) ogTitle.content = title;
     const ogDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
     if (ogDescription) ogDescription.content = descriptionText;
+    const twitterTitle = document.querySelector<HTMLMetaElement>('meta[name="twitter:title"]');
+    if (twitterTitle) twitterTitle.content = title;
+    const twitterDescription = document.querySelector<HTMLMetaElement>('meta[name="twitter:description"]');
+    if (twitterDescription) twitterDescription.content = descriptionText;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, lang, view]);
   const dir = langMeta(lang).dir;
@@ -2216,7 +2239,7 @@ export function App() {
     <div ref={rootRef} dir={dir} lang={lang} className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <Header t={t} lang={lang} setLang={setLang} page={page} go={go} />
       {view.kind === "admin" ? (
-        <Admin back={() => go("home")} />
+        <Admin back={() => go("home")} lang={lang} t={t} />
       ) : view.kind === "article" ? (
         <ArticleView t={t} lang={lang} id={view.id} back={() => go("resources")} goContact={() => go("contact")} />
       ) : view.kind === "product" ? (
@@ -2229,7 +2252,7 @@ export function App() {
       ) : view.kind === "solutions" ? (
         <SolutionsPage t={t} lang={lang} copy={copy} />
       ) : view.kind === "manufacturing" ? (
-        <ManufacturingPage t={t} lang={lang} copy={copy} go={go} />
+        <ManufacturingPage t={t} lang={lang} copy={copy} />
       ) : view.kind === "cases" ? (
         <CasesPage t={t} lang={lang} copy={copy} />
       ) : view.kind === "resources" ? (

@@ -1,6 +1,8 @@
-// 25-language UI dictionary.
-// Core interface strings are fully translated for every language.
-// Long-form product/article body copy falls back to English (see App.tsx).
+// 25-language UI dictionary: interface strings are fully translated for
+// every language here; long-form body copy (products, solutions, cases,
+// about, manufacturing, news chrome, contact, admin prompts) is fully
+// translated in translations.ts — no language falls back to English.
+import { BODY_TR, BODY_TR_HANT } from "./translations";
 
 export const LANGS = [
   { code: "en", native: "English", english: "English", dir: "ltr" },
@@ -1472,7 +1474,38 @@ const fil: Strings = {
   backToProducts: "Bumalik sa Products", specifications: "Mga Spec", featuredProducts: "Tampok na produkto",
 };
 
-export const STRINGS: Record<LangCode, Strings> = {
+const BASE_STRINGS: Record<LangCode, Strings> = {
   en, "zh-Hans": zhHans, "zh-Hant": zhHant, es, hi, ar, fr, pt, ru, ja,
   de, ko, it, tr, id, vi, th, pl, nl, ur, bn, fa, uk, ms, fil,
 };
+
+/* Section headings/subtitles and the footer line were reworded when the
+   site took on the real company profile; the per-language dictionaries
+   above still carry the older generic wording for these keys. Refresh
+   them from the same full translation set as the body copy so every
+   language says what the current English/Chinese headings say. */
+const REFRESHED_KEYS = [
+  "heroKicker", "productsTitle", "productsSub", "applicationsTitle",
+  "applicationsSub", "solutionsTitle", "solutionsSub", "manufacturingTitle",
+  "manufacturingSub", "qualityTitle", "qualitySub", "footerTag", "noProducts",
+] as const;
+
+export const STRINGS: Record<LangCode, Strings> = Object.fromEntries(
+  Object.entries(BASE_STRINGS).map(([code, strings]) => {
+    if (code === "en" || code === "zh-Hans") return [code, strings];
+    const dict = code === "zh-Hant" ? BODY_TR_HANT : BODY_TR[code];
+    if (!dict) return [code, strings];
+    const next = { ...strings };
+    for (const key of REFRESHED_KEYS) {
+      const source = code === "zh-Hant" ? zhHans[key] : en[key];
+      const translated = dict[source];
+      if (translated) next[key] = translated;
+    }
+    return [code, next];
+  }),
+) as Record<LangCode, Strings>;
+
+// Filipino category labels that were left in English.
+STRINGS.fil.appEnergy = "Imbakan ng Enerhiya";
+STRINGS.fil.catPower = "Mga Power Battery Pack";
+STRINGS.fil.catResidential = "Imbakan ng Enerhiya sa Bahay";

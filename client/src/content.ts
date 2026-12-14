@@ -4,6 +4,8 @@
 // between pages (e.g. 206/209 kWh). Doubtful case savings amounts and
 // third-party cases from the profile are deliberately not published.
 
+import { BODY_TR, BODY_TR_HANT } from "./translations";
+
 // Real product / application / case photos extracted from the company
 // profile (A06.pdf) supplied by the owner; copied into client assets.
 import vehiclePackImg from "./assets/products/vehicle-pack.jpg";
@@ -125,7 +127,7 @@ export const PRODUCTS: Product[] = [
         ],
       },
       paramTable([
-        [L("Chemistry", "电芯体系"), "LFP （磷酸铁锂）"],
+        [L("Chemistry", "电芯体系"), L("LFP (lithium iron phosphate)", "LFP（磷酸铁锂）")],
         [L("Operating temperature", "工作温度"), "-20 – 55 °C"],
         [L("Heating", "加热"), L("Heating film", "加热膜")],
         [L("Protection", "防护等级"), "IP67"],
@@ -241,7 +243,7 @@ export const PRODUCTS: Product[] = [
         [C.voltage, "665.6 V"],
         [C.capacity, "314 Ah"],
         [C.energy, "209 kWh"],
-        [L("Chemistry", "电芯体系"), "LFP （磷酸铁锂）"],
+        [L("Chemistry", "电芯体系"), L("LFP (lithium iron phosphate)", "LFP（磷酸铁锂）")],
         [L("Rated charging current", "额定充电电流"), "157 A"],
         [L("Rated discharging current", "额定放电电流"), "157 A"],
         [L("DC voltage range", "直流电压范围"), "600 – 1000 V"],
@@ -344,7 +346,7 @@ export const PRODUCTS: Product[] = [
         [L("Charging", "充电"), L("Grid direct charging", "市电直充")],
         [L("Display", "显示"), L("Data panel, real-time display", "数据面板实时显示")],
         [L("Cell", "电芯"), "3.2 V · 206 Ah"],
-        [L("Chemistry", "电池类型"), "LFP （磷酸铁锂）"],
+        [L("Chemistry", "电池类型"), L("LFP (lithium iron phosphate)", "LFP（磷酸铁锂）")],
         [L("Discharge current", "放电电流"), "< 30 A"],
         [L("Charging current", "充电电流"), "< 20 A"],
         [L("Operating temperature", "工作温度"), L("Discharge -20 – 65 °C / Charge 0 – 55 °C", "放电 -20 – 65 °C / 充电 0 – 55 °C")],
@@ -382,7 +384,7 @@ export const PRODUCTS: Product[] = [
         [L("Discharge current", "放电电流"), "100 A"],
         [L("Communication", "通讯"), L("RS485, parallel operation supported", "RS485，支持并机")],
         [L("Cell", "电芯"), "3.2 V · 100 Ah"],
-        [L("Chemistry", "电池类型"), "LFP （磷酸铁锂）"],
+        [L("Chemistry", "电池类型"), L("LFP (lithium iron phosphate)", "LFP（磷酸铁锂）")],
         [L("Charging current", "充电电流"), "< 20 A"],
         [L("Operating temperature", "工作温度"), L("Discharge -20 – 65 °C / Charge 0 – 55 °C", "放电 -20 – 65 °C / 充电 0 – 55 °C")],
         [L("Enclosure", "外壳材质"), L("Sheet metal", "钣金")],
@@ -549,8 +551,8 @@ export const CASES: CaseStudy[] = [
   },
 ];
 
-/* ---------- page copy: full English + Chinese; other languages use the
-   translated interface strings with English body copy as fallback ---------- */
+/* ---------- page copy: authored in English + Simplified Chinese here;
+   pageCopy() below serves every other language from translations.ts ---------- */
 export interface PageCopy {
   valuesLine: string;
   homeBusinessTitle: string;
@@ -949,9 +951,60 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
   },
 };
 
-export function pageCopy(lang: string): PageCopy {
-  return lang.startsWith("zh") ? COPY.zh : COPY.en;
-}
+/* ---------- localization: English + Simplified Chinese are authored in
+   this file; the other 23 languages carry a full translation of every
+   body string in translations.ts (keyed by the English source, and by the
+   Simplified Chinese source for Traditional Chinese). No language falls
+   back to English body copy. ---------- */
 export function bi(text: BiText, lang: string): string {
-  return lang.startsWith("zh") ? text.zh : text.en;
+  if (lang === "en") return text.en;
+  if (lang === "zh-Hans") return text.zh;
+  if (lang === "zh-Hant") return BODY_TR_HANT[text.zh] ?? text.zh;
+  return BODY_TR[lang]?.[text.en] ?? text.en;
+}
+/** Localize a one-off UI string authored as an English/Chinese pair. */
+export function tr(lang: string, en: string, zh: string): string {
+  return bi({ en, zh }, lang);
+}
+export function companyName(lang: string): string {
+  if (lang === "zh-Hans") return COMPANY_CN;
+  if (lang === "zh-Hant") return BODY_TR_HANT[COMPANY_CN] ?? COMPANY_CN;
+  return COMPANY_EN;
+}
+export function addressLine(lang: string): string {
+  if (lang === "zh-Hans") return ADDRESS_CN;
+  if (lang === "zh-Hant") return BODY_TR_HANT[ADDRESS_CN] ?? ADDRESS_CN;
+  return ADDRESS_EN;
+}
+
+function localizeCopy(source: PageCopy, dict: Record<string, string>): PageCopy {
+  const map = (v: unknown, path: string): unknown => {
+    if (typeof v === "string") {
+      // Proper names and stored values stay as authored: partner company
+      // names, quote-form option values (saved on inquiries), business-line
+      // category keys and certificate standard names.
+      if (path.startsWith("partners") || path.endsWith(".value") ||
+          path.endsWith(".category") || path.endsWith(".name")) return v;
+      return dict[v] ?? v;
+    }
+    if (Array.isArray(v)) return v.map((x, i) => map(x, `${path}[${i}]`));
+    if (v && typeof v === "object") {
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, map(x, path ? `${path}.${k}` : k)]));
+    }
+    return v;
+  };
+  return map(source, "") as PageCopy;
+}
+
+const copyCache = new Map<string, PageCopy>();
+export function pageCopy(lang: string): PageCopy {
+  if (lang === "en") return COPY.en;
+  if (lang === "zh-Hans") return COPY.zh;
+  const cached = copyCache.get(lang);
+  if (cached) return cached;
+  const copy = lang === "zh-Hant"
+    ? localizeCopy(COPY.zh, BODY_TR_HANT)
+    : localizeCopy(COPY.en, BODY_TR[lang] ?? {});
+  copyCache.set(lang, copy);
+  return copy;
 }
