@@ -52,14 +52,66 @@ function toArticle(r: typeof schema.articles.$inferSelect) {
 
 /** Admin actions are owner-only: the public site (shared/published copies and
  *  other viewers) must never read inquiry personal data or mutate content.
- *  Only submitInquiry and listArticles (published) stay public. */
+ *  Only submitInquiry and listArticles (published) stay public.
+ *
+ *  Two hosting modes share this contract:
+ *  - Muse-hosted: the runtime identifies the site owner (ctx.viewer.isOwner);
+ *    no password is involved and adminLogin/adminLogout are no-ops for the
+ *    owner and refused for everyone else.
+ *  - Standalone deployment (http://your-site/admin): standalone/server.ts
+ *    intercepts adminSession/adminLogin/adminLogout and every admin action
+ *    before dispatch, checking ADMIN_USERNAME / ADMIN_PASSWORD from the
+ *    environment and a signed HttpOnly session cookie. Those handlers below
+ *    never run there, so password login cannot be bypassed through them. */
 function requireOwner(ctx: Ctx) {
   if (ctx.viewer?.isOwner !== true) {
     throw new Error("This area is only available to the site owner.");
   }
 }
 
+const adminSessionOut = z.object({
+  authenticated: z.boolean(),
+  mode: z.enum(["owner", "password", "none"]),
+  passwordLoginConfigured: z.boolean(),
+});
+
 export const Actions = {
+  adminSession: defineAction({
+    description: "Reports whether the current visitor may use the admin area (Muse owner identity here; password session cookie on standalone deployment).",
+    request: z.object({}),
+    response: adminSessionOut,
+    async handler(ctx) {
+      if (ctx.viewer?.isOwner === true) {
+        return { authenticated: true, mode: "owner" as const, passwordLoginConfigured: false };
+      }
+      return { authenticated: false, mode: "none" as const, passwordLoginConfigured: false };
+    },
+  }),
+
+  adminLogin: defineAction({
+    description: "Logs the administrator in with username and password on standalone deployment; on Muse hosting the owner identity is used instead.",
+    request: z.object({
+      username: z.string().trim().min(1).max(120),
+      password: z.string().min(1).max(256),
+    }),
+    response: adminSessionOut,
+    async handler(ctx) {
+      if (ctx.viewer?.isOwner === true) {
+        return { authenticated: true, mode: "owner" as const, passwordLoginConfigured: false };
+      }
+      throw new Error("账号或密码不正确。");
+    },
+  }),
+
+  adminLogout: defineAction({
+    description: "Logs the administrator out (clears the session cookie on standalone deployment).",
+    request: z.object({}),
+    response: z.object({ ok: z.boolean() }),
+    async handler() {
+      return { ok: true };
+    },
+  }),
+
   submitInquiry: defineAction({
     description: "Saves a visitor quote request / message from the public website so it can be read in the admin area.",
     request: z.object({

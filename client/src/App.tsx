@@ -65,7 +65,21 @@ type Page = "home" | "about" | "products" | "solutions" | "manufacturing" | "cas
 type View = { kind: Page } | { kind: "product"; id: string } | { kind: "article"; id: number } | { kind: "admin" };
 
 const PAGE_ROUTES: Page[] = ["home", "about", "products", "solutions", "manufacturing", "cases", "resources", "contact"];
-function viewFromHash(): View {
+
+/* Standalone deployment serves this same bundle from the site's own server
+   (standalone/server.ts), which injects this marker into index.html. There
+   the admin area lives at the real path /admin (http://your-site/admin)
+   with username/password login; on Muse hosting the marker is absent,
+   /admin is never pushed into the address bar, and the owner identity
+   grants access via the #/admin hash route as before. */
+declare global {
+  interface Window { __UAP_STANDALONE__?: boolean }
+}
+const IS_STANDALONE = typeof window !== "undefined" && window.__UAP_STANDALONE__ === true;
+const isAdminPath = () => /(?:^|\/)admin\/?$/.test(window.location.pathname);
+
+function viewFromUrl(): View {
+  if (isAdminPath()) return { kind: "admin" };
   let route = window.location.hash.replace(/^#\/?/, "");
   try { route = decodeURIComponent(route); } catch { return { kind: "home" }; }
   if (!route || route === "home") return { kind: "home" };
@@ -718,9 +732,8 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
     return () => document.removeEventListener("keydown", onKey);
   }, [lightbox]);
   const zh = lang.startsWith("zh");
-  /* one representative product image per business line, plus a short index
-     of that line's systems (full cards and spec tables live on Products) */
-  const lineCategories: CatKey[][] = [["catPower", "catSmall"], ["catCommercial", "catResidential", "catMobile"]];
+  /* one representative product image per business line
+     (full cards and spec tables live on Products) */
   const lineHeroIds = ["vehicle-lfp-pack", "ess-261-liquid-cooled"];
   return (
     <main className="page-about">
@@ -786,15 +799,14 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
         </div>
       </section>
 
-      {/* two business lines: one large product image each, short text,
-          a compact system index and the entry into Products */}
+      {/* two business lines: one large product image each, short text
+          and the entry into Products */}
       <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <SectionHead title={copy.homeBusinessTitle} />
           <div className="mt-12 grid gap-14 md:grid-cols-2 md:gap-10 lg:gap-14">
             {copy.homeBusiness.map((b, i) => {
               const hero = PRODUCTS.find((p) => p.id === lineHeroIds[i]);
-              const systems = PRODUCTS.filter((p) => (lineCategories[i] ?? []).includes(p.category)).slice(0, 4);
               return (
                 <Reveal key={b.title} delay={i * 80}>
                   <article className="flex h-full flex-col">
@@ -806,16 +818,8 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
                     )}
                     <h3 className="font-display mt-8 text-[28px] font-bold leading-tight tracking-tight">{b.title}</h3>
                     <p className="mt-3 max-w-md leading-[1.8] text-[var(--dim)]">{b.text}</p>
-                    <ul className="mt-7 flex-1 space-y-3">
-                      {systems.map((p) => (
-                        <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-0.5">
-                          <span className="text-sm font-semibold">{bi(p.name, lang)}</span>
-                          <span className="tnum text-sm font-bold text-[#1b4b96]">{p.headline}</span>
-                        </li>
-                      ))}
-                    </ul>
                     <button type="button" onClick={() => goProducts(b.category)}
-                      className="mt-9 self-start rounded-[6px] bg-[var(--ink)] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1b4b96]">
+                      className="mt-8 self-start rounded-[6px] bg-[var(--ink)] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1b4b96]">
                       {t.exploreProducts}
                     </button>
                   </article>
@@ -1286,13 +1290,14 @@ function ManufacturingPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; 
               return (
                 <Reveal key={caption} delay={(i % 4) * 60}>
                   <figure>
-                    {/* fixed height at every breakpoint (not aspect-ratio,
-                        which collapsed in some browsers) — all eight PACK
-                        line photos share one height, object-cover crops
-                        without distortion */}
-                    <div className="h-[128px] overflow-hidden rounded-[6px] sm:h-[200px] lg:h-[180px] xl:h-[220px]">
-                      <img src={src} alt={caption} loading="lazy"
-                        className="block h-full w-full object-cover" />
+                    {/* All eight PACK line photos share ONE fixed height
+                        per breakpoint via .process-photo in theme.css
+                        (128 / 200 / 180 / 220px) — never the photo's own
+                        aspect ratio, which differs per source file and
+                        made the second row taller than the first.
+                        object-cover crops to fill, without distortion. */}
+                    <div className="process-photo">
+                      <img src={src} alt={caption} loading="lazy" />
                     </div>
                     <figcaption className="mt-3 flex items-baseline gap-2.5">
                       <span className="text-sm font-semibold leading-snug">{caption}</span>
@@ -1753,8 +1758,41 @@ function Admin({ back }: { back: () => void }) {
   const qc = useQueryClient();
   const [tab, setTab] = useState<"inquiries" | "articles">("inquiries");
   const [inquiryQuery, setInquiryQuery] = useState("");
-  const inquiries = useQuery({ queryKey: ["admin-inquiries"], queryFn: () => api.listInquiries({ limit: 200 }) });
-  const articles = useQuery({ queryKey: ["admin-articles"], queryFn: () => api.listAllArticles({ limit: 200 }) });
+  /* Login gate: Muse hosting authenticates the site owner by identity;
+     standalone deployment (/admin) requires the environment-configured
+     username/password, held in a signed HttpOnly session cookie. Admin
+     data is only requested once the session says authenticated, and the
+     server independently rejects every admin action without it. */
+  const session = useQuery({ queryKey: ["admin-session"], queryFn: () => api.adminSession({}) });
+  const authenticated = session.data?.authenticated === true;
+  const [loginForm, setLoginForm] = useState({ username: "", password: "" });
+  const [loginError, setLoginError] = useState("");
+  const login = useMutation({
+    mutationFn: () => api.adminLogin({ username: loginForm.username.trim(), password: loginForm.password }),
+    onSuccess: () => {
+      setLoginError("");
+      setLoginForm({ username: "", password: "" });
+      qc.invalidateQueries({ queryKey: ["admin-session"] });
+      qc.invalidateQueries({ queryKey: ["admin-inquiries"] });
+      qc.invalidateQueries({ queryKey: ["admin-articles"] });
+    },
+    onError: (error) => setLoginError(error instanceof Error && error.message ? error.message : "登录失败，请重试。"),
+  });
+  const logout = useMutation({
+    mutationFn: () => api.adminLogout({}),
+    onSuccess: () => {
+      qc.removeQueries({ queryKey: ["admin-inquiries"] });
+      qc.removeQueries({ queryKey: ["admin-articles"] });
+      qc.invalidateQueries({ queryKey: ["admin-session"] });
+    },
+    onError: () => setNotice("退出登录失败，请刷新后重试。"),
+  });
+  const inquiries = useQuery({
+    queryKey: ["admin-inquiries"], queryFn: () => api.listInquiries({ limit: 200 }), enabled: authenticated,
+  });
+  const articles = useQuery({
+    queryKey: ["admin-articles"], queryFn: () => api.listAllArticles({ limit: 200 }), enabled: authenticated,
+  });
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ["admin-inquiries"] });
     qc.invalidateQueries({ queryKey: ["admin-articles"] });
@@ -1802,7 +1840,9 @@ function Admin({ back }: { back: () => void }) {
     `rounded-[6px] px-5 py-2.5 text-sm font-bold transition ${active ? "bg-[var(--ink)] text-white" : "border border-[var(--border)] bg-white"}`;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6" lang="zh-CN" dir="ltr">
+    <main
+      className={`mx-auto max-w-6xl px-4 py-10 sm:px-6${authenticated ? "" : " flex min-h-[calc(100dvh-4.0625rem)] flex-col sm:min-h-[calc(100dvh-4.3125rem)]"}`}
+      lang="zh-CN" dir="ltr">
       <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
         <span className="rotate-180">{I.arrow}</span>返回前台网站
       </button>
@@ -1814,13 +1854,74 @@ function Admin({ back }: { back: () => void }) {
         查看前台访客提交的询价/留言，发布文章到前台「新闻」。文章语言可选 25 种，
         前台按访客语言优先展示、无对应语言时显示英文版。
       </p>
-      <div className="mt-7 flex flex-wrap gap-2">
+      {session.isPending ? (
+        <p className="mt-10 text-[var(--dim)]">正在确认登录状态…</p>
+      ) : session.isError ? (
+        <p role="alert" className="mt-10 max-w-xl rounded-[6px] border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
+          无法确认登录状态，请刷新页面重试。
+        </p>
+      ) : !authenticated ? (
+        /* Login card centered horizontally and vertically: while logged
+           out, <main> fills the viewport below the site header and this
+           wrapper takes the space left under the admin intro, centering
+           the card in it on PC and mobile alike (short screens scroll). */
+        <div className="flex flex-1 items-center justify-center py-10">
+        {session.data?.passwordLoginConfigured ? (
+          <form
+            className="w-full max-w-md rounded-[6px] border border-[var(--border)] bg-white p-6 sm:p-8"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!loginForm.username.trim() || !loginForm.password) {
+                setLoginError("请输入管理员账号和密码。");
+                return;
+              }
+              login.mutate();
+            }}
+          >
+            <h2 className="font-display text-xl font-bold">管理员登录</h2>
+            <div className="mt-6 space-y-5">
+              <div>
+                <label className="mb-1.5 block text-sm font-bold" htmlFor="admin-username">账号</label>
+                <input id="admin-username" {...FIELDS.adminLogin.username} className={input}
+                  autoComplete="username" value={loginForm.username}
+                  onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })} />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-sm font-bold" htmlFor="admin-password">密码</label>
+                <input id="admin-password" {...FIELDS.adminLogin.password} type="password" className={input}
+                  autoComplete="current-password" value={loginForm.password}
+                  onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })} />
+              </div>
+            </div>
+            {loginError && <p role="alert" className="mt-5 text-sm font-semibold text-red-600">{loginError}</p>}
+            <button type="submit" disabled={login.isPending}
+              className="mt-7 w-full rounded-[6px] bg-[var(--ink)] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#1b4b96] disabled:opacity-50">
+              {login.isPending ? "登录中…" : "登录后台"}
+            </button>
+          </form>
+        ) : (
+          <p role="alert" className="w-full max-w-xl rounded-[6px] border border-[var(--border)] bg-white px-6 py-8 text-sm leading-relaxed text-[var(--dim)]">
+            {IS_STANDALONE
+              ? "后台登录尚未配置：请在服务器环境变量中设置 ADMIN_USERNAME 与 ADMIN_PASSWORD 后重启服务，再访问 /admin 登录。"
+              : "当前账号没有后台权限。后台仅对站长开放，请使用站长账号打开本页。"}
+          </p>
+        )}
+        </div>
+      ) : (
+      <>
+      <div className="mt-7 flex flex-wrap items-center gap-2">
         <button type="button" className={tabBtn(tab === "inquiries")} onClick={() => setTab("inquiries")}>
           询价留言{newCount > 0 ? `（${newCount} 条新）` : ""}
         </button>
         <button type="button" className={tabBtn(tab === "articles")} onClick={() => setTab("articles")}>
           文章管理（{articles.data?.articles.length ?? 0}）
         </button>
+        {session.data?.mode === "password" && (
+          <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending}
+            className="ms-auto rounded-[6px] border border-[var(--border)] bg-white px-4 py-2.5 text-sm font-bold disabled:opacity-50">
+            {logout.isPending ? "退出中…" : "退出登录"}
+          </button>
+        )}
       </div>
       {notice && <p role="status" className="mt-5 rounded-[6px] bg-[#e9f1fb] px-4 py-3 text-sm font-semibold text-[#1b4b96]">{notice}</p>}
 
@@ -2007,6 +2108,8 @@ function Admin({ back }: { back: () => void }) {
             )}
         </section>
       )}
+      </>
+      )}
     </main>
   );
 }
@@ -2015,13 +2118,13 @@ function Admin({ back }: { back: () => void }) {
 export function App() {
   const { lang, setLang, t } = useLanguage();
   const copy = pageCopy(lang);
-  const [view, setView] = useState<View>(() => viewFromHash());
+  const [view, setView] = useState<View>(() => viewFromUrl());
   const [productCategory, setProductCategory] = useState<CatKey | "all">("all");
   const [prefill, setPrefill] = useState("");
   const [showStickyCta, setShowStickyCta] = useState(false);
   const viewFromUrlRef = useRef(false);
   useEffect(() => {
-    const syncViewFromUrl = () => { viewFromUrlRef.current = true; setView(viewFromHash()); };
+    const syncViewFromUrl = () => { viewFromUrlRef.current = true; setView(viewFromUrl()); };
     window.addEventListener("popstate", syncViewFromUrl);
     window.addEventListener("hashchange", syncViewFromUrl);
     return () => {
@@ -2031,7 +2134,22 @@ export function App() {
   }, []);
   useEffect(() => {
     if (viewFromUrlRef.current) { viewFromUrlRef.current = false; return; }
+    if (view.kind === "admin") {
+      // Standalone: the admin address is the real /admin path. Muse-hosted:
+      // keep the #/admin hash route inside the hosted page.
+      if (IS_STANDALONE) {
+        if (!isAdminPath() || window.location.hash) window.history.pushState(null, "", "/admin");
+      } else if (window.location.hash !== "#/admin") {
+        window.history.pushState(null, "", "#/admin");
+      }
+      return;
+    }
     const nextHash = hashFromView(view);
+    if (isAdminPath()) {
+      // Leaving /admin for a front-end page: back to the site root + hash.
+      window.history.pushState(null, "", `/${nextHash}`);
+      return;
+    }
     if (window.location.hash === nextHash) return;
     if (!window.location.hash) window.history.replaceState(null, "", nextHash);
     else window.history.pushState(null, "", nextHash);

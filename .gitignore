@@ -3,8 +3,10 @@ node_modules/
 .bun-cache/
 
 # Build output
-dist/
-client/dist/
+# NOTE: client/dist is intentionally tracked — it is the prebuilt front end
+# the standalone server (standalone/server.ts) serves, so a fresh clone can
+# deploy without the Muse build toolchain. Rebuild it when client source
+# changes (see README).
 client/dist-cvm/
 server/dist/
 .space-build/
@@ -13,7 +15,7 @@ audits/
 *.tsbuildinfo
 .tsbuildinfo*
 
-# Environment & secrets
+# Environment & secrets (admin username/password live in .env, never in git)
 .env
 .env.*
 !.env.example
@@ -21,6 +23,7 @@ audits/
 *.key
 
 # Local data (visitor inquiries / articles live in the deployment DB, never in git)
+data/
 app.db
 app.db-shm
 app.db-wal

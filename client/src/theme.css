@@ -450,3 +450,27 @@ main > section.page-head:first-child {
   border-bottom: 0;
 }
 main > section.page-head:first-child::after { display: none; }
+
+/* Manufacturing "Inside the PACK production line": all eight process
+   photos share one fixed height per breakpoint. The source files have
+   mixed aspect ratios (wider in row 1, 4:3 in row 2), so any height
+   derived from the image itself makes the rows unequal; the frame
+   height is set here and object-cover crops without distortion. */
+.process-photo {
+  position: relative;
+  height: 128px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #edf2f8;
+}
+.process-photo img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (min-width: 640px) { .process-photo { height: 200px; } }
+@media (min-width: 1024px) { .process-photo { height: 180px; } }
+@media (min-width: 1280px) { .process-photo { height: 220px; } }

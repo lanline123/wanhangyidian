@@ -619,7 +619,7 @@ export interface PageCopy {
 export const COPY: Record<"en" | "zh", PageCopy> = {
   en: {
     valuesLine: "Focus · Quality · Integrity",
-    homeBusinessTitle: "Two business lines, one engineering team",
+    homeBusinessTitle: "Storage and power, one integrated layout",
     homeBusiness: [
       {
         title: "Power batteries",
@@ -785,7 +785,7 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
   },
   zh: {
     valuesLine: "专注 · 品质 · 诚信",
-    homeBusinessTitle: "动力与储能双轮驱动",
+    homeBusinessTitle: "储能与动力，一体化布局",
     homeBusiness: [
       {
         title: "动力电池",
