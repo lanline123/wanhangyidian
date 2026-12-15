@@ -622,295 +622,295 @@ export interface ImageSlot { slot: string; path: string }
 export const IMAGE_SLOTS: ImageSlot[] = [
  {
   "slot": "certificate-1",
-  "path": "about/certificate-1.png"
+  "path": "about/certificate-1.webp"
  },
  {
   "slot": "certificate-2",
-  "path": "about/certificate-2.png"
+  "path": "about/certificate-2.webp"
  },
  {
   "slot": "certificate-3",
-  "path": "about/certificate-3.png"
+  "path": "about/certificate-3.webp"
  },
  {
   "slot": "certificate-iatf",
-  "path": "about/certificate-iatf.png"
+  "path": "about/certificate-iatf.webp"
  },
  {
   "slot": "factory-building-new",
-  "path": "about/factory-building-new.jpg"
+  "path": "about/factory-building-new.webp"
  },
  {
   "slot": "mission-background",
-  "path": "about/mission-background.jpg"
+  "path": "about/mission-background.webp"
  },
  {
   "slot": "process-cell-test",
-  "path": "about/process-cell-test.jpg"
+  "path": "about/process-cell-test.webp"
  },
  {
   "slot": "process-charge-test",
-  "path": "about/process-charge-test.jpg"
+  "path": "about/process-charge-test.webp"
  },
  {
   "slot": "process-cleaning",
-  "path": "about/process-cleaning.jpg"
+  "path": "about/process-cleaning.webp"
  },
  {
   "slot": "process-insulation",
-  "path": "about/process-insulation.jpg"
+  "path": "about/process-insulation.webp"
  },
  {
   "slot": "process-laser-welding",
-  "path": "about/process-laser-welding.jpg"
+  "path": "about/process-laser-welding.webp"
  },
  {
   "slot": "process-lifting",
-  "path": "about/process-lifting.jpg"
+  "path": "about/process-lifting.webp"
  },
  {
   "slot": "process-scanning",
-  "path": "about/process-scanning.jpg"
+  "path": "about/process-scanning.webp"
  },
  {
   "slot": "process-stacking",
-  "path": "about/process-stacking.jpg"
+  "path": "about/process-stacking.webp"
  },
  {
   "slot": "balcony-solar",
-  "path": "applications/balcony-solar.png"
+  "path": "applications/balcony-solar.webp"
  },
  {
   "slot": "boat",
-  "path": "applications/boat.png"
+  "path": "applications/boat.webp"
  },
  {
   "slot": "drone",
-  "path": "applications/drone.png"
+  "path": "applications/drone.webp"
  },
  {
   "slot": "e-motorcycle",
-  "path": "applications/e-motorcycle.png"
+  "path": "applications/e-motorcycle.webp"
  },
  {
   "slot": "e-scooter",
-  "path": "applications/e-scooter.png"
+  "path": "applications/e-scooter.webp"
  },
  {
   "slot": "golf-cart",
-  "path": "applications/golf-cart.png"
+  "path": "applications/golf-cart.webp"
  },
  {
   "slot": "home-backup",
-  "path": "applications/home-backup.png"
+  "path": "applications/home-backup.webp"
  },
  {
   "slot": "low-speed-vehicle",
-  "path": "applications/low-speed-vehicle.png"
+  "path": "applications/low-speed-vehicle.webp"
  },
  {
   "slot": "mower-vehicle",
-  "path": "applications/mower-vehicle.png"
+  "path": "applications/mower-vehicle.webp"
  },
  {
   "slot": "pv-charging",
-  "path": "applications/pv-charging.png"
+  "path": "applications/pv-charging.webp"
  },
  {
   "slot": "residential-solar",
-  "path": "applications/residential-solar.png"
+  "path": "applications/residential-solar.webp"
  },
  {
   "slot": "tractor",
-  "path": "applications/tractor.png"
+  "path": "applications/tractor.webp"
  },
  {
   "slot": "trucks",
-  "path": "applications/trucks.png"
+  "path": "applications/trucks.webp"
  },
  {
   "slot": "bms-cells",
-  "path": "bms-cells.jpg"
+  "path": "bms-cells.webp"
  },
  {
   "slot": "bms-enclosure",
-  "path": "bms-enclosure.jpg"
+  "path": "bms-enclosure.webp"
  },
  {
   "slot": "ess-aerial",
-  "path": "cases/ess-aerial.jpg"
+  "path": "cases/ess-aerial.webp"
  },
  {
   "slot": "ess-cabinets",
-  "path": "cases/ess-cabinets.jpg"
+  "path": "cases/ess-cabinets.webp"
  },
  {
   "slot": "hotel-ess",
-  "path": "cases/hotel-ess.jpg"
+  "path": "cases/hotel-ess.webp"
  },
  {
   "slot": "low-carbon-park",
-  "path": "cases/low-carbon-park.jpg"
+  "path": "cases/low-carbon-park.webp"
  },
  {
   "slot": "overseas-complex",
-  "path": "cases/overseas-complex.jpg"
+  "path": "cases/overseas-complex.webp"
  },
  {
   "slot": "pv-charging-station",
-  "path": "cases/pv-charging-station.jpg"
+  "path": "cases/pv-charging-station.webp"
  },
  {
   "slot": "standard-215",
-  "path": "cases/standard-215.jpg"
+  "path": "cases/standard-215.webp"
  },
  {
   "slot": "textile-ess-2",
-  "path": "cases/textile-ess-2.jpg"
+  "path": "cases/textile-ess-2.webp"
  },
  {
   "slot": "cells-closeup",
-  "path": "cells-closeup.jpg"
+  "path": "cells-closeup.webp"
  },
  {
   "slot": "milestone-build",
-  "path": "empowerment/milestone-build.jpg"
+  "path": "empowerment/milestone-build.webp"
  },
  {
   "slot": "milestone-install",
-  "path": "empowerment/milestone-install.jpg"
+  "path": "empowerment/milestone-install.webp"
  },
  {
   "slot": "milestone-production",
-  "path": "empowerment/milestone-production.jpg"
+  "path": "empowerment/milestone-production.webp"
  },
  {
   "slot": "milestone-survey",
-  "path": "empowerment/milestone-survey.jpg"
+  "path": "empowerment/milestone-survey.webp"
  },
  {
   "slot": "partner-emobility",
-  "path": "empowerment/partner-emobility.jpg"
+  "path": "empowerment/partner-emobility.webp"
  },
  {
   "slot": "partner-projects",
-  "path": "empowerment/partner-projects.jpg"
+  "path": "empowerment/partner-projects.webp"
  },
  {
   "slot": "partner-solar",
-  "path": "empowerment/partner-solar.jpg"
+  "path": "empowerment/partner-solar.webp"
  },
  {
   "slot": "factory",
-  "path": "factory.jpg"
+  "path": "factory.webp"
  },
  {
   "slot": "header-battery-pack",
-  "path": "headers/header-battery-pack.jpg"
+  "path": "headers/header-battery-pack.webp"
  },
  {
   "slot": "header-cases-new",
-  "path": "headers/header-cases-new.jpg"
+  "path": "headers/header-cases-new.webp"
  },
  {
   "slot": "header-contact",
-  "path": "headers/header-contact.jpg"
+  "path": "headers/header-contact.webp"
  },
  {
   "slot": "header-empowerment",
-  "path": "headers/header-empowerment.jpg"
+  "path": "headers/header-empowerment.webp"
  },
  {
   "slot": "header-home-storage",
-  "path": "headers/header-home-storage.jpg"
+  "path": "headers/header-home-storage.webp"
  },
  {
   "slot": "header-manufacturing-new",
-  "path": "headers/header-manufacturing-new.jpg"
+  "path": "headers/header-manufacturing-new.webp"
  },
  {
   "slot": "header-products-new",
-  "path": "headers/header-products-new.jpg"
+  "path": "headers/header-products-new.webp"
  },
  {
   "slot": "header-resources-home-storage",
-  "path": "headers/header-resources-home-storage.jpg"
+  "path": "headers/header-resources-home-storage.webp"
  },
  {
   "slot": "header-solutions-new",
-  "path": "headers/header-solutions-new.jpg"
+  "path": "headers/header-solutions-new.webp"
  },
  {
   "slot": "slide-ci-ess",
-  "path": "hero/slide-ci-ess.jpg"
+  "path": "hero/slide-ci-ess.webp"
  },
  {
   "slot": "slide-ess-solar-farm",
-  "path": "hero/slide-ess-solar-farm.jpg"
+  "path": "hero/slide-ess-solar-farm.webp"
  },
  {
   "slot": "slide-residential-ess",
-  "path": "hero/slide-residential-ess.jpg"
+  "path": "hero/slide-residential-ess.webp"
  },
  {
   "slot": "slide-residential-solar",
-  "path": "hero/slide-residential-solar.jpg"
+  "path": "hero/slide-residential-solar.webp"
  },
  {
   "slot": "slide-vehicle-pack",
-  "path": "hero/slide-vehicle-pack.jpg"
+  "path": "hero/slide-vehicle-pack.webp"
  },
  {
   "slot": "application-agriculture",
-  "path": "home/application-agriculture.jpg"
+  "path": "home/application-agriculture.webp"
  },
  {
   "slot": "application-logistics",
-  "path": "home/application-logistics.jpg"
+  "path": "home/application-logistics.webp"
  },
  {
   "slot": "application-mower",
-  "path": "home/application-mower.jpg"
+  "path": "home/application-mower.webp"
  },
  {
   "slot": "application-special",
-  "path": "home/application-special.jpg"
+  "path": "home/application-special.webp"
  },
  {
   "slot": "empowerment-local",
-  "path": "home/empowerment-local.jpg"
+  "path": "home/empowerment-local.webp"
  },
  {
   "slot": "empowerment-modern-factory",
-  "path": "home/empowerment-modern-factory.jpg"
+  "path": "home/empowerment-modern-factory.webp"
  },
  {
   "slot": "product-ci-storage",
-  "path": "home/product-ci-storage.jpg"
+  "path": "home/product-ci-storage.webp"
  },
  {
   "slot": "product-tractor",
-  "path": "home/product-tractor.jpg"
+  "path": "home/product-tractor.webp"
  },
  {
   "slot": "product-vehicle",
-  "path": "home/product-vehicle.jpg"
+  "path": "home/product-vehicle.webp"
  },
  {
   "slot": "section-applications",
-  "path": "home/section-applications.jpg"
+  "path": "home/section-applications.webp"
  },
  {
   "slot": "section-energy-storage",
-  "path": "home/section-energy-storage.jpg"
+  "path": "home/section-energy-storage.webp"
  },
  {
   "slot": "section-main-products",
-  "path": "home/section-main-products.jpg"
+  "path": "home/section-main-products.webp"
  },
  {
   "slot": "section-power-battery",
-  "path": "home/section-power-battery.jpg"
+  "path": "home/section-power-battery.webp"
  },
  {
   "slot": "logo-white",
@@ -922,218 +922,218 @@ export const IMAGE_SLOTS: ImageSlot[] = [
  },
  {
   "slot": "bangladesh",
-  "path": "markets/bangladesh.jpg"
+  "path": "markets/bangladesh.webp"
  },
  {
   "slot": "ghana",
-  "path": "markets/ghana.jpg"
+  "path": "markets/ghana.webp"
  },
  {
   "slot": "indonesia",
-  "path": "markets/indonesia.jpg"
+  "path": "markets/indonesia.webp"
  },
  {
   "slot": "kenya",
-  "path": "markets/kenya.jpg"
+  "path": "markets/kenya.webp"
  },
  {
   "slot": "mexico",
-  "path": "markets/mexico.jpg"
+  "path": "markets/mexico.webp"
  },
  {
   "slot": "nigeria",
-  "path": "markets/nigeria.jpg"
+  "path": "markets/nigeria.webp"
  },
  {
   "slot": "tanzania",
-  "path": "markets/tanzania.jpg"
+  "path": "markets/tanzania.webp"
  },
  {
   "slot": "vietnam",
-  "path": "markets/vietnam.jpg"
+  "path": "markets/vietnam.webp"
  },
  {
   "slot": "zambia",
-  "path": "markets/zambia.jpg"
+  "path": "markets/zambia.webp"
  },
  {
   "slot": "leichi-reach",
-  "path": "partners/leichi-reach.png"
+  "path": "partners/leichi-reach.webp"
  },
  {
   "slot": "base-station-2",
-  "path": "products/base-station-2.jpg"
+  "path": "products/base-station-2.webp"
  },
  {
   "slot": "base-station",
-  "path": "products/base-station.jpg"
+  "path": "products/base-station.webp"
  },
  {
   "slot": "ess-261-cabinet",
-  "path": "products/ess-261-cabinet.jpg"
+  "path": "products/ess-261-cabinet.webp"
  },
  {
   "slot": "ess-internal",
-  "path": "products/ess-internal.jpg"
+  "path": "products/ess-internal.webp"
  },
  {
   "slot": "mobile-ess-2",
-  "path": "products/mobile-ess-2.jpg"
+  "path": "products/mobile-ess-2.webp"
  },
  {
   "slot": "mobile-ess",
-  "path": "products/mobile-ess.jpg"
+  "path": "products/mobile-ess.webp"
  },
  {
   "slot": "mower-pack",
-  "path": "products/mower-pack.jpg"
+  "path": "products/mower-pack.webp"
  },
  {
   "slot": "pv-ess-integrated",
-  "path": "products/pv-ess-integrated.jpg"
+  "path": "products/pv-ess-integrated.webp"
  },
  {
   "slot": "residential-10kwh",
-  "path": "products/residential-10kwh.jpg"
+  "path": "products/residential-10kwh.webp"
  },
  {
   "slot": "residential-16kwh",
-  "path": "products/residential-16kwh.jpg"
+  "path": "products/residential-16kwh.webp"
  },
  {
   "slot": "residential-5kwh",
-  "path": "products/residential-5kwh.jpg"
+  "path": "products/residential-5kwh.webp"
  },
  {
   "slot": "residential-wall",
-  "path": "products/residential-wall.jpg"
+  "path": "products/residential-wall.webp"
  },
  {
   "slot": "starter-battery",
-  "path": "products/starter-battery.jpg"
+  "path": "products/starter-battery.webp"
  },
  {
   "slot": "tractor-pack",
-  "path": "products/tractor-pack.jpg"
+  "path": "products/tractor-pack.webp"
  },
  {
   "slot": "vehicle-pack-2",
-  "path": "products/vehicle-pack-2.jpg"
+  "path": "products/vehicle-pack-2.webp"
  },
  {
   "slot": "vehicle-pack",
-  "path": "products/vehicle-pack.jpg"
+  "path": "products/vehicle-pack.webp"
  },
  {
   "slot": "rd-test-equipment",
-  "path": "rd-test-equipment.jpg"
+  "path": "rd-test-equipment.webp"
  },
  {
   "slot": "rd-test-lab-new",
-  "path": "rd-test-lab-new.jpg"
+  "path": "rd-test-lab-new.webp"
  },
  {
   "slot": "solution-composition",
-  "path": "solutions/solution-composition.jpg"
+  "path": "solutions/solution-composition.webp"
  },
  {
   "slot": "testing-lab",
-  "path": "testing-lab.jpg"
+  "path": "testing-lab.webp"
  },
  {
   "slot": "slide-portable-storage",
-  "path": "hero/slide-portable-storage.jpg"
+  "path": "hero/slide-portable-storage.webp"
  },
  {
   "slot": "portable-1kwh",
-  "path": "products/portable-1kwh.jpg"
+  "path": "products/portable-1kwh.webp"
  },
  {
   "slot": "portable-1kwh-side",
-  "path": "products/portable-1kwh-side.jpg"
+  "path": "products/portable-1kwh-side.webp"
  },
  {
   "slot": "portable-1kwh-silver",
-  "path": "products/portable-1kwh-silver.jpg"
+  "path": "products/portable-1kwh-silver.webp"
  },
  {
   "slot": "portable-2kwh",
-  "path": "products/portable-2kwh.jpg"
+  "path": "products/portable-2kwh.webp"
  },
  {
   "slot": "portable-2kwh-back",
-  "path": "products/portable-2kwh-back.jpg"
+  "path": "products/portable-2kwh-back.webp"
  },
  {
   "slot": "portable-2kwh-silver",
-  "path": "products/portable-2kwh-silver.jpg"
+  "path": "products/portable-2kwh-silver.webp"
  },
  {
   "slot": "portable-45kwh",
-  "path": "products/portable-45kwh.jpg"
+  "path": "products/portable-45kwh.webp"
  },
  {
   "slot": "portable-45kwh-trolley",
-  "path": "products/portable-45kwh-trolley.jpg"
+  "path": "products/portable-45kwh-trolley.webp"
  },
  {
   "slot": "home-5kwh-all-in-one",
-  "path": "products/home-5kwh-all-in-one.jpg"
+  "path": "products/home-5kwh-all-in-one.webp"
  },
  {
   "slot": "home-5kwh-all-in-one-side",
-  "path": "products/home-5kwh-all-in-one-side.jpg"
+  "path": "products/home-5kwh-all-in-one-side.webp"
  },
  {
   "slot": "home-5kwh-all-in-one-scene",
-  "path": "products/home-5kwh-all-in-one-scene.jpg"
+  "path": "products/home-5kwh-all-in-one-scene.webp"
  },
  {
   "slot": "residential-scene",
-  "path": "products/residential-scene.jpg"
+  "path": "products/residential-scene.webp"
  },
  {
   "slot": "mobile-construction-scene",
-  "path": "products/mobile-construction-scene.jpg"
+  "path": "products/mobile-construction-scene.webp"
  },
  {
   "slot": "ess-522-cabinet",
-  "path": "products/ess-522-cabinet.jpg"
+  "path": "products/ess-522-cabinet.webp"
  },
  {
   "slot": "scene-camp-night",
-  "path": "portable/scene-camp-night.jpg"
+  "path": "portable/scene-camp-night.webp"
  },
  {
   "slot": "scene-offroad",
-  "path": "portable/scene-offroad.jpg"
+  "path": "portable/scene-offroad.webp"
  },
  {
   "slot": "scene-livestream",
-  "path": "portable/scene-livestream.jpg"
+  "path": "portable/scene-livestream.webp"
  },
  {
   "slot": "scene-fishing",
-  "path": "portable/scene-fishing.jpg"
+  "path": "portable/scene-fishing.webp"
  },
  {
   "slot": "scene-survey",
-  "path": "portable/scene-survey.jpg"
+  "path": "portable/scene-survey.webp"
  },
  {
   "slot": "scene-market",
-  "path": "portable/scene-market.jpg"
+  "path": "portable/scene-market.webp"
  },
  {
   "slot": "scene-photo",
-  "path": "portable/scene-photo.jpg"
+  "path": "portable/scene-photo.webp"
  },
  {
   "slot": "scene-rescue",
-  "path": "portable/scene-rescue.jpg"
+  "path": "portable/scene-rescue.webp"
  },
  {
   "slot": "scene-snow",
-  "path": "portable/scene-snow.jpg"
+  "path": "portable/scene-snow.webp"
  }
 ];

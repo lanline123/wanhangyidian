@@ -50,6 +50,7 @@
 - 服务端 actions（类型化 RPC）+ Drizzle ORM + SQLite
 - Zod 请求校验
 - Bun 构建（`packageManager: bun@1.3.10`）
+- 图片：全站照片已转 WebP 并按展示尺寸压缩（`client/src/assets/` 约 9.2 MB、单张最大约 260 KB；预构建 `client/dist/` 约 12.3 MB，其中 JS 约 3.1 MB），适合网络传输；logo 与 favicon 保留 PNG，分享图 `og-image.jpg` 约 99 KB
 
 ## 目录结构
 
