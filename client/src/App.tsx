@@ -67,6 +67,10 @@ import marketMexicoImg from "./assets/markets/mexico.jpg";
 import roadmapProveImg from "./assets/empowerment/roadmap-prove.jpg";
 import roadmapReplicateImg from "./assets/empowerment/roadmap-replicate.jpg";
 import roadmapPlatformImg from "./assets/empowerment/roadmap-platform.jpg";
+import milestoneSurveyImg from "./assets/empowerment/milestone-survey.jpg";
+import milestoneBuildImg from "./assets/empowerment/milestone-build.jpg";
+import milestoneInstallImg from "./assets/empowerment/milestone-install.jpg";
+import milestoneProductionImg from "./assets/empowerment/milestone-production.jpg";
 import cellsCloseupImg from "./assets/cells-closeup.jpg";
 import factoryFloorImg from "./assets/factory.jpg";
 import rdTestLabImg from "./assets/rd-test-equipment.jpg";
@@ -699,25 +703,15 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-14">
           <Reveal>
             <div className="overflow-hidden rounded-[14px]">
-              <img src={roadmapProveImg} loading="lazy" alt={copy.empowerment.positioningTitle}
-                className="aspect-[16/10] w-full object-cover" />
+              <img src={factoryFloorImg} loading="lazy" alt={copy.empowerment.positioningTitle}
+                className="aspect-[16/10] w-full object-cover object-[50%_62%]" />
             </div>
           </Reveal>
           <Reveal delay={80}>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0e7d90]">{copy.empowerment.navLabel}</p>
             <h2 className="font-display mt-2.5 text-2xl font-bold leading-[1.15] tracking-tight text-[var(--ink)] sm:text-[32px]">{copy.empowerment.positioningTitle}</h2>
-            <p className="mt-4 max-w-xl text-[15px] leading-[1.85] text-[var(--dim)]">{copy.empowerment.positioningLead}</p>
-            <div className="mt-7 space-y-5">
-              {copy.empowerment.positioningPoints.map((point) => (
-                <div key={point.title} className="flex gap-3.5">
-                  <span className="mt-2 h-1.5 w-8 shrink-0 rounded-full bg-[var(--volt)]" aria-hidden="true" />
-                  <div>
-                    <h3 className="font-display text-base font-bold tracking-tight">{point.title}</h3>
-                    <p className="mt-1 max-w-xl text-sm leading-relaxed text-[var(--dim)]">{point.text}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <p className="mt-4 max-w-xl text-[15px] leading-[1.85] text-[var(--dim)]">{copy.empowerment.homeCardText}</p>
+            <p className="mt-5 font-display text-base font-bold text-[#1b4b96]">{copy.empowerment.homeCardLine}</p>
             <button type="button" onClick={() => go("empowerment")}
               className="mt-8 inline-flex items-center gap-2 rounded-[6px] bg-[var(--ink)] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[#1b4b96]">
               {tr(lang, "Explore technology empowerment", "了解技术赋能")} <span aria-hidden="true">↗</span>
@@ -1440,6 +1434,7 @@ const MARKET_IMAGES = [
   marketMexicoImg,
 ];
 const ROADMAP_IMAGES = [roadmapProveImg, roadmapReplicateImg, roadmapPlatformImg];
+const MILESTONE_IMAGES = [milestoneSurveyImg, milestoneBuildImg, milestoneInstallImg, milestoneProductionImg];
 
 function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; copy: PageCopy; go: (p: Page) => void }) {
   const e = copy.empowerment;
@@ -1492,22 +1487,21 @@ function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; co
               </Reveal>
             ))}
           </div>
-          <div className="mt-12 rounded-[14px] bg-[var(--ink)] p-7 text-white sm:p-9">
+          <div className="mt-12 rounded-[14px] border border-[var(--border)] bg-[#eef3f9] p-7 text-[var(--ink)] sm:p-9">
             <Reveal>
               <h3 className="font-display text-xl font-bold tracking-tight">{e.marketsTitle}</h3>
-              <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-white/70">{e.marketsText}</p>
+              <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-[var(--dim)]">{e.marketsText}</p>
             </Reveal>
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {e.markets.map((market, i) => (
                 <Reveal key={market.name} delay={(i % 3) * 70} className="h-full">
-                  <article className="empowerment-card flex h-full flex-col overflow-hidden rounded-[14px] bg-white text-[var(--ink)]">
+                  <article className="empowerment-card flex h-full flex-col overflow-hidden rounded-[14px] border border-[var(--border)] bg-white text-[var(--ink)]">
                     <img src={MARKET_IMAGES[i]} loading="lazy"
-                      alt={`${market.name} — ${market.landmark}`}
+                      alt={market.name}
                       className="aspect-[16/10] w-full object-cover" />
                     <div className="p-5">
                       <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0e7d90]">{market.region}</p>
                       <h4 className="font-display mt-1.5 text-xl font-bold leading-snug">{market.name}</h4>
-                      <p className="mt-1 text-sm text-[var(--dim)]">{market.landmark}</p>
                     </div>
                   </article>
                 </Reveal>
@@ -1570,9 +1564,14 @@ function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; co
         <ol className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {e.milestones.map((stage, i) => (
             <Reveal key={stage.title} delay={i * 70} className="h-full">
-              <li className={card}>
-                <h3 className="font-display text-lg font-bold leading-snug">{stage.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">{stage.text}</p>
+              <li className="empowerment-card flex h-full flex-col overflow-hidden rounded-[14px] border border-[var(--border)] bg-white">
+                <img src={MILESTONE_IMAGES[i]} loading="lazy" alt={stage.title}
+                  className="aspect-[16/10] w-full object-cover" />
+                <div className="p-6">
+                  <span className="block h-1.5 w-8 rounded-full bg-[var(--volt)]" aria-hidden="true" />
+                  <h3 className="font-display mt-4 text-lg font-bold leading-snug">{stage.title}</h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--dim)]">{stage.text}</p>
+                </div>
               </li>
             </Reveal>
           ))}

@@ -633,7 +633,7 @@ export interface PageCopy {
     partners: { title: string; text: string }[];
     marketsTitle: string;
     marketsText: string;
-    markets: { name: string; region: string; landmark: string }[];
+    markets: { name: string; region: string }[];
     advantagesTitle: string;
     advantages: { title: string; text: string }[];
     modelsTitle: string;
@@ -844,17 +844,17 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
         { title: "Energy project companies & local groups", text: "Companies delivering rural electrification, public-energy and government projects where local manufacturing capacity is part of the bid." },
       ],
       marketsTitle: "Priority markets",
-      marketsText: "We focus first where local manufacturing answers an urgent need — high import dependence, demanding operating conditions and policies that reward local production. Partners in other markets are welcome to talk to us.",
+      marketsText: "These countries need lithium batteries, but local production is still limited. We are looking for partners there to build lithium battery factories together. If your country is not listed, contact us anyway.",
       markets: [
-        { name: "Tanzania", region: "East Africa", landmark: "Mount Kilimanjaro" },
-        { name: "Zambia", region: "Southern Africa", landmark: "Victoria Falls" },
-        { name: "Ghana", region: "West Africa", landmark: "Cape Coast Castle" },
-        { name: "Nigeria", region: "West Africa", landmark: "Zuma Rock" },
-        { name: "Kenya", region: "East Africa", landmark: "Maasai Mara" },
-        { name: "Bangladesh", region: "South Asia", landmark: "Sreemangal tea gardens" },
-        { name: "Indonesia", region: "Southeast Asia", landmark: "Borobudur Temple" },
-        { name: "Vietnam", region: "Southeast Asia", landmark: "Ha Long Bay" },
-        { name: "Mexico", region: "Latin America", landmark: "Chichén Itzá" },
+        { name: "Tanzania", region: "East Africa" },
+        { name: "Zambia", region: "Southern Africa" },
+        { name: "Ghana", region: "West Africa" },
+        { name: "Nigeria", region: "West Africa" },
+        { name: "Kenya", region: "East Africa" },
+        { name: "Bangladesh", region: "South Asia" },
+        { name: "Indonesia", region: "Southeast Asia" },
+        { name: "Vietnam", region: "Southeast Asia" },
+        { name: "Mexico", region: "Latin America" },
       ],
       advantagesTitle: "Why partners build with us",
       advantages: [
@@ -882,10 +882,10 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
       ],
       milestonesTitle: "From first survey to mass production",
       milestones: [
-        { title: "Stage 1 · Weeks 1–4 — Survey & plan", text: "Market, climate, grid, regulations, certification, tariffs, plant and power conditions, competitors, target capacity and budget. You receive a feasibility brief, plant layout, line proposal, investment estimate, product definition and first samples." },
-        { title: "Stage 2 · Weeks 4–16 — Product & line build", text: "BMS and structural development, prototype reliability testing, certification groundwork, equipment build, tooling, SOP and QC documentation and training materials — accepted against signed drawings and test reports." },
-        { title: "Stage 3 · Weeks 2–8 on site — Installation & ramp-up", text: "Equipment installation, utility connection, joint commissioning, pilot production, yield issue closure and role-based training, until agreed capacity and yield are reached consistently." },
-        { title: "Stage 4 · Ongoing — Mass production & brand growth", text: "Local QC lab support, new-model iteration, local testing-body liaison, and support for market promotion and government project applications, with regular technical reporting." },
+        { title: "Stage 1 · Weeks 1–4 — Survey & plan", text: "We survey the market, climate, grid, regulations, certification and plant conditions, then lock the product, capacity and budget. You receive a feasibility brief, plant layout, line proposal, investment estimate and first samples." },
+        { title: "Stage 2 · Weeks 4–16 — Product & line build", text: "BMS and structural development, prototype reliability testing, equipment and tooling build, plus SOP, QC and training documents. Accepted when prototypes pass testing and drawings are signed off." },
+        { title: "Stage 3 · Weeks 2–8 on site — Installation & ramp-up", text: "Equipment installation, utility hookup, joint commissioning and pilot runs, with yield issues closed one by one and staff trained by role. Final acceptance once agreed capacity and yield hold consistently." },
+        { title: "Stage 4 · Ongoing — Mass production & brand growth", text: "We help set up your local QC lab, keep iterating new models, liaise with local testing bodies, and support market promotion and government project applications." },
       ],
       roadmapTitle: "How the partnership grows",
       roadmap: [
@@ -1101,17 +1101,17 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
         { title: "能源项目公司与本土集团", text: "承接乡村电气化、公益能源与政府招标项目的企业——本地制造产能正是投标文件的一部分。" },
       ],
       marketsTitle: "重点市场",
-      marketsText: "我们优先进入本地制造需求最迫切的市场：进口依赖高、使用工况严苛、政策鼓励本地生产。其他市场的伙伴同样欢迎与我们联系。",
+      marketsText: "这些国家对锂电池需求大，本地产能却不足。我们正在当地寻找合作伙伴，一起建锂电池工厂。您的国家不在名单里，也欢迎联系我们。",
       markets: [
-        { name: "坦桑尼亚", region: "东非", landmark: "乞力马扎罗山" },
-        { name: "赞比亚", region: "南部非洲", landmark: "维多利亚瀑布" },
-        { name: "加纳", region: "西非", landmark: "海岸角城堡" },
-        { name: "尼日利亚", region: "西非", landmark: "祖玛岩" },
-        { name: "肯尼亚", region: "东非", landmark: "马赛马拉" },
-        { name: "孟加拉国", region: "南亚", landmark: "斯里曼加尔茶园" },
-        { name: "印尼", region: "东南亚", landmark: "婆罗浮屠" },
-        { name: "越南", region: "东南亚", landmark: "下龙湾" },
-        { name: "墨西哥", region: "拉丁美洲", landmark: "奇琴伊察" },
+        { name: "坦桑尼亚", region: "东非" },
+        { name: "赞比亚", region: "南部非洲" },
+        { name: "加纳", region: "西非" },
+        { name: "尼日利亚", region: "西非" },
+        { name: "肯尼亚", region: "东非" },
+        { name: "孟加拉国", region: "南亚" },
+        { name: "印尼", region: "东南亚" },
+        { name: "越南", region: "东南亚" },
+        { name: "墨西哥", region: "拉丁美洲" },
       ],
       advantagesTitle: "为什么与我们一起建厂",
       advantages: [
@@ -1139,10 +1139,10 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
       ],
       milestonesTitle: "从调研到量产的落地路径",
       milestones: [
-        { title: "阶段 1 · 1–4 周 — 前期调研与方案锁定", text: "本地市场、气候、电网、法规、认证、关税、厂房电力、竞品、目标产能与预算调研；输出项目可研简报、厂房平面布局图、产线方案、投资测算表、产品规格定义书与首版样品。" },
-        { title: "阶段 2 · 4–16 周 — 产品开发与产线筹备", text: "BMS 开发、结构设计、样品可靠性测试、认证摸底、设备生产、工装治具制作、SOP/质检文件与培训手册编制；以样品测试通过与图纸签批为验收。" },
-        { title: "阶段 3 · 现场 2–8 周 — 安装调试与试产爬坡", text: "设备就位、管线对接、联调、小批量试产、良率问题闭环与分岗位培训；以连续稳定达成约定产能与良率指标为终验收。" },
-        { title: "阶段 4 · 长期 — 量产赋能与品牌孵化", text: "协助搭建本地质检实验室、持续新品迭代、对接当地检测机构，支持市场推广与政府项目申报，并提供技术月报。" },
+        { title: "阶段 1 · 1–4 周 — 前期调研与方案锁定", text: "调研市场、气候、电网、法规、认证与厂房条件，定下产品、产能和预算。交付可研简报、厂房布局、产线方案、投资测算和首版样品。" },
+        { title: "阶段 2 · 4–16 周 — 产品开发与产线筹备", text: "开发 BMS 与结构，做样品可靠性测试，同步制造设备与工装，编好 SOP、质检文件和培训手册。样品测试通过、图纸签批后验收。" },
+        { title: "阶段 3 · 现场 2–8 周 — 安装调试与试产爬坡", text: "设备安装、管线对接、联调和试产，逐项解决良率问题并培训各岗位人员。连续达到约定产能与良率后终验收。" },
+        { title: "阶段 4 · 长期 — 量产赋能与品牌孵化", text: "协助建本地质检实验室，持续迭代新品，对接当地检测机构，支持市场推广与政府项目申报。" },
       ],
       roadmapTitle: "合作如何一步步成长",
       roadmap: [
