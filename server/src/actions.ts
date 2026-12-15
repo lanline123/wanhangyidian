@@ -150,6 +150,38 @@ export const Actions = {
     },
   }),
 
+  getSiteContent: defineAction({
+    description: "Returns the admin-edited site-content override document (JSON string) the public site applies over its built-in content; empty object when nothing was customized.",
+    request: z.object({}),
+    response: z.object({ doc: z.string(), updatedAt: z.string().nullable() }),
+    async handler(ctx) {
+      const rows = await ctx.db<typeof schema>().select().from(schema.siteContent).limit(1);
+      const row = rows[0];
+      return { doc: row?.doc ?? "{}", updatedAt: row ? row.updatedAt.toISOString() : null };
+    },
+  }),
+
+  saveSiteContent: defineAction({
+    description: "Saves the whole site-content override document from the admin content editor (texts per language, image replacements, collection visibility/order and custom items); the public site reads it on every load.",
+    request: z.object({ doc: z.string().max(12000000) }),
+    response: z.object({ ok: z.boolean(), updatedAt: z.string() }),
+    async handler(ctx, args) {
+      requireOwner(ctx);
+      let parsed: unknown;
+      try { parsed = JSON.parse(args.doc); } catch { throw new Error("内容数据格式不正确，未保存。"); }
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("内容数据格式不正确，未保存。");
+      }
+      const db = ctx.db<typeof schema>();
+      const now = new Date();
+      await db.insert(schema.siteContent)
+        .values({ id: 1, doc: args.doc, updatedAt: now })
+        .onConflictDoUpdate({ target: schema.siteContent.id, set: { doc: args.doc, updatedAt: now } });
+      ctx.invalidateQueries();
+      return { ok: true, updatedAt: now.toISOString() };
+    },
+  }),
+
   listInquiries: defineAction({
     description: "Lists visitor inquiries for the admin area, newest first.",
     request: z.object({ limit: z.number().int().positive().max(500).default(200) }),

@@ -35,6 +35,7 @@
 - **询价管理** — 查看访客询价，关键词搜索、导出 CSV（UTF-8，含公式注入转义），标记新 / 已读 / 已回复 / 已归档，可删除；操作成功 / 失败有明确提示
 - **询价校验** — 服务端校验国家必填、语言限 25 种站点语言、邮箱格式（小写归一）、留言与电压容量至少填一项；表单含 honeypot 隐藏字段防垃圾提交（机器人填值不入库）
 - **文章管理** — 新建 / 编辑 / 发布 / 下线 / 删除文章，文章语言可选 25 种语言之一；前台新闻页优先显示当前语言文章，回退英文并标注语言
+- **全站内容** — 每个模块都可自定义：各页面文案（25 种语言）、产品与规格表、解决方案 / 应用、制造、技术赋能与重点市场、案例、联系 / 询价表单、导航 / 页脚、公司信息均可逐条改写；每张图片可上传替换、随时恢复原图；产品 / 案例 / 应用 / 市场列表可显隐、排序、新增与删除自定义条目；邮箱、电话、标语与两位业务联系人（姓名 / 微信 / 手机号，前台联系页展示）为可编辑设置。改动以覆盖层文档存数据库（`site_content` 表），未改动时前台与原始内容完全一致；可逐条恢复或一键重置全部，并可导出 / 导入 `site-content.json`（仓库内 `github-export/` 目录做版本管理，见该目录 README）
 
 两种托管方式共用同一套后台界面与接口，鉴权方式不同：
 
@@ -60,6 +61,9 @@
 │   ├── tsconfig.json
 │   └── src/
 │       ├── App.tsx         # 页面与交互（多页面、后台）
+│       ├── AdminContent.tsx # 后台「全站内容」编辑器（文案 / 图片 / 列表 / 设置）
+│       ├── cms.ts          # 全站内容覆盖层：应用覆盖文档到前台
+│       ├── cms-catalog.ts  # 可编辑文案 / 图片 / 列表目录
 │       ├── content.ts      # 公司 / 产品 / 方案 / 案例内容（英文 + 中文）
 │       ├── i18n.ts         # 25 语言字典与国家→语言匹配
 │       ├── api.ts          # 类型化 RPC 客户端
@@ -69,12 +73,13 @@
 ├── server/
 │   ├── tsconfig.json
 │   └── src/
-│       ├── actions.ts      # Muse 托管版服务端接口：询价、文章、站长校验
-│       └── schema.ts       # Drizzle 数据表定义（inquiries / articles）
+│       ├── actions.ts      # Muse 托管版服务端接口：询价、文章、全站内容、站长校验
+│       └── schema.ts       # Drizzle 数据表定义（inquiries / articles / site_content）
 ├── standalone/
-│   └── server.ts           # 独立部署服务器：静态站点 + /admin 登录 + 询价/文章接口（零依赖，Bun 运行）
+│   └── server.ts           # 独立部署服务器：静态站点 + /admin 登录 + 询价/文章/全站内容接口（零依赖，Bun 运行）
 ├── client/dist/            # 预构建前台产物（随仓库导出，独立部署直接使用）
-├── drizzle/                # SQLite 迁移（0001、0002）
+├── drizzle/                # SQLite 迁移（0001、0002、0003 全站内容）
+├── github-export/          # 后台导出的 site-content.json 存放处（版本管理）
 ├── .env.example            # 独立部署环境变量示例（管理员账号密码等）
 ├── package.json
 ├── bun.lock
@@ -96,7 +101,7 @@ bun run build       # 构建服务端 actions 与客户端静态产物
 
 - `bun run build:server` — 打包 `server/src/actions.ts` 到 `server/dist/actions.js`
 - `bun run build:client` — 通过 SDK 构建客户端到 `client/dist/`
-- 数据库为 SQLite，表结构由 `drizzle/` 迁移创建（`inquiries`、`articles`）；运行时数据库文件（如 `app.db`）不入库，见 `.gitignore`。
+- 数据库为 SQLite，表结构由 `drizzle/` 迁移创建（`inquiries`、`articles`、`site_content`）；运行时数据库文件（如 `app.db`）不入库，见 `.gitignore`。
 
 ## 独立部署（自有服务器）
 

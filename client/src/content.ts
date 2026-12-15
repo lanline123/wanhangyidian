@@ -5,6 +5,7 @@
 // third-party cases from the profile are deliberately not published.
 
 import { BODY_TR, BODY_TR_HANT } from "./translations";
+import { cmsText, cmsVersion } from "./cms";
 
 // Real product / application / case photos extracted from the company
 // profile (A06.pdf) supplied by the owner; copied into client assets.
@@ -1181,6 +1182,8 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
    Simplified Chinese source for Traditional Chinese). No language falls
    back to English body copy. ---------- */
 export function bi(text: BiText, lang: string): string {
+  const override = cmsText(lang, text.en, text.zh);
+  if (override !== undefined) return override;
   if (lang === "en") return text.en;
   if (lang === "zh-Hans") return text.zh;
   if (lang === "zh-Hant") return BODY_TR_HANT[text.zh] ?? text.zh;
@@ -1191,24 +1194,32 @@ export function tr(lang: string, en: string, zh: string): string {
   return bi({ en, zh }, lang);
 }
 export function companyName(lang: string): string {
+  const override = cmsText(lang, COMPANY_EN, COMPANY_CN);
+  if (override !== undefined) return override;
   if (lang === "zh-Hans") return COMPANY_CN;
   if (lang === "zh-Hant") return BODY_TR_HANT[COMPANY_CN] ?? COMPANY_CN;
   return COMPANY_EN;
 }
 export function addressLine(lang: string): string {
+  const override = cmsText(lang, ADDRESS_EN, ADDRESS_CN);
+  if (override !== undefined) return override;
   if (lang === "zh-Hans") return ADDRESS_CN;
   if (lang === "zh-Hant") return BODY_TR_HANT[ADDRESS_CN] ?? ADDRESS_CN;
   return ADDRESS_EN;
 }
 
-function localizeCopy(source: PageCopy, dict: Record<string, string>): PageCopy {
+function localizeCopy(source: PageCopy, dict: Record<string, string>, lang: string): PageCopy {
   const map = (v: unknown, path: string): unknown => {
     if (typeof v === "string") {
       // Proper names and stored values stay as authored: partner company
       // names, quote-form option values (saved on inquiries), business-line
       // category keys and certificate standard names.
-      if (path.startsWith("partners") || path.endsWith(".value") ||
-          path.endsWith(".category") || path.endsWith(".name")) return v;
+      if (path.endsWith(".value") || path.endsWith(".category")) return v;
+      // Admin override (keyed by the English source here; the zh-Hant path
+      // localizes from COPY.zh so its key is the Chinese source).
+      const override = cmsText(lang, v, v);
+      if (override !== undefined) return override;
+      if (path.startsWith("partners") || path.endsWith(".name")) return v;
       return dict[v] ?? v;
     }
     if (Array.isArray(v)) return v.map((x, i) => map(x, `${path}[${i}]`));
@@ -1222,13 +1233,16 @@ function localizeCopy(source: PageCopy, dict: Record<string, string>): PageCopy 
 
 const copyCache = new Map<string, PageCopy>();
 export function pageCopy(lang: string): PageCopy {
-  if (lang === "en") return COPY.en;
-  if (lang === "zh-Hans") return COPY.zh;
-  const cached = copyCache.get(lang);
+  const cacheKey = `${lang}@${cmsVersion()}`;
+  const cached = copyCache.get(cacheKey);
   if (cached) return cached;
-  const copy = lang === "zh-Hant"
-    ? localizeCopy(COPY.zh, BODY_TR_HANT)
-    : localizeCopy(COPY.en, BODY_TR[lang] ?? {});
-  copyCache.set(lang, copy);
+  const copy = lang === "en"
+    ? localizeCopy(COPY.en, {}, lang)
+    : lang === "zh-Hans"
+      ? localizeCopy(COPY.zh, {}, lang)
+      : lang === "zh-Hant"
+        ? localizeCopy(COPY.zh, BODY_TR_HANT, lang)
+        : localizeCopy(COPY.en, BODY_TR[lang] ?? {}, lang);
+  copyCache.set(cacheKey, copy);
   return copy;
 }

@@ -76,6 +76,11 @@ db.exec(`
     status TEXT NOT NULL DEFAULT 'new',
     created_at INTEGER NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS site_content (
+    id INTEGER PRIMARY KEY,
+    doc TEXT NOT NULL DEFAULT '{}',
+    updated_at INTEGER NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS articles (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
@@ -238,7 +243,7 @@ function recordLoginFailure(ip: string) {
 /* ------------------------------------------------------------------ */
 const ADMIN_ACTIONS = new Set([
   "listInquiries", "updateInquiryStatus", "deleteInquiry",
-  "listAllArticles", "saveArticle", "deleteArticle",
+  "listAllArticles", "saveArticle", "deleteArticle", "saveSiteContent",
 ]);
 
 type ActionResult = { data: unknown; setCookie?: string };
@@ -315,7 +320,29 @@ function runAction(
       return { data: { articles: rows.map(toArticle) } };
     }
 
+    case "getSiteContent": {
+      const row = db.query<{ doc: string; updated_at: number }, []>(
+        "SELECT doc, updated_at FROM site_content WHERE id = 1",
+      ).get();
+      return { data: { doc: row?.doc ?? "{}", updatedAt: row ? new Date(row.updated_at).toISOString() : null } };
+    }
+
     /* ---- admin only (session checked by the caller) ---- */
+    case "saveSiteContent": {
+      const doc = typeof args.doc === "string" ? args.doc : "";
+      if (!doc || doc.length > 12000000) throw bad("内容数据过大或为空，未保存。");
+      let parsed: unknown;
+      try { parsed = JSON.parse(doc); } catch { throw bad("内容数据格式不正确，未保存。"); }
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw bad("内容数据格式不正确，未保存。");
+      }
+      const now = Date.now();
+      db.query(
+        `INSERT INTO site_content (id, doc, updated_at) VALUES (1, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET doc = excluded.doc, updated_at = excluded.updated_at`,
+      ).run(doc, now);
+      return { data: { ok: true, updatedAt: new Date(now).toISOString() } };
+    }
     case "listInquiries": {
       const rows = db.query<InquiryRow, [number]>(
         "SELECT * FROM inquiries ORDER BY id DESC LIMIT ?",

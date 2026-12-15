@@ -6080,6 +6080,11 @@ var inquiries = sqliteTable("inquiries", {
   status: text("status", { enum: ["new", "read", "replied", "archived"] }).notNull().default("new"),
   createdAt: integer2("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date)
 });
+var siteContent = sqliteTable("site_content", {
+  id: integer2("id").primaryKey(),
+  doc: text("doc").notNull().default("{}"),
+  updatedAt: integer2("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date)
+});
 var articles = sqliteTable("articles", {
   id: integer2("id").primaryKey({ autoIncrement: true }),
   title: text("title").notNull(),
@@ -6240,6 +6245,38 @@ var Actions = {
         throw new Error("Could not save your message. Please try again.");
       ctx.invalidateQueries();
       return { id: row.id };
+    }
+  }),
+  getSiteContent: defineAction({
+    description: "Returns the admin-edited site-content override document (JSON string) the public site applies over its built-in content; empty object when nothing was customized.",
+    request: object({}),
+    response: object({ doc: string2(), updatedAt: string2().nullable() }),
+    async handler(ctx) {
+      const rows = await ctx.db().select().from(siteContent).limit(1);
+      const row = rows[0];
+      return { doc: row?.doc ?? "{}", updatedAt: row ? row.updatedAt.toISOString() : null };
+    }
+  }),
+  saveSiteContent: defineAction({
+    description: "Saves the whole site-content override document from the admin content editor (texts per language, image replacements, collection visibility/order and custom items); the public site reads it on every load.",
+    request: object({ doc: string2().max(12000000) }),
+    response: object({ ok: boolean2(), updatedAt: string2() }),
+    async handler(ctx, args) {
+      requireOwner(ctx);
+      let parsed;
+      try {
+        parsed = JSON.parse(args.doc);
+      } catch {
+        throw new Error("\u5185\u5BB9\u6570\u636E\u683C\u5F0F\u4E0D\u6B63\u786E\uFF0C\u672A\u4FDD\u5B58\u3002");
+      }
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("\u5185\u5BB9\u6570\u636E\u683C\u5F0F\u4E0D\u6B63\u786E\uFF0C\u672A\u4FDD\u5B58\u3002");
+      }
+      const db = ctx.db();
+      const now = new Date;
+      await db.insert(siteContent).values({ id: 1, doc: args.doc, updatedAt: now }).onConflictDoUpdate({ target: siteContent.id, set: { doc: args.doc, updatedAt: now } });
+      ctx.invalidateQueries();
+      return { ok: true, updatedAt: now.toISOString() };
     }
   }),
   listInquiries: defineAction({

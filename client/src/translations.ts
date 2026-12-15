@@ -8,6 +8,8 @@
 // content.ts falls back to the source only for a string missing here.
 export const BODY_TR: Record<string, Record<string, string>> = {
  "ar": {
+  "Business contacts": "جهات اتصال الأعمال",
+  "WeChat": "WeChat",
   "(No details)": "(بدون تفاصيل)",
   "1.1× long-term, 1.2× for 1 min": "1.1× طويل المدى، 1.2× لـ 1 دقيقة",
   "10 kWh": "10 kWh",
@@ -671,6 +673,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "زامبيا",
  },
  "bn": {
+  "Business contacts": "ব্যবসায়িক যোগাযোগ",
+  "WeChat": "WeChat",
   "(No details)": "(কোন বিবরণ নেই)",
   "1.1× long-term, 1.2× for 1 min": "1.1× দীর্ঘমেয়াদী, 1.2 × 1 মিনিটের জন্য",
   "10 kWh": "10 kWh",
@@ -1334,6 +1338,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "জাম্বিয়া",
  },
  "de": {
+  "Business contacts": "Geschäftskontakte",
+  "WeChat": "WeChat",
   "(No details)": "(Keine Angaben)",
   "1.1× long-term, 1.2× for 1 min": "1.1× langfristig, 1.2× für 1 min",
   "10 kWh": "10 kWh",
@@ -1997,6 +2003,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "Sambia",
  },
  "es": {
+  "Business contacts": "Contactos comerciales",
+  "WeChat": "WeChat",
   "(No details)": "(Sin detalles)",
   "1.1× long-term, 1.2× for 1 min": "1.1× largo plazo, 1.2× para 1 mín.",
   "10 kWh": "10 kWh",
@@ -2660,6 +2668,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "Zambia",
  },
  "fa": {
+  "Business contacts": "تماس‌های تجاری",
+  "WeChat": "WeChat",
   "(No details)": "(بدون جزئیات)",
   "1.1× long-term, 1.2× for 1 min": "1.1× بلند مدت، 1.2× برای 1 دقیقه",
   "10 kWh": "10 kWh",
@@ -3323,6 +3333,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "زامبیا",
  },
  "fil": {
+  "Business contacts": "Mga contact sa negosyo",
+  "WeChat": "WeChat",
   "(No details)": "(Walang mga detalye)",
   "1.1× long-term, 1.2× for 1 min": "1.1× pangmatagalan, 1.2× para sa 1 min",
   "10 kWh": "10 kWh",
@@ -3986,6 +3998,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "Zambia",
  },
  "fr": {
+  "Business contacts": "Contacts commerciaux",
+  "WeChat": "WeChat",
   "(No details)": "(Aucun détail)",
   "1.1× long-term, 1.2× for 1 min": "1.1× long terme, 1.2× pour 1 min",
   "10 kWh": "10 kWh",
@@ -4649,6 +4663,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "Zambie",
  },
  "hi": {
+  "Business contacts": "व्यावसायिक संपर्क",
+  "WeChat": "WeChat",
   "(No details)": "(कोई विवरण नहीं)",
   "1.1× long-term, 1.2× for 1 min": "1.1× दीर्घकालिक, 1 मिनट के लिए 1.2×",
   "10 kWh": "10 kWh",
@@ -5312,6 +5328,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "ज़ाम्बिया",
  },
  "id": {
+  "Business contacts": "Kontak bisnis",
+  "WeChat": "WeChat",
   "(No details)": "(Tanpa rincian)",
   "1.1× long-term, 1.2× for 1 min": "1.1× jangka panjang, 1.2× untuk 1 mnt",
   "10 kWh": "10 kWh",
@@ -5975,6 +5993,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "Zambia",
  },
  "it": {
+  "Business contacts": "Contatti commerciali",
+  "WeChat": "WeChat",
   "(No details)": "(Nessun dettaglio)",
   "1.1× long-term, 1.2× for 1 min": "1.1× a lungo termine, 1.2× per 1 min",
   "10 kWh": "10 kWh",
@@ -6638,6 +6658,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "Zambia",
  },
  "ja": {
+  "Business contacts": "営業担当",
+  "WeChat": "WeChat",
   "(No details)": "(詳細なし)",
   "1.1× long-term, 1.2× for 1 min": "長期 1.1×、分 1 の 1.2×",
   "10 kWh": "10 kWh",
@@ -7301,6 +7323,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "ザンビア",
  },
  "ko": {
+  "Business contacts": "영업 담당",
+  "WeChat": "WeChat",
   "(No details)": "(세부정보 없음)",
   "1.1× long-term, 1.2× for 1 min": "1.1× 장기, 1 최소용 1.2×",
   "10 kWh": "10 kWh",
@@ -7964,6 +7988,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "잠비아",
  },
  "ms": {
+  "Business contacts": "Kenalan perniagaan",
+  "WeChat": "WeChat",
   "(No details)": "(Tiada butiran)",
   "1.1× long-term, 1.2× for 1 min": "1.1× jangka panjang, 1.2× untuk 1 min",
   "10 kWh": "10 kWh",
@@ -8627,6 +8653,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "Zambia",
  },
  "nl": {
+  "Business contacts": "Zakelijke contacten",
+  "WeChat": "WeChat",
   "(No details)": "(Geen details)",
   "1.1× long-term, 1.2× for 1 min": "1.1× lange termijn, 1.2× voor 1 min",
   "10 kWh": "10 kWh",
@@ -9290,6 +9318,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "Zambia",
  },
  "pl": {
+  "Business contacts": "Kontakty biznesowe",
+  "WeChat": "WeChat",
   "(No details)": "(Brak szczegółów)",
   "1.1× long-term, 1.2× for 1 min": "1.1× długoterminowy, 1.2× dla 1 min",
   "10 kWh": "10 kWh",
@@ -9953,6 +9983,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "Zambia",
  },
  "pt": {
+  "Business contacts": "Contatos comerciais",
+  "WeChat": "WeChat",
   "(No details)": "(Sem detalhes)",
   "1.1× long-term, 1.2× for 1 min": "1.1× longo prazo, 1.2× para 1 min",
   "10 kWh": "10 kWh",
@@ -10616,6 +10648,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "Zâmbia",
  },
  "ru": {
+  "Business contacts": "Деловые контакты",
+  "WeChat": "WeChat",
   "(No details)": "(Нет подробностей)",
   "1.1× long-term, 1.2× for 1 min": "1.1× долгосрочный, 1.2× для 1 мин.",
   "10 kWh": "10 kWh",
@@ -11279,6 +11313,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "Замбия",
  },
  "th": {
+  "Business contacts": "ติดต่อฝ่ายขาย",
+  "WeChat": "WeChat",
   "(No details)": "(ไม่มีรายละเอียด)",
   "1.1× long-term, 1.2× for 1 min": "1.1× ระยะยาว, 1.2× สำหรับ 1 นาที",
   "10 kWh": "10 kWh",
@@ -11942,6 +11978,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "แซมเบีย",
  },
  "tr": {
+  "Business contacts": "İş iletişimleri",
+  "WeChat": "WeChat",
   "(No details)": "(Ayrıntı yok)",
   "1.1× long-term, 1.2× for 1 min": "1.1× uzun vadeli, 1 min için 1.2×",
   "10 kWh": "10 kWh",
@@ -12605,6 +12643,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "Zambiya",
  },
  "uk": {
+  "Business contacts": "Ділові контакти",
+  "WeChat": "WeChat",
   "(No details)": "(Без подробиць)",
   "1.1× long-term, 1.2× for 1 min": "1.1× довгостроковий, 1.2× для 1 хв.",
   "10 kWh": "10 kWh",
@@ -13268,6 +13308,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "Замбія",
  },
  "ur": {
+  "Business contacts": "کاروباری رابطے",
+  "WeChat": "WeChat",
   "(No details)": "(کوئی تفصیلات نہیں)",
   "1.1× long-term, 1.2× for 1 min": "1.1× طویل مدتی، 1.2 × 1 منٹ کے لیے",
   "10 kWh": "10 kWh",
@@ -13931,6 +13973,8 @@ export const BODY_TR: Record<string, Record<string, string>> = {
   "Zambia": "زیمبیا",
  },
  "vi": {
+  "Business contacts": "Liên hệ kinh doanh",
+  "WeChat": "WeChat",
   "(No details)": "(Không có chi tiết)",
   "1.1× long-term, 1.2× for 1 min": "1.1× dài hạn, 1.2× cho 1 phút",
   "10 kWh": "10 kWh",
@@ -14596,6 +14640,9 @@ export const BODY_TR: Record<string, Record<string, string>> = {
 };
 
 export const BODY_TR_HANT: Record<string, string> = {
+ "业务联系人": "業務聯絡人",
+ "微信": "微信",
+ "手机": "手機",
  "1.1 倍长期，1.2 倍 1 min": "1.1 倍長期，1.2 倍 1 min",
  "10 kWh 户储": "10 kWh 戶儲",
  "10 kWh 落地户用储能": "10 kWh 落地戶用儲能",

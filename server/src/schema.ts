@@ -19,6 +19,16 @@ export const inquiries = sqliteTable("inquiries", {
     .$defaultFn(() => new Date()),
 });
 
+/** Singleton row (id = 1): the admin-edited site-content override document
+ *  (JSON). Empty/absent = the site renders its built-in content unchanged. */
+export const siteContent = sqliteTable("site_content", {
+  id: integer("id").primaryKey(),
+  doc: text("doc").notNull().default("{}"),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
 export const articles = sqliteTable("articles", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   title: text("title").notNull(),

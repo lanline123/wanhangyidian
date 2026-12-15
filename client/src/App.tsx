@@ -10,8 +10,10 @@ type LangCode, type Strings,
 import {
 AREAS, BRAND, BRAND_CN, CASES, CATEGORIES, addressLine, companyName,
 CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, SLOGAN, bi, pageCopy, tr,
-type BiText, type CatKey, type PageCopy, type Product, type SpecTable,
+type Area, type BiText, type CaseStudy, type CatKey, type PageCopy, type Product, type SpecTable,
 } from "./content";
+import { cmsCollection, cmsCustom, cmsHidden, cmsImg, cmsPlain, cmsSetting, cmsText, parseCmsDoc, setCmsDoc } from "./cms";
+import { AdminContent } from "./AdminContent";
 import solutionCompositionImg from "./assets/solutions/solution-composition.jpg";
 import testingLabImg from "./assets/testing-lab.jpg";
 import logoImg from "./assets/logo.png";
@@ -76,6 +78,48 @@ import factoryFloorImg from "./assets/factory.jpg";
 import rdTestLabImg from "./assets/rd-test-equipment.jpg";
 
 const FIELDS = actionFields<typeof Actions>();
+
+/* Admin-customized collections: built-in items with hidden/order applied,
+   plus admin-added custom items appended. Empty override doc = built-ins. */
+function productsList(): Product[] {
+  const custom = (cmsCustom().products ?? []).map((c): Product => ({
+    id: c.id,
+    category: (CATEGORIES as string[]).includes(c.category) ? c.category as CatKey : "catCommercial",
+    name: { en: c.name, zh: c.name },
+    tagline: { en: c.tagline, zh: c.tagline },
+    headline: c.headline,
+    image: { src: c.image || productVehicleImg, alt: { en: c.name, zh: c.name } },
+    specTables: [],
+  }));
+  return [...cmsCollection("products", PRODUCTS, (item) => item.id), ...custom];
+}
+function casesList(): CaseStudy[] {
+  const custom = (cmsCustom().cases ?? []).map((c): CaseStudy => ({
+    title: { en: c.title, zh: c.title }, scale: c.scale,
+    config: { en: c.config, zh: c.config }, logic: { en: c.logic, zh: c.logic },
+    image: { src: c.image || empowermentLocalImg, alt: { en: c.title, zh: c.title } },
+  }));
+  return [...cmsCollection("cases", CASES, (item) => item.title.en), ...custom];
+}
+function areasList(): Area[] {
+  const custom = (cmsCustom().areas ?? []).map((c): Area => ({
+    title: { en: c.title, zh: c.title }, text: { en: c.text, zh: c.text },
+    image: { src: c.image || empowermentLocalImg, alt: { en: c.title, zh: c.title } },
+  }));
+  return [...cmsCollection("areas", AREAS, (item) => item.title.en), ...custom];
+}
+/** UI strings with admin text overrides applied (keyed by source string). */
+function applyStringOverrides(lang: LangCode): Strings {
+  const base = STRINGS[lang];
+  const en = STRINGS.en;
+  const zh = STRINGS["zh-Hans"];
+  const out = { ...base };
+  (Object.keys(base) as (keyof Strings)[]).forEach((key) => {
+    const override = cmsText(lang, en[key], zh[key]);
+    if (override !== undefined) out[key] = override;
+  });
+  return out;
+}
 
 type Article = ApiResponse<typeof api, "listArticles">["articles"][number];
 type Inquiry = ApiResponse<typeof api, "listInquiries">["inquiries"][number];
@@ -218,7 +262,7 @@ function PageHead({ title, sub, image }: {
   return (
     <section className="page-head relative isolate flex h-[300px] items-center overflow-hidden bg-[var(--ink)] text-white sm:h-[360px] lg:h-[400px]">
       {image ? (
-        <img src={image.src} alt={image.alt} loading="eager"
+        <img src={cmsImg(image.src)} alt={image.alt} loading="eager"
           className={`absolute inset-0 h-full w-full object-cover ${image.focal}`} />
       ) : (
         <div className="absolute inset-0 bg-gradient-to-br from-[#081630] via-[#0d2650] to-[#17457f]" aria-hidden="true" />
@@ -309,7 +353,7 @@ function Header({ t, lang, setLang, page, go }: {
     <header className={`sticky top-0 z-40 border-b bg-white pt-safe transition ${scrolled ? "border-[var(--border)]" : "border-transparent"}`}>
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
         <button type="button" onClick={() => goPage("home")} aria-label={`${BRAND} ${BRAND_CN} — ${t.home}`} className="shrink-0">
-          <img src={logoImg} alt="" aria-hidden="true" className="h-10 w-auto sm:h-11" />
+          <img src={cmsImg(logoImg)} alt="" aria-hidden="true" className="h-10 w-auto sm:h-11" />
         </button>
         <nav className="ms-4 hidden flex-1 items-center gap-4 xl:flex" aria-label={tr(lang, "Primary", "主导航")}>
           {nav.map(([label, p]) => (
@@ -361,12 +405,12 @@ function ProductCard({ lang, product, open, compact = false }: {
     <button type="button" onClick={() => open(product.id)} aria-label={name}
       className="product-card group flex h-full w-full flex-col text-start">
       <span className="relative block h-64 w-full shrink-0 overflow-hidden rounded-[6px] bg-white sm:h-72">
-        <img src={product.image.src} alt={bi(product.image.alt, lang)} loading="eager" decoding="async"
+        <img src={cmsImg(product.image.src)} alt={bi(product.image.alt, lang)} loading="eager" decoding="async"
           className="absolute inset-0 h-full w-full object-contain p-3" />
       </span>
       <span className="block px-1 pt-5">
         <span className={`font-display block font-bold leading-snug tracking-tight transition group-hover:text-[#1b4b96] ${compact ? "text-xl" : "text-xl"}`}>{name}</span>
-        <span className="tnum font-display mt-2 block text-base font-bold text-[#1b4b96]">{product.headline}</span>
+        <span className="tnum font-display mt-2 block text-base font-bold text-[#1b4b96]">{cmsPlain(lang, product.headline)}</span>
         {!compact && <span className="mt-2.5 block text-sm leading-relaxed text-[var(--dim)]">{bi(product.tagline, lang)}</span>}
       </span>
     </button>
@@ -375,7 +419,7 @@ function ProductCard({ lang, product, open, compact = false }: {
 
 /* ---------- specification table: V / Ah / kWh in separate columns or rows ---------- */
 function SpecTableView({ table, lang }: { table: SpecTable; lang: LangCode }) {
-  const cell = (c: string | BiText) => (typeof c === "string" ? c : bi(c, lang));
+  const cell = (c: string | BiText) => (typeof c === "string" ? cmsPlain(lang, c) : bi(c, lang));
   const wide = table.columns.length > 2;
   return (
     <div className="mt-8 first:mt-0">
@@ -525,7 +569,7 @@ function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go
       onFocus={() => setPaused(true)}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}>
       {HOME_HERO_SLIDES.map((item, i) => (
-        <img key={item.productId} src={item.image} alt={i === index ? bi(item.alt, lang) : ""} aria-hidden={i !== index}
+        <img key={item.productId} src={cmsImg(item.image)} alt={i === index ? bi(item.alt, lang) : ""} aria-hidden={i !== index}
           fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "eager"}
           className="hero-slide-img pointer-events-none absolute inset-0 h-full w-full object-cover"
           style={{
@@ -571,8 +615,8 @@ function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go
 
 function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCode; copy: PageCopy; go: (p: Page) => void; openProduct: (id: string) => void }) {
   const featuredIds = ["vehicle-lfp-pack", "autonomous-tractor-battery", "residential-storage", "ess-261-liquid-cooled"];
-  const featured = featuredIds.map((id) => PRODUCTS.find((p) => p.id === id)).filter((p): p is Product => Boolean(p));
-  const homeCases = [CASES[1], CASES[3]].filter(Boolean) as typeof CASES;
+  const featured = featuredIds.map((id) => productsList().find((p) => p.id === id)).filter((p): p is Product => Boolean(p));
+  const homeCases = [CASES[1], CASES[3]].filter((c): c is CaseStudy => c !== undefined && !cmsHidden("cases").has(c.title.en));
   /* home product cards use scene imagery (generated from the original
      product photos) instead of the small catalogue cutouts, which stay on
      the Products page and detail pages */
@@ -615,7 +659,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
             <Reveal key={line.title} delay={i * 80}>
               <button type="button" onClick={() => go("products")} aria-label={line.title} className="home-image-card group flex h-full w-full flex-col text-start">
                 <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
-                  <img src={line.image} alt={line.alt} loading="lazy" className={`aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03] md:aspect-[2/1] ${line.focal}`} />
+                  <img src={cmsImg(line.image)} alt={line.alt} loading="lazy" className={`aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03] md:aspect-[2/1] ${line.focal}`} />
                 </span>
                 <span className="block pt-5">
                   <span className="block font-display text-xl font-bold tracking-tight text-[var(--ink)] transition group-hover:text-[#1b4b96] sm:text-2xl">{line.title}</span>
@@ -639,12 +683,12 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
                 <Reveal key={product.id} delay={(i % 2) * 80}>
                   <button type="button" onClick={() => openProduct(product.id)} aria-label={name} className="home-image-card group flex h-full w-full flex-col text-start">
                     <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
-                      <img src={scene?.image ?? product.image.src} alt={scene?.alt ?? bi(product.image.alt, lang)} loading="lazy"
+                      <img src={cmsImg(scene?.image ?? product.image.src)} alt={scene?.alt ?? bi(product.image.alt, lang)} loading="lazy"
                         className={`aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03] ${scene?.focal ?? ""}`} />
                     </span>
                     <span className="block pt-5">
                       <span className="block font-display text-xl font-bold tracking-tight text-[var(--ink)] transition group-hover:text-[#1b4b96] sm:text-2xl">{name}</span>
-                      <span className="tnum mt-2 block font-display text-base font-bold text-[#1b4b96]">{scene?.spec ?? product.headline}</span>
+                      <span className="tnum mt-2 block font-display text-base font-bold text-[#1b4b96]">{cmsPlain(lang, scene?.spec ?? product.headline)}</span>
                       <span className="mt-2 block max-w-md text-sm leading-6 text-[var(--dim)]">{bi(product.tagline, lang)}</span>
                     </span>
                   </button>
@@ -658,7 +702,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
             <button type="button" onClick={() => go("empowerment")} aria-label={copy.empowerment.homeCardTitle}
               className="home-image-card group mt-12 grid w-full text-start md:grid-cols-2">
               <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
-                <img src={empowermentLocalImg} loading="lazy"
+                <img src={cmsImg(empowermentLocalImg)} loading="lazy"
                   alt={tr(lang, "Local battery factory with solar panels, e-scooters, a battery-swap station and storage cabinets", "本地电池工厂：光伏、电动车、换电站与储能柜")}
                   className="aspect-[16/10] h-full w-full object-cover object-[62%_50%] transition duration-700 group-hover:scale-[1.03] md:aspect-auto md:min-h-[300px]" />
               </span>
@@ -682,7 +726,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
               <Reveal key={productId} delay={(i % 3) * 60}>
                 <button type="button" onClick={() => openProduct(product.id)} aria-label={bi(area.title, lang)} className="home-image-card group flex h-full w-full flex-col text-start">
                   <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
-                    <img src={image} alt={alt} loading="lazy" className={`aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03] ${focal}`} />
+                    <img src={cmsImg(image)} alt={alt} loading="lazy" className={`aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03] ${focal}`} />
                   </span>
                   <span className="block pt-5">
                     <span className="block font-display text-xl font-bold tracking-tight text-[var(--ink)] transition group-hover:text-[#1b4b96]">{bi(area.title, lang)}</span>
@@ -703,7 +747,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-14">
           <Reveal>
             <div className="overflow-hidden rounded-[14px]">
-              <img src={factoryFloorImg} loading="lazy" alt={copy.empowerment.positioningTitle}
+              <img src={cmsImg(factoryFloorImg)} loading="lazy" alt={copy.empowerment.positioningTitle}
                 className="aspect-[16/10] w-full object-cover object-[50%_62%]" />
             </div>
           </Reveal>
@@ -742,8 +786,8 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead index="06" kicker={t.cases} title={copy.homeCasesTitle} /></div>{sectionLink(copy.viewAllCases, () => go("cases"))}</div>
         <div className="mt-9 grid gap-5 md:grid-cols-2">{homeCases.map((item, i) => <Reveal key={item.title.en} delay={i * 70}><button type="button" onClick={() => go("cases")} className="home-image-card group flex h-full w-full flex-col text-start">
-          <span className="block aspect-[16/10] overflow-hidden bg-[#edf2f8]"><img src={item.image.src} alt={bi(item.image.alt, lang)} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" /></span>
-          <span className="block p-5"><span className="block font-display text-xl font-bold text-[var(--ink)]">{bi(item.title, lang)}</span><span className="mt-2 block font-display text-lg font-bold text-[#1b4b96]">{item.scale}</span><span className="mt-2 block text-sm leading-6 text-[var(--dim)]">{bi(item.config, lang)}</span></span>
+          <span className="block aspect-[16/10] overflow-hidden bg-[#edf2f8]"><img src={cmsImg(item.image.src)} alt={bi(item.image.alt, lang)} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" /></span>
+          <span className="block p-5"><span className="block font-display text-xl font-bold text-[var(--ink)]">{bi(item.title, lang)}</span><span className="mt-2 block font-display text-lg font-bold text-[#1b4b96]">{cmsPlain(lang, item.scale)}</span><span className="mt-2 block text-sm leading-6 text-[var(--dim)]">{bi(item.config, lang)}</span></span>
         </button></Reveal>)}</div>
       </section>
 
@@ -797,7 +841,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
       {/* opening: full-width factory photo with a spacious intro card
           floating on the right (moved here from the home page) */}
       <section className="relative overflow-hidden bg-[var(--ink)]">
-        <img src={factoryBuildingImg} alt={copy.aboutFactoryCaption} loading="eager"
+        <img src={cmsImg(factoryBuildingImg)} alt={copy.aboutFactoryCaption} loading="eager"
           className="absolute inset-0 h-full w-full object-cover object-[30%_50%]" />
         <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-52 sm:px-6 sm:py-20 lg:py-24">
           <Reveal className="ms-auto max-w-xl">
@@ -838,7 +882,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
           on phones so the open sky sits behind the copy instead of the
           cabinet, and the section grows with longer translations. */}
       <section className="relative isolate overflow-hidden bg-[var(--ink)] text-white">
-        <img src={missionBackgroundImg} alt="" aria-hidden="true" loading="lazy"
+        <img src={cmsImg(missionBackgroundImg)} alt="" aria-hidden="true" loading="lazy"
           className="absolute inset-0 h-full w-full object-cover object-[36%_50%] sm:object-[62%_50%]" />
         <div aria-hidden="true" className="absolute inset-0"
           style={{ background: "linear-gradient(90deg, rgba(6,20,40,0.72) 0%, rgba(6,20,40,0.48) 42%, rgba(6,20,40,0.14) 72%, rgba(6,20,40,0.04) 100%), linear-gradient(180deg, rgba(6,20,40,0.30) 0%, rgba(6,20,40,0.18) 52%, rgba(6,20,40,0.48) 100%)" }} />
@@ -867,7 +911,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
                   <article className="flex h-full flex-col">
                     {hero && (
                       <div className="overflow-hidden rounded-[6px] bg-white">
-                        <img src={hero.image.src} alt={bi(hero.image.alt, lang)} loading="lazy"
+                        <img src={cmsImg(hero.image.src)} alt={bi(hero.image.alt, lang)} loading="lazy"
                           className="aspect-[4/3] w-full object-contain p-4" />
                       </div>
                     )}
@@ -912,7 +956,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
               <Reveal className="lg:col-span-8">
                 <figure className="h-full">
                   <div className="relative h-72 overflow-hidden rounded-[14px] sm:h-96 lg:h-full">
-                    <img src={ABOUT_PROCESS[0][0]} alt={copy.processCaptions[ABOUT_PROCESS[0][1]] ?? ""} loading="lazy"
+                    <img src={cmsImg(ABOUT_PROCESS[0][0])} alt={copy.processCaptions[ABOUT_PROCESS[0][1]] ?? ""} loading="lazy"
                       className="absolute inset-0 h-full w-full scale-[1.05] object-cover" />
                     <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/5"
                       style={{ background: "linear-gradient(to top, rgba(6,20,40,0.62), rgba(6,20,40,0))" }} />
@@ -930,7 +974,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
                   <Reveal key={caption} delay={i * 80}>
                     <figure>
                       <div className="overflow-hidden rounded-[14px]">
-                        <img src={src} alt={caption} loading="lazy"
+                        <img src={cmsImg(src)} alt={caption} loading="lazy"
                           className="aspect-[4/3] w-full scale-[1.05] object-cover lg:aspect-[16/10]" />
                       </div>
                       <figcaption className="font-display mt-3.5 text-base font-bold tracking-tight">{caption}</figcaption>
@@ -974,7 +1018,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
                   aria-label={`${copy.aboutEnlarge}: ${cert.name}`}
                   className="certificate-card group block w-full text-center">
                   <span className="block rounded-[14px] border border-[var(--border)] bg-white px-4 py-6 shadow-[0_8px_28px_rgba(15,35,65,0.055)] transition group-hover:border-[#2456a6]/30 group-hover:shadow-[0_20px_48px_rgba(15,35,65,0.14)] sm:px-5 sm:py-7">
-                    <img src={ABOUT_CERT_IMGS[i]} alt={`${cert.name} — ${cert.detail}`} loading="lazy"
+                    <img src={cmsImg(ABOUT_CERT_IMGS[i])} alt={`${cert.name} — ${cert.detail}`} loading="lazy"
                       className="mx-auto h-44 w-auto max-w-full object-contain sm:h-60 lg:h-64" />
                   </span>
                   <span className="font-display mt-4 block text-base font-bold leading-snug tracking-tight transition group-hover:text-[#1b4b96] sm:text-lg">
@@ -1002,7 +1046,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
                 <Reveal key={item.title} delay={(i % 4) * 70} className="h-full">
                   <article className="group h-full overflow-hidden rounded-[14px] border border-[var(--border)] bg-white shadow-[0_8px_28px_rgba(15,35,65,0.055)] transition hover:border-[#2456a6]/30 hover:shadow-[0_20px_48px_rgba(15,35,65,0.14)]">
                     <div className="h-40 overflow-hidden sm:h-44">
-                      <img src={img?.src} alt={img ? tr(lang, img.altEn, img.altZh) : ""} loading="lazy"
+                      <img src={cmsImg(img?.src)} alt={img ? tr(lang, img.altEn, img.altZh) : ""} loading="lazy"
                         className={`h-full w-full object-cover transition duration-500 group-hover:scale-[1.04] ${img?.focal ?? ""}`} />
                     </div>
                     <div className="p-5">
@@ -1022,7 +1066,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
                   <li key={name}
                     className="grid h-28 place-items-center rounded-[14px] border border-[var(--border)] bg-[#f7f9fc] px-4 text-center transition hover:border-[#2456a6]/30 hover:bg-white hover:shadow-[0_14px_36px_rgba(15,35,65,0.09)] sm:h-32">
                     {name === "雷驰汽车" ? (
-                      <img src={leichiReachLogoImg} alt="雷驰汽车 REACH" loading="lazy"
+                      <img src={cmsImg(leichiReachLogoImg)} alt="雷驰汽车 REACH" loading="lazy"
                         className="max-h-16 w-auto max-w-[88%] object-contain mix-blend-multiply sm:max-h-20" />
                     ) : (
                       <span>
@@ -1046,7 +1090,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
           role="dialog" aria-modal="true" aria-label={copy.aboutCerts[lightbox].name}
           onClick={() => setLightbox(null)}>
           <figure className="max-h-full" onClick={(e) => e.stopPropagation()}>
-            <img src={ABOUT_CERT_IMGS[lightbox]}
+            <img src={cmsImg(ABOUT_CERT_IMGS[lightbox])}
               alt={`${copy.aboutCerts[lightbox].name} — ${copy.aboutCerts[lightbox].detail}`}
               className="mx-auto h-[min(86vh,760px)] w-auto max-w-[92vw] rounded-[6px] bg-white object-contain" />
             <figcaption className="mt-4 text-center text-sm font-bold text-white">
@@ -1070,7 +1114,7 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
   const [cat, setCat] = useState<CatKey | "all">(initialCategory);
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  const shown = PRODUCTS.filter((p) => {
+  const shown = productsList().filter((p) => {
     if (cat !== "all" && p.category !== cat) return false;
     if (!q) return true;
     const specifications = p.specTables.flatMap((table) => [
@@ -1131,7 +1175,7 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
   t: Strings; lang: LangCode; copy: PageCopy; id: string;
   back: () => void; openProduct: (id: string) => void; quote: (prefill: string) => void;
 }) {
-  const product = PRODUCTS.find((p) => p.id === id);
+  const product = productsList().find((p) => p.id === id);
   const [imgIdx, setImgIdx] = useState(0);
   if (!product) {
     return (
@@ -1144,7 +1188,7 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
     );
   }
   const name = bi(product.name, lang);
-  const related = PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id);
+  const related = productsList().filter((p) => p.category === product.category && p.id !== product.id);
   const images = [product.image, ...(product.gallery ?? [])];
   const current = images[Math.min(imgIdx, images.length - 1)] ?? product.image;
   return (
@@ -1158,7 +1202,7 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--dim)]">{t[product.category]}</p>
               <h1 className="font-display mt-3 max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{name}</h1>
-              <span className="tnum font-display mt-5 block text-2xl font-bold text-[#1b4b96]">{product.headline}</span>
+              <span className="tnum font-display mt-5 block text-2xl font-bold text-[#1b4b96]">{cmsPlain(lang, product.headline)}</span>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--dim)]">{bi(product.tagline, lang)}</p>
               <button type="button" onClick={() => quote(`${name} · ${product.headline}`)}
                 className="mt-8 inline-flex items-center gap-2 rounded-[6px] bg-[var(--ink)] px-7 py-3.5 font-bold text-white transition hover:bg-[#1b4b96]">
@@ -1167,7 +1211,7 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
             </div>
             <div>
               <div className="relative h-80 overflow-hidden rounded-[6px] border border-[var(--border)] bg-white sm:h-[28rem]">
-                <img src={current.src} alt={bi(current.alt, lang)}
+                <img src={cmsImg(current.src)} alt={bi(current.alt, lang)}
                   className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" />
               </div>
               {images.length > 1 && (
@@ -1176,7 +1220,7 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
                     <button key={im.src} type="button" onClick={() => setImgIdx(i)}
                       aria-label={`${name} ${i + 1}`} aria-pressed={i === imgIdx}
                       className={`relative h-16 w-20 overflow-hidden rounded-[6px] border bg-white transition ${i === imgIdx ? "border-[#2456a6] ring-2 ring-[#2456a6]/30" : "border-[var(--border)] hover:border-[var(--ink)]/40"}`}>
-                      <img src={im.src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-contain p-1.5" />
+                      <img src={cmsImg(im.src)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-contain p-1.5" />
                     </button>
                   ))}
                 </div>
@@ -1229,11 +1273,11 @@ function SolutionsPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: Pa
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <SectionHead index="01" kicker={t.applications} title={t.applicationsTitle} />
         <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {AREAS.map((a, i) => (
+          {areasList().map((a, i) => (
             <Reveal key={a.title.en} delay={(i % 4) * 60}>
               <article className="group flex h-full flex-col overflow-hidden rounded-[6px] bg-white">
                 <div className="relative h-52 shrink-0 bg-white">
-                  <img src={a.image.src} alt={bi(a.image.alt, lang)} loading="lazy"
+                  <img src={cmsImg(a.image.src)} alt={bi(a.image.alt, lang)} loading="lazy"
                     className="absolute inset-0 h-full w-full object-contain p-5" />
                 </div>
                 <div className="flex-1 p-6 pt-5">
@@ -1250,7 +1294,7 @@ function SolutionsPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: Pa
           <SectionHead index="02" kicker={t.solutions} title={copy.solutionBlocksTitle} />
           <Reveal delay={60}>
             <div className="mt-10 overflow-hidden rounded-[14px] sm:mt-12">
-              <img src={solutionCompositionImg} loading="lazy"
+              <img src={cmsImg(solutionCompositionImg)} loading="lazy"
                 alt={tr(lang, "Solar panels, a storage cabinet and a charging post powering an electric car at an industrial park", "工业园区光伏、储能柜与充电桩为电动汽车供电")}
                 className="aspect-[4/3] w-full object-cover object-[68%_50%] sm:aspect-[21/9] sm:object-[50%_50%]" />
             </div>
@@ -1318,7 +1362,7 @@ function ManufacturingPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy
             return (
               <Reveal key={label} delay={i * 70}>
                 <div className="group relative isolate h-[210px] overflow-hidden rounded-[14px] bg-[var(--ink)] text-white shadow-[var(--shadow-soft)] sm:h-[260px] lg:h-[300px]">
-                  <img src={image.src} alt={tr(lang, image.altEn, image.altZh)} loading="lazy"
+                  <img src={cmsImg(image.src)} alt={tr(lang, image.altEn, image.altZh)} loading="lazy"
                     className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04] ${image.focal}`} />
                   <div aria-hidden="true" className="absolute inset-0"
                     style={{ background: "linear-gradient(180deg, rgba(6,20,40,0.10) 0%, rgba(6,20,40,0.30) 42%, rgba(6,20,40,0.84) 100%)" }} />
@@ -1350,7 +1394,7 @@ function ManufacturingPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy
                         made the second row taller than the first.
                         object-cover crops to fill, without distortion. */}
                     <div className="process-photo">
-                      <img src={src} alt={caption} loading="lazy" />
+                      <img src={cmsImg(src)} alt={caption} loading="lazy" />
                     </div>
                     <figcaption className="mt-3 flex items-baseline gap-2.5">
                       <span className="text-sm font-semibold leading-snug">{caption}</span>
@@ -1385,7 +1429,7 @@ function ManufacturingPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy
           <div className="mt-12 grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
             <Reveal>
               <div className="overflow-hidden rounded-[14px]">
-                <img src={rdTestLabImg} alt={tr(lang, "Battery pack on a test bench connected by orange high-voltage cables to charge-discharge test cabinets", "电池包测试台架经橙色高压线束连接充放电测试柜")}
+                <img src={cmsImg(rdTestLabImg)} alt={tr(lang, "Battery pack on a test bench connected by orange high-voltage cables to charge-discharge test cabinets", "电池包测试台架经橙色高压线束连接充放电测试柜")}
                   className="aspect-[16/11] w-full object-cover" loading="lazy" />
               </div>
             </Reveal>
@@ -1462,7 +1506,7 @@ function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; co
           </Reveal>
           <Reveal delay={80}>
             <div className="overflow-hidden rounded-[14px]">
-              <img src={empowermentLocalImg} loading="lazy"
+              <img src={cmsImg(empowermentLocalImg)} loading="lazy"
                 alt={tr(lang, "Local battery factory with solar panels, e-scooters, a battery-swap station and storage cabinets", "本地电池工厂：光伏、电动车、换电站与储能柜")}
                 className="aspect-[4/3] w-full object-cover object-[62%_50%] lg:aspect-[5/4]" />
             </div>
@@ -1493,10 +1537,12 @@ function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; co
               <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-[var(--dim)]">{e.marketsText}</p>
             </Reveal>
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {e.markets.map((market, i) => (
-                <Reveal key={market.name} delay={(i % 3) * 70} className="h-full">
+              {cmsCollection("markets", e.markets.map((market, i) => ({ ...market, image: MARKET_IMAGES[i] ?? "", key: `market-${i}` })), (m) => m.key)
+                .concat((cmsCustom().markets ?? []).map((m, i) => ({ name: m.name, region: m.region, image: m.image, key: `custom-market-${i}` })))
+                .map((market, i) => (
+                <Reveal key={market.key} delay={(i % 3) * 70} className="h-full">
                   <article className="empowerment-card flex h-full flex-col overflow-hidden rounded-[14px] border border-[var(--border)] bg-white text-[var(--ink)]">
-                    <img src={MARKET_IMAGES[i]} loading="lazy"
+                    <img src={cmsImg(market.image)} loading="lazy"
                       alt={market.name}
                       className="aspect-[16/10] w-full object-cover" />
                     <div className="p-5">
@@ -1565,7 +1611,7 @@ function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; co
           {e.milestones.map((stage, i) => (
             <Reveal key={stage.title} delay={i * 70} className="h-full">
               <li className="empowerment-card flex h-full flex-col overflow-hidden rounded-[14px] border border-[var(--border)] bg-white">
-                <img src={MILESTONE_IMAGES[i]} loading="lazy" alt={stage.title}
+                <img src={cmsImg(MILESTONE_IMAGES[i])} loading="lazy" alt={stage.title}
                   className="aspect-[16/10] w-full object-cover" />
                 <div className="p-6">
                   <span className="block h-1.5 w-8 rounded-full bg-[var(--volt)]" aria-hidden="true" />
@@ -1586,7 +1632,7 @@ function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; co
             {e.roadmap.map((phase, i) => (
               <Reveal key={phase.title} delay={i * 70} className="h-full">
                 <article className="empowerment-card flex h-full flex-col overflow-hidden rounded-[14px] border border-[var(--border)] bg-white">
-                  <img src={ROADMAP_IMAGES[i]} loading="lazy" alt={phase.title}
+                  <img src={cmsImg(ROADMAP_IMAGES[i])} loading="lazy" alt={phase.title}
                     className="aspect-[16/10] w-full object-cover" />
                   <div className="p-6 sm:p-7">
                     <span className="block h-1.5 w-8 rounded-full bg-[var(--volt)]" aria-hidden="true" />
@@ -1666,11 +1712,11 @@ function CasesPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCo
           alt: tr(lang, "Aerial view of a solar plant and energy storage project site", "航拍光伏电站与储能系统项目现场") }} />
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <div className="grid gap-x-6 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
-          {CASES.map((c, i) => (
+          {casesList().map((c, i) => (
             <Reveal key={c.title.en} delay={(i % 3) * 70}>
               <article className="group flex h-full flex-col overflow-hidden rounded-[6px] bg-white">
                 <div className="relative h-60 shrink-0 overflow-hidden bg-[#edf1f6]">
-                  <img src={c.image.src} alt={bi(c.image.alt, lang)} loading="lazy"
+                  <img src={cmsImg(c.image.src)} alt={bi(c.image.alt, lang)} loading="lazy"
                     className="absolute inset-0 h-full w-full object-cover" />
                 </div>
                 <div className="flex flex-1 flex-col p-7 pt-6">
@@ -1680,7 +1726,7 @@ function CasesPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCo
                     </p>
                   )}
                   <h2 className="font-display mt-1.5 text-xl font-bold leading-snug tracking-tight">{bi(c.title, lang)}</h2>
-                  <p className="tnum font-display mt-2 text-2xl font-bold tracking-tight text-[#1b4b96]">{c.scale}</p>
+                  <p className="tnum font-display mt-2 text-2xl font-bold tracking-tight text-[#1b4b96]">{cmsPlain(lang, c.scale)}</p>
                   <dl className="mt-5 flex-1 space-y-4 text-sm leading-relaxed">
                     <div>
                       <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.caseConfigLabel}</dt>
@@ -1766,6 +1812,36 @@ function ResourcesPage({ t, lang, openArticle }: { t: Strings; lang: LangCode; o
 }
 
 /* ---------- contact / quote ---------- */
+/* Business contacts (sales managers): name / WeChat / mobile stay verbatim
+   in every language; only the labels localize. Editable in admin settings. */
+function businessContacts() {
+  return [
+    { name: cmsSetting("contact1Name", "李经理"), wechat: cmsSetting("contact1Wechat", "song_414"), mobile: cmsSetting("contact1Mobile", "18168798052") },
+    { name: cmsSetting("contact2Name", "孙经理"), wechat: cmsSetting("contact2Wechat", "Hanghang-S"), mobile: cmsSetting("contact2Mobile", "15055355327") },
+  ];
+}
+function BusinessContacts({ lang, dark = false }: { lang: LangCode; dark?: boolean }) {
+  return (
+    <div>
+      <p className={`text-xs font-bold uppercase tracking-wider ${dark ? "text-white/50" : "text-[var(--dim)]"}`}>
+        {tr(lang, "Business contacts", "业务联系人")}
+      </p>
+      <ul className="mt-2 space-y-2.5">
+        {businessContacts().map((c) => (
+          <li key={c.mobile} className="text-sm leading-relaxed">
+            <span className={`font-bold ${dark ? "text-white/85" : "text-[var(--text)]"}`}>{c.name}</span>
+            <span className={dark ? "text-white/65" : "text-[var(--dim)]"}>
+              {" · "}{tr(lang, "WeChat", "微信")} {c.wechat}
+              {" · "}{tr(lang, "Mobile", "手机")}{" "}
+              <a href={`tel:+86${c.mobile}`} className={`tnum font-semibold ${dark ? "text-white/75 hover:text-white" : "text-[#1b4b96] hover:text-[var(--ink)]"}`}>{c.mobile}</a>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
   t: Strings; lang: LangCode; copy: PageCopy; prefill: string; clearPrefill: () => void;
 }) {
@@ -1819,11 +1895,14 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
               <dl className="space-y-4 text-sm">
                 <div>
                   <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.emailLabel}</dt>
-                  <dd className="mt-1"><a className="font-bold text-[#1b4b96] underline decoration-[var(--volt)] underline-offset-4 hover:text-[var(--ink)]" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></dd>
+                  <dd className="mt-1"><a className="font-bold text-[#1b4b96] underline decoration-[var(--volt)] underline-offset-4 hover:text-[var(--ink)]" href={`mailto:${cmsSetting("email", CONTACT_EMAIL)}`}>{cmsSetting("email", CONTACT_EMAIL)}</a></dd>
                 </div>
                 <div>
                   <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.phoneLabel}</dt>
-                  <dd className="tnum mt-1"><a className="font-semibold text-[var(--text)] hover:text-[#1b4b96]" href="tel:+865527158818">{CONTACT_PHONE}</a></dd>
+                  <dd className="tnum mt-1"><a className="font-semibold text-[var(--text)] hover:text-[#1b4b96]" href="tel:+865527158818">{cmsSetting("phone", CONTACT_PHONE)}</a></dd>
+                </div>
+                <div>
+                  <BusinessContacts lang={lang} />
                 </div>
                 <div>
                   <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.addressLabel}</dt>
@@ -1932,10 +2011,10 @@ function Footer({ t, lang, go, goAdmin }: {
         <div className="grid gap-10 pt-12 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <p>
-              <img src={logoWhiteImg} alt={`${BRAND} ${BRAND_CN}`} className="h-14 w-auto sm:h-16" />
+              <img src={cmsImg(logoWhiteImg)} alt={`${BRAND} ${BRAND_CN}`} className="h-14 w-auto sm:h-16" />
             </p>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/65">{t.footerTag}</p>
-            <p className="mt-3 text-sm text-white/50">{SLOGAN}</p>
+            <p className="mt-3 text-sm text-white/50">{cmsSetting("slogan", SLOGAN)}</p>
           </div>
           <nav aria-label={tr(lang, "Footer", "页脚导航")} className="space-y-2.5 text-sm font-semibold">
             {([[t.home, "home"], [t.about, "about"], [t.products, "products"], [t.solutions, "solutions"],
@@ -1946,8 +2025,9 @@ function Footer({ t, lang, go, goAdmin }: {
           </nav>
           <div className="space-y-2.5 text-sm">
             <p className="font-semibold text-white/85">{companyName(lang)}</p>
-            <p><a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-white/75 hover:text-white">{CONTACT_EMAIL}</a></p>
-            <p className="tnum"><a href="tel:+865527158818" className="text-white/75 hover:text-white">{CONTACT_PHONE}</a></p>
+            <p><a href={`mailto:${cmsSetting("email", CONTACT_EMAIL)}`} className="font-semibold text-white/75 hover:text-white">{cmsSetting("email", CONTACT_EMAIL)}</a></p>
+            <p className="tnum"><a href="tel:+865527158818" className="text-white/75 hover:text-white">{cmsSetting("phone", CONTACT_PHONE)}</a></p>
+            <BusinessContacts lang={lang} dark />
             <p className="max-w-xs leading-relaxed text-white/50">{addressLine(lang)}</p>
           </div>
         </div>
@@ -2063,7 +2143,7 @@ function downloadInquiryCsv(rows: Inquiry[], lang: LangCode) {
 function Admin({ back, lang, t }: { back: () => void; lang: LangCode; t: Strings }) {
   const A = (en: string, zh: string) => tr(lang, en, zh);
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"inquiries" | "articles">("inquiries");
+  const [tab, setTab] = useState<"inquiries" | "articles" | "content">("inquiries");
   const [inquiryQuery, setInquiryQuery] = useState("");
   /* Login gate: Muse hosting authenticates the site owner by identity;
      standalone deployment (/admin) requires the environment-configured
@@ -2162,7 +2242,7 @@ function Admin({ back, lang, t }: { back: () => void; lang: LangCode; t: Strings
         <span className="rotate-180 rtl:rotate-0">{I.arrow}</span>{A("Back to website", "返回前台网站")}
       </button>
       <div className="mt-6 flex flex-wrap items-center gap-4">
-        <img src={logoImg} alt={`${BRAND_CN} ${BRAND}`} className="h-12 w-auto sm:h-14" />
+        <img src={cmsImg(logoImg)} alt={`${BRAND_CN} ${BRAND}`} className="h-12 w-auto sm:h-14" />
         <h1 className="font-display text-3xl font-bold tracking-tight">{BRAND_CN} · {A("Website admin", "网站后台")}</h1>
       </div>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--dim)]">
@@ -2230,6 +2310,9 @@ function Admin({ back, lang, t }: { back: () => void; lang: LangCode; t: Strings
         <button type="button" className={tabBtn(tab === "articles")} onClick={() => setTab("articles")}>
           {A("Article management", "文章管理")} ({articles.data?.articles.length ?? 0})
         </button>
+        <button type="button" className={tabBtn(tab === "content")} onClick={() => setTab("content")}>
+          {A("Site content", "全站内容")}
+        </button>
         {session.data?.mode === "password" && (
           <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending}
             className="ms-auto rounded-[6px] border border-[var(--border)] bg-white px-4 py-2.5 text-sm font-bold disabled:opacity-50">
@@ -2238,6 +2321,8 @@ function Admin({ back, lang, t }: { back: () => void; lang: LangCode; t: Strings
         )}
       </div>
       {notice && <p role="status" className="mt-5 rounded-[6px] bg-[#e9f1fb] px-4 py-3 text-sm font-semibold text-[#1b4b96]">{notice}</p>}
+
+      {tab === "content" && <AdminContent lang={lang} />}
 
       {tab === "inquiries" && (
         <section className="mt-7">
@@ -2430,7 +2515,18 @@ function Admin({ back, lang, t }: { back: () => void; lang: LangCode; t: Strings
 
 /* ---------- root: multi-page shell ---------- */
 export function App() {
-  const { lang, setLang, t } = useLanguage();
+  const { lang, setLang } = useLanguage();
+  // Admin-customized content overrides; empty doc = built-in site unchanged.
+  const siteContent = useQuery({
+    queryKey: ["site-content"], queryFn: () => api.getSiteContent({}),
+    staleTime: 30_000,
+  });
+  const appliedDocRef = useRef<string | null>(null);
+  if (siteContent.data && appliedDocRef.current !== siteContent.data.doc) {
+    appliedDocRef.current = siteContent.data.doc;
+    setCmsDoc(parseCmsDoc(siteContent.data.doc));
+  }
+  const t = applyStringOverrides(lang);
   const copy = pageCopy(lang);
   const [view, setView] = useState<View>(() => viewFromUrl());
   const [productCategory, setProductCategory] = useState<CatKey | "all">("all");
@@ -2497,7 +2593,7 @@ export function App() {
   };
   useEffect(() => {
     if (view.kind === "article") return; // ArticleView syncs its own title/meta
-    const activeProduct = view.kind === "product" ? PRODUCTS.find((p) => p.id === view.id) : undefined;
+    const activeProduct = view.kind === "product" ? productsList().find((p) => p.id === view.id) : undefined;
     const title = activeProduct
       ? `${bi(activeProduct.name, lang)} · ${BRAND}`
       : page === "home" || page === "other"
