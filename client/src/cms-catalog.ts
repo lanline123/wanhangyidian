@@ -29,8 +29,8 @@ export const INLINE_TEXTS: InlineText[] = [
  },
  {
   "module": "HomeHero",
-  "en": "View product",
-  "zh": "查看产品"
+  "en": "Explore by scenario",
+  "zh": "按场景选产品"
  },
  {
   "module": "HomeHero",
@@ -398,149 +398,229 @@ export const INLINE_TEXTS: InlineText[] = [
   "zh": "1 / 2 / 4.5 度电户外移动电源一体机——拎起把手或拉起拉杆，插上电就出发。"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Grab it and go",
   "zh": "拎起就走"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Carry handles on the 1 and 2 kWh units, a telescopic trolley and wheels on the 4.5 kWh — no installation, no wiring, no generator to fuel.",
   "zh": "1、2 度电带提手，4.5 度电带伸缩拉杆与滚轮——不用安装、不用接线、不用给发电机加油。"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Plug in like at home",
   "zh": "像在家一样插电"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "230 V AC sockets for lights, fridges, tools and cooking gear, plus USB and Type-C for phones, cameras and laptops.",
   "zh": "230 V 交流插座带灯光、冰箱、工具与炊具，USB 与 Type-C 充手机、相机和笔记本。"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Charge two ways",
   "zh": "两种充电方式"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Top up from a wall socket at home, or unfold a solar panel outdoors (11 – 55 V DC) and let the sun refill it.",
   "zh": "在家插市电充，户外展开光伏板（11 – 55 V DC）靠太阳补电。"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Quiet, clean, ready",
   "zh": "安静清洁，随时待命"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "No fuel, no fumes, no noise — keep one charged for outages, and take the same unit camping, to the market or to site.",
   "zh": "无燃油、无尾气、无噪音——充满电备停电，同一台还能带去露营、摆摊或工地。"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Portable power station lighting a campsite movie night",
   "zh": "户外移动电源为营地露天电影供电"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Camping & outdoor cinema",
   "zh": "露营与露天电影"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Portable power station beside an off-road vehicle at a mountain camp",
   "zh": "山野营地越野车旁的户外移动电源"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Road trips & off-road camps",
   "zh": "自驾与越野营地"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Portable power station powering a livestream setup on grass",
   "zh": "户外移动电源为草地直播设备供电"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Livestreaming & content creation",
   "zh": "直播与内容创作"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Portable power station by a lakeside fishing spot at dawn",
   "zh": "清晨湖边钓位旁的户外移动电源"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Fishing & lakeside days",
   "zh": "钓鱼与湖畔休闲"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Portable power station powering survey instruments on a mountain road",
   "zh": "户外移动电源为山路测绘仪器供电"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Surveying & field work",
   "zh": "测绘与野外作业"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Portable power station running a market stall",
   "zh": "户外移动电源为市集摊位供电"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Market stalls & small business",
   "zh": "市集摊位与小生意"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Portable power station powering photo shoot lighting by the sea",
   "zh": "户外移动电源为海边拍摄灯光供电"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Photo & video shoots",
   "zh": "摄影与视频拍摄"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Portable power station supporting an emergency rescue team",
   "zh": "户外移动电源支援应急救援"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Emergency & rescue support",
   "zh": "应急与救援支援"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Portable power station at a snowy winter campsite",
   "zh": "雪地营地中的户外移动电源"
  },
  {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Winter camping",
   "zh": "冬季露营"
  },
  {
-  "module": "PortableShowcase",
-  "en": "Portable Energy Storage",
-  "zh": "便携式储能"
- },
- {
-  "module": "PortableShowcase",
-  "en": "1 / 2 / 4.5 kWh All-in-One Portable Power Stations",
-  "zh": "1 / 2 / 4.5 度电户外移动电源一体机"
- },
- {
-  "module": "PortableShowcase",
+  "module": "ScenarioPage",
   "en": "Battery, inverter and sockets in one box. Pick the size that fits your day — a light 1 kWh for a weekend, 2 kWh for work and stalls, or 4.5 kWh on a trolley for hours of whole-camp power — then simply take your electricity with you.",
   "zh": "电池、逆变器与插座装进一个箱子。按需求选大小：1 度电轻便过周末，2 度电够工作与摆摊，4.5 度电拉杆款带起整个营地数小时——把电随身带走，就这么方便。"
+ },
+ {
+  "module": "Footer",
+  "en": "Application scenarios",
+  "zh": "应用场景"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "Choose by application scenario",
+  "zh": "按应用场景选产品"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "Pick your scenario and we match the product — tap a scene to see the recommended model.",
+  "zh": "先选使用场景，再看匹配的产品——点选场景即可查看推荐型号。"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "Recommended for this scenario",
+  "zh": "该场景推荐产品"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "All products in this line",
+  "zh": "这一产品线的全部产品"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "Explore other scenarios",
+  "zh": "看看其他应用场景"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "From delivery fleets to autonomous tractors, match the pack to the machine: voltage, capacity and protection sized for the job, with heating film and IP67 where the field demands it.",
+  "zh": "从物流车队到无人拖拉机，按机器选电池包：电压、容量与防护按工况匹配，田间工况有机型带加热膜与 IP67。"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "Peak shaving, backup and PV self-consumption for factories, hotels, data centers and charging stations — modular cabinets from 261 kWh that scale with your site.",
+  "zh": "为工厂、酒店、数据中心与充电站削峰填谷、备电与光伏自发自用——261 kWh 起模块化储能柜，随场地规模扩展。"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "Store rooftop solar for the evening, ride through outages, and cut peak-price electricity — wall-mounted and floor-standing systems from 5 to 16 kWh.",
+  "zh": "把屋顶光伏存到晚上用，停电时不断电，避开高峰电价——5 至 16 kWh 壁挂与落地系统可选。"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "Factories & industrial parks",
+  "zh": "工厂与工业园区"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "Charge at valley prices, discharge at peak: liquid-cooled cabinets shave demand charges and keep production running through grid dips.",
+  "zh": "谷时充电、峰时放电：液冷储能柜削减需量电费，电网波动时保障生产不停。"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "Hotels, data centers & large sites",
+  "zh": "酒店、数据中心与大型场所"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "One 522 kWh cabinet with 250 kW PCS, liquid cooling and grid-connected / islanded switching for bigger loads and backup duty.",
+  "zh": "单柜 522 kWh、250 kW 变流器，液冷与并离网切换，面向更大负荷与备电需求。"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "Off-grid & diesel-hybrid sites",
+  "zh": "离网与柴储混合供电"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "Storage paired with diesel generation for sites where the grid is weak or absent — fewer generator hours, steadier power.",
+  "zh": "储能与柴油发电配合，服务电网薄弱或无电地区——减少发电机运行时间，供电更稳。"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "Larger homes & capacity expansion",
+  "zh": "大户型与容量扩展"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "10 / 16 kWh floor-standing units, up to 6 in parallel and 18 kW of PV input for bigger roofs and heavier loads.",
+  "zh": "10 / 16 kWh 落地机型，最多 6 台并机、光伏输入最高 18 kW，适配大屋顶与大负荷家庭。"
+ },
+ {
+  "module": "ScenarioPage",
+  "en": "Construction sites & field crews",
+  "zh": "工地施工与野外作业队"
  }
 ];
 export interface ImageSlot { slot: string; path: string }

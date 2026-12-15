@@ -89,6 +89,13 @@ import partnerProjectsImg from "./assets/empowerment/partner-projects.jpg";
 import cellsCloseupImg from "./assets/cells-closeup.jpg";
 import factoryFloorImg from "./assets/factory.jpg";
 import rdTestLabImg from "./assets/rd-test-equipment.jpg";
+import caseEssCabinetsImg from "./assets/cases/ess-cabinets.jpg";
+import caseEssAerialImg from "./assets/cases/ess-aerial.jpg";
+import casePvStationImg from "./assets/cases/pv-charging-station.jpg";
+import caseHotelImg from "./assets/cases/hotel-ess.jpg";
+import homeAllInOneSceneImg from "./assets/products/home-5kwh-all-in-one-scene.jpg";
+import balconySolarImg from "./assets/applications/balcony-solar.png";
+import mobileConstructionSceneImg from "./assets/products/mobile-construction-scene.jpg";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -137,7 +144,10 @@ function applyStringOverrides(lang: LangCode): Strings {
 type Article = ApiResponse<typeof api, "listArticles">["articles"][number];
 type Inquiry = ApiResponse<typeof api, "listInquiries">["inquiries"][number];
 type Page = "home" | "about" | "products" | "solutions" | "manufacturing" | "empowerment" | "cases" | "resources" | "contact";
-type View = { kind: Page } | { kind: "product"; id: string } | { kind: "article"; id: number } | { kind: "admin" };
+/* The four home hero slides each open a scenario page: pick the application
+   scenario first, then the matched product. */
+type ScenarioKey = "vehicle" | "commercial" | "residential" | "portable";
+type View = { kind: Page } | { kind: "scenario"; id: ScenarioKey } | { kind: "product"; id: string } | { kind: "article"; id: number } | { kind: "admin" };
 
 const PAGE_ROUTES: Page[] = ["home", "about", "products", "solutions", "manufacturing", "empowerment", "cases", "resources", "contact"];
 
@@ -160,6 +170,9 @@ function viewFromUrl(): View {
   if (!route || route === "home") return { kind: "home" };
   if (route === "admin") return { kind: "admin" };
   const [kind, rawId] = route.split("/");
+  if (kind === "scenario" && (rawId === "vehicle" || rawId === "commercial" || rawId === "residential" || rawId === "portable")) {
+    return { kind: "scenario", id: rawId };
+  }
   if (kind === "product" && rawId) return { kind: "product", id: rawId };
   if (kind === "article" && rawId && /^\d+$/.test(rawId)) return { kind: "article", id: Number(rawId) };
   if (PAGE_ROUTES.includes(route as Page)) return { kind: route as Page };
@@ -167,6 +180,7 @@ function viewFromUrl(): View {
 }
 function hashFromView(view: View): string {
   if (view.kind === "home") return "#/";
+  if (view.kind === "scenario") return `#/scenario/${view.id}`;
   if (view.kind === "product") return `#/product/${encodeURIComponent(view.id)}`;
   if (view.kind === "article") return `#/article/${view.id}`;
   return `#/${view.kind}`;
@@ -492,26 +506,26 @@ function QuoteCta({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p: Page) =
 /* ---------- home hero slideshow: fixed-height frame (560/600/640px), images object-cover
    so slide switches never change the height; overlay is title + subtitle + quote only ---------- */
 const HOME_HERO_SLIDES: {
-  productId: string; image: string; alt: BiText; tab: BiText;
+  scenario: ScenarioKey; image: string; alt: BiText; tab: BiText;
   title: BiText; subtitle: BiText;
   focalDesktop: string; focalMobile: string;
 }[] = [
-  { productId: "vehicle-lfp-pack", image: heroVehicleImg,
+  { scenario: "vehicle", image: heroVehicleImg,
     alt: { en: "Electric vehicle charging beside a vehicle battery pack", zh: "电动车充电与车用动力电池包" },
     tab: { en: "Vehicle Power", zh: "车用动力" },
     title: { en: "Vehicle Power Battery Systems", zh: "车用动力电池系统" }, subtitle: { en: "Vehicle LFP battery packs designed around your platform, operating conditions and integration requirements.", zh: "围绕整车平台、运行工况与集成要求，提供车用磷酸铁锂电池 PACK 方案。" },
     focalDesktop: "60%", focalMobile: "74%" },
-  { productId: "ess-261-liquid-cooled", image: heroCiEssImg,
+  { scenario: "commercial", image: heroCiEssImg,
     alt: { en: "Commercial and industrial energy storage cabinet at a solar-powered factory", zh: "工厂园区光伏与工商业储能柜" },
     tab: { en: "C&I Storage", zh: "工商业储能" },
     title: { en: "Storage solutions built for demanding sites", zh: "面向复杂工商业场景的储能方案" }, subtitle: { en: "Liquid-cooled storage systems and integrated battery solutions for commercial and industrial projects.", zh: "液冷储能系统及面向工商业项目的电池系统方案。" },
     focalDesktop: "62%", focalMobile: "82%" },
-  { productId: "residential-storage", image: heroResidentialImg,
+  { scenario: "residential", image: heroResidentialImg,
     alt: { en: "Wall-mounted residential battery beside a solar-roof home", zh: "别墅屋顶光伏与壁挂户用储能电池" },
     tab: { en: "Residential Storage", zh: "户用储能" },
     title: { en: "Reliable energy storage for the home", zh: "为家庭能源提供可靠储备" }, subtitle: { en: "Wall-mounted and floor-standing battery systems for residential solar and backup power.", zh: "壁挂与落地户用储能产品，适配户用光伏与家庭备电场景。" },
     focalDesktop: "64%", focalMobile: "86%" },
-  { productId: "portable-2kwh", image: heroPortableImg,
+  { scenario: "portable", image: heroPortableImg,
     alt: { en: "Portable power station beside an off-road vehicle and tent in the mountains", zh: "山野营地越野车与帐篷旁的便携式储能电源" },
     tab: { en: "Portable Storage", zh: "便携式储能" },
     title: { en: "Portable Energy Storage, Power Anywhere", zh: "便携式储能，电力随行" }, subtitle: { en: "1 / 2 / 4.5 kWh all-in-one portable power stations — grab the handle or pull the trolley, plug in and go.", zh: "1 / 2 / 4.5 度电户外移动电源一体机——拎起把手或拉起拉杆，插上电就出发。" },
@@ -559,12 +573,11 @@ function useOneLineFit(text: string, maxPx: number, minPx: number) {
   return { ref, style: { fontSize: `${fit.fontSize}px`, whiteSpace: fit.wrap ? "normal" : "nowrap" } as CSSProperties };
 }
 
-function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go: (p: Page) => void; openProduct: (id: string) => void }) {
+function HomeHero({ t, lang, go, openScenario }: { t: Strings; lang: LangCode; go: (p: Page) => void; openScenario: (key: ScenarioKey) => void }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const slide = HOME_HERO_SLIDES[index] ?? HOME_HERO_SLIDES[0];
-  const product = slide ? PRODUCTS.find((p) => p.id === slide.productId) : undefined;
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(media.matches);
@@ -579,7 +592,7 @@ function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go
   }, [paused, reducedMotion, index]);
   const titleFit = useOneLineFit(slide ? bi(slide.title, lang) : "", 52, 22);
   const subtitleFit = useOneLineFit(slide ? bi(slide.subtitle, lang) : "", 18, 13);
-  if (!slide || !product) return null;
+  if (!slide) return null;
   return (
     <section className="relative isolate h-[560px] overflow-hidden bg-[var(--ink)] text-white sm:h-[600px] lg:h-[640px]" role="region"
       aria-roledescription="carousel" aria-label={tr(lang, "Universal Aerial Power battery solutions", "万航益电核心电池产品")}
@@ -587,7 +600,7 @@ function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go
       onFocus={() => setPaused(true)}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}>
       {HOME_HERO_SLIDES.map((item, i) => (
-        <img key={item.productId} src={cmsImg(item.image)} alt={i === index ? bi(item.alt, lang) : ""} aria-hidden={i !== index}
+        <img key={item.scenario} src={cmsImg(item.image)} alt={i === index ? bi(item.alt, lang) : ""} aria-hidden={i !== index}
           fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "eager"}
           className="hero-slide-img pointer-events-none absolute inset-0 h-full w-full object-cover"
           style={{
@@ -605,7 +618,7 @@ function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go
           <p ref={(el) => { subtitleFit.ref.current = el; }} style={{ ...subtitleFit.style, animationDelay: "120ms" }} className="hero-text-in mt-5 leading-8 text-white/85 [text-shadow:0_1px_16px_rgba(6,20,40,0.5)]">{bi(slide.subtitle, lang)}</p>
           <div className="hero-text-in mt-8 flex flex-wrap gap-3" style={{ animationDelay: "240ms" }}>
             <button type="button" onClick={() => go("contact")} className="rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] shadow-lg shadow-black/20 transition hover:bg-[#b8edf2]">{t.getQuote}</button>
-            <button type="button" onClick={() => openProduct(product.id)} className="rounded-md border border-white/50 bg-[#061428]/25 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-[2px] transition hover:border-white hover:bg-white/10">{tr(lang, "View product", "查看产品")}</button>
+            <button type="button" onClick={() => openScenario(slide.scenario)} className="rounded-md border border-white/50 bg-[#061428]/25 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-[2px] transition hover:border-white hover:bg-white/10">{tr(lang, "Explore by scenario", "按场景选产品")}</button>
           </div>
         </div>
       </div>
@@ -613,7 +626,7 @@ function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go
         <div className="mx-auto flex max-w-7xl px-4 pb-5 sm:px-6 sm:pb-7">
           <div className="flex items-end gap-3" role="group" aria-label={tr(lang, "Choose featured product", "选择首页主视觉")}>
             {HOME_HERO_SLIDES.map((item, i) => (
-              <button key={item.productId} type="button" onClick={() => setIndex(i)}
+              <button key={item.scenario} type="button" onClick={() => setIndex(i)}
                 aria-label={tr(lang, "Slide {n}: {name}", "第 {n} 张：{name}").replace("{n}", String(i + 1)).replace("{name}", bi(item.tab, lang))} aria-current={i === index}
                 className="group flex min-h-11 items-end">
                 <span className={"block h-[3px] overflow-hidden rounded-full transition-all " + (i === index ? "w-14 bg-white/30 sm:w-20" : "w-8 bg-white/30 group-hover:bg-white/50 sm:w-10")}>
@@ -631,7 +644,7 @@ function HomeHero({ t, lang, go, openProduct }: { t: Strings; lang: LangCode; go
   );
 }
 
-function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCode; copy: PageCopy; go: (p: Page) => void; openProduct: (id: string) => void }) {
+function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings; lang: LangCode; copy: PageCopy; go: (p: Page) => void; openProduct: (id: string) => void; openScenario: (key: ScenarioKey) => void }) {
   const featuredIds = ["vehicle-lfp-pack", "autonomous-tractor-battery", "residential-storage", "ess-261-liquid-cooled"];
   const featured = featuredIds.map((id) => productsList().find((p) => p.id === id)).filter((p): p is Product => Boolean(p));
   const homeCases = [CASES[1], CASES[3]].filter((c): c is CaseStudy => c !== undefined && !cmsHidden("cases").has(c.title.en));
@@ -663,7 +676,7 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
   );
   return (
     <main className="page-home">
-      <HomeHero t={t} lang={lang} go={go} openProduct={openProduct} />
+      <HomeHero t={t} lang={lang} go={go} openScenario={openScenario} />
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="max-w-2xl">
@@ -1106,89 +1119,323 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
 }
 
 
-/* ---------- portable power station showcase (Products page): the 1 / 2 /
-   4.5 kWh all-in-one units promoted with scene photography from the
-   product deck, convenience first ---------- */
-function PortableShowcase({ t, lang, openProduct }: {
-  t: Strings; lang: LangCode; openProduct: (id: string) => void;
+/* ---------- scenario pages: one per home hero slide. The visitor picks an
+   application scenario first; the page matches it to a product, then lists
+   the whole product line. Portable convenience points and scene photography
+   moved here from the former Products-page showcase. ---------- */
+interface ScenarioScene {
+  image: string; focal?: string; alt: BiText; title: BiText; text?: BiText; productId: string;
+}
+interface Scenario {
+  key: ScenarioKey; intro: BiText; scenes: ScenarioScene[]; productIds: string[];
+  points?: { title: BiText; text: BiText }[];
+}
+const SCENARIOS: Scenario[] = [
+  {
+    key: "vehicle",
+    intro: { en: "From delivery fleets to autonomous tractors, match the pack to the machine: voltage, capacity and protection sized for the job, with heating film and IP67 where the field demands it.",
+             zh: "从物流车队到无人拖拉机，按机器选电池包：电压、容量与防护按工况匹配，田间工况有机型带加热膜与 IP67。" },
+    scenes: [
+      { image: applicationLogisticsImg, alt: { en: "Commercial logistics van charging in the city", zh: "城市充电站充电的商用物流货车" },
+        title: { en: "Logistics & commercial vehicles", zh: "物流与商用车辆" },
+        text: { en: "Vehicle LFP PACKs and parking/starting batteries for delivery and commercial fleets.", zh: "车用 LFP PACK 与驻启电池，服务物流与商用车队。" },
+        productId: "vehicle-lfp-pack" },
+      { image: applicationAgricultureImg, alt: { en: "Autonomous electric tractor working in a field", zh: "田间作业的无人电动拖拉机" },
+        title: { en: "New-energy agricultural machinery", zh: "新能源农机" },
+        text: { en: "High-voltage packs for autonomous tractors, heating film and IP67 for field conditions.", zh: "无人拖拉机高压电池包，加热膜与 IP67 适应田间工况。" },
+        productId: "autonomous-tractor-battery" },
+      { image: applicationMowerImg, alt: { en: "Laser-guided mower vehicle on a manicured lawn", zh: "草坪上的激光割草设备" },
+        title: { en: "Laser mowing equipment", zh: "激光割草设备" },
+        text: { en: "320 V prismatic LFP packs for laser-guided mowing equipment.", zh: "激光割草机用 320 V 方形磷酸铁锂电池包。" },
+        productId: "laser-mower-battery" },
+      { image: applicationSpecialImg, alt: { en: "Golf cart on a landscaped grounds path", zh: "园区道路上的高尔夫球车" },
+        title: { en: "Special vehicles", zh: "特种车辆" },
+        text: { en: "Golf carts, tricycles, four-wheel and other special-vehicle power systems.", zh: "高尔夫球车、三轮、四轮及其他特种车配套动力系统。" },
+        productId: "parking-start-battery" },
+    ],
+    productIds: ["vehicle-lfp-pack", "parking-start-battery", "laser-mower-battery", "autonomous-tractor-battery"],
+  },
+  {
+    key: "commercial",
+    intro: { en: "Peak shaving, backup and PV self-consumption for factories, hotels, data centers and charging stations — modular cabinets from 261 kWh that scale with your site.",
+             zh: "为工厂、酒店、数据中心与充电站削峰填谷、备电与光伏自发自用——261 kWh 起模块化储能柜，随场地规模扩展。" },
+    scenes: [
+      { image: caseEssCabinetsImg, alt: { en: "Row of Universal Aerial Power storage cabinets", zh: "一排万航益电储能柜" },
+        title: { en: "Factories & industrial parks", zh: "工厂与工业园区" },
+        text: { en: "Charge at valley prices, discharge at peak: liquid-cooled cabinets shave demand charges and keep production running through grid dips.",
+                zh: "谷时充电、峰时放电：液冷储能柜削减需量电费，电网波动时保障生产不停。" },
+        productId: "ess-261-liquid-cooled" },
+      { image: caseHotelImg, alt: { en: "Storage cabinets installed at a hotel", zh: "酒店储能柜" },
+        title: { en: "Hotels, data centers & large sites", zh: "酒店、数据中心与大型场所" },
+        text: { en: "One 522 kWh cabinet with 250 kW PCS, liquid cooling and grid-connected / islanded switching for bigger loads and backup duty.",
+                zh: "单柜 522 kWh、250 kW 变流器，液冷与并离网切换，面向更大负荷与备电需求。" },
+        productId: "ess-522-liquid-cooled" },
+      { image: casePvStationImg, alt: { en: "Industrial-park PV-storage-charging station", zh: "工业园光储充充电站" },
+        title: { en: "PV-storage-charging microgrid", zh: "光储充微网" },
+        text: { en: "Integrated photovoltaic, storage and charging for stations and industrial parks, grid-connected or islanded.",
+                zh: "光伏、储能、充电一体化，适用于充电站与工业园，支持并网与离网运行。" },
+        productId: "pv-storage-charging-unit" },
+      { image: caseEssAerialImg, alt: { en: "Aerial view of a containerized energy storage station", zh: "储能电站航拍，橙白集装箱阵列" },
+        title: { en: "Off-grid & diesel-hybrid sites", zh: "离网与柴储混合供电" },
+        text: { en: "Storage paired with diesel generation for sites where the grid is weak or absent — fewer generator hours, steadier power.",
+                zh: "储能与柴油发电配合，服务电网薄弱或无电地区——减少发电机运行时间，供电更稳。" },
+        productId: "diesel-storage-system" },
+    ],
+    productIds: ["ess-261-liquid-cooled", "ess-522-liquid-cooled", "pv-storage-charging-unit", "diesel-storage-system"],
+  },
+  {
+    key: "residential",
+    intro: { en: "Store rooftop solar for the evening, ride through outages, and cut peak-price electricity — wall-mounted and floor-standing systems from 5 to 16 kWh.",
+             zh: "把屋顶光伏存到晚上用，停电时不断电，避开高峰电价——5 至 16 kWh 壁挂与落地系统可选。" },
+    scenes: [
+      { image: homeResidentialSolarImg, focal: "object-[35%_50%]", alt: { en: "Rooftop solar home with wall-mounted storage batteries", zh: "屋顶光伏住宅与壁挂户用储能" },
+        title: { en: "Residential PV + storage", zh: "户用光伏配储" },
+        text: { en: "Rooftop PV paired with 5 / 10 / 16 kWh home storage.", zh: "户用光伏配 5 / 10 / 16 kWh 户用储能。" },
+        productId: "residential-storage" },
+      { image: homeAllInOneSceneImg, alt: { en: "All-in-one home storage wall-mounted beside rooftop solar", zh: "家储一体机壁挂安装，旁有屋顶光伏" },
+        title: { en: "Home backup power", zh: "家庭备电" },
+        text: { en: "Wall-mount storage as a UPS where grids are unstable (e.g. California, Australia, South Africa), plus peak-valley arbitrage.",
+                zh: "针对电网不稳定地区（如美国加州、澳洲、南非等），壁挂储能作为不间断电源（UPS），兼顾峰谷套利。" },
+        productId: "home-5kwh-all-in-one" },
+      { image: balconySolarImg, alt: { en: "Balcony solar and storage", zh: "阳台光伏与储能" },
+        title: { en: "Balcony storage", zh: "阳台储能" },
+        text: { en: "Plug-in balcony PV popular in Europe, with compact wall-mount storage forming a micro PV-storage system for apartments.",
+                zh: "针对欧洲流行的插电式光伏，小容量壁挂储能作为补充，构成微型光储系统，适合公寓用户。" },
+        productId: "home-5kwh-all-in-one" },
+      { image: sectionMainProductsImg, focal: "object-[72%_55%]", alt: { en: "Wall-mounted home storage and stacked battery modules beside a house", zh: "别墅旁的壁挂户用储能与堆叠式电池模块" },
+        title: { en: "Larger homes & capacity expansion", zh: "大户型与容量扩展" },
+        text: { en: "10 / 16 kWh floor-standing units, up to 6 in parallel and 18 kW of PV input for bigger roofs and heavier loads.",
+                zh: "10 / 16 kWh 落地机型，最多 6 台并机、光伏输入最高 18 kW，适配大屋顶与大负荷家庭。" },
+        productId: "residential-storage" },
+    ],
+    productIds: ["residential-storage", "home-5kwh-all-in-one"],
+  },
+  {
+    key: "portable",
+    intro: { en: "Battery, inverter and sockets in one box. Pick the size that fits your day — a light 1 kWh for a weekend, 2 kWh for work and stalls, or 4.5 kWh on a trolley for hours of whole-camp power — then simply take your electricity with you.",
+             zh: "电池、逆变器与插座装进一个箱子。按需求选大小：1 度电轻便过周末，2 度电够工作与摆摊，4.5 度电拉杆款带起整个营地数小时——把电随身带走，就这么方便。" },
+    scenes: [
+      { image: portableSceneCampImg, alt: { en: "Portable power station lighting a campsite movie night", zh: "户外移动电源为营地露天电影供电" },
+        title: { en: "Camping & outdoor cinema", zh: "露营与露天电影" }, productId: "portable-2kwh" },
+      { image: portableSceneOffroadImg, alt: { en: "Portable power station beside an off-road vehicle at a mountain camp", zh: "山野营地越野车旁的户外移动电源" },
+        title: { en: "Road trips & off-road camps", zh: "自驾与越野营地" }, productId: "portable-45kwh" },
+      { image: portableSceneLivestreamImg, alt: { en: "Portable power station powering a livestream setup on grass", zh: "户外移动电源为草地直播设备供电" },
+        title: { en: "Livestreaming & content creation", zh: "直播与内容创作" }, productId: "portable-1kwh" },
+      { image: portableSceneFishingImg, alt: { en: "Portable power station by a lakeside fishing spot at dawn", zh: "清晨湖边钓位旁的户外移动电源" },
+        title: { en: "Fishing & lakeside days", zh: "钓鱼与湖畔休闲" }, productId: "portable-1kwh" },
+      { image: portableSceneSurveyImg, alt: { en: "Portable power station powering survey instruments on a mountain road", zh: "户外移动电源为山路测绘仪器供电" },
+        title: { en: "Surveying & field work", zh: "测绘与野外作业" }, productId: "portable-2kwh" },
+      { image: portableSceneMarketImg, alt: { en: "Portable power station running a market stall", zh: "户外移动电源为市集摊位供电" },
+        title: { en: "Market stalls & small business", zh: "市集摊位与小生意" }, productId: "portable-2kwh" },
+      { image: portableScenePhotoImg, alt: { en: "Portable power station powering photo shoot lighting by the sea", zh: "户外移动电源为海边拍摄灯光供电" },
+        title: { en: "Photo & video shoots", zh: "摄影与视频拍摄" }, productId: "portable-1kwh" },
+      { image: portableSceneRescueImg, alt: { en: "Portable power station supporting an emergency rescue team", zh: "户外移动电源支援应急救援" },
+        title: { en: "Emergency & rescue support", zh: "应急与救援支援" }, productId: "portable-45kwh" },
+      { image: portableSceneSnowImg, alt: { en: "Portable power station at a snowy winter campsite", zh: "雪地营地中的户外移动电源" },
+        title: { en: "Winter camping", zh: "冬季露营" }, productId: "portable-45kwh" },
+      { image: mobileConstructionSceneImg, alt: { en: "WH-11.7 kWh outdoor construction power unit working on a road site", zh: "WH-11.7 kWh 户外施工电源在道路施工现场供电" },
+        title: { en: "Construction sites & field crews", zh: "工地施工与野外作业队" },
+        productId: "mobile-construction-storage" },
+    ],
+    productIds: ["portable-1kwh", "portable-2kwh", "portable-45kwh", "mobile-construction-storage", "base-station-backup"],
+    points: [
+      { title: { en: "Grab it and go", zh: "拎起就走" },
+        text: { en: "Carry handles on the 1 and 2 kWh units, a telescopic trolley and wheels on the 4.5 kWh — no installation, no wiring, no generator to fuel.",
+                zh: "1、2 度电带提手，4.5 度电带伸缩拉杆与滚轮——不用安装、不用接线、不用给发电机加油。" } },
+      { title: { en: "Plug in like at home", zh: "像在家一样插电" },
+        text: { en: "230 V AC sockets for lights, fridges, tools and cooking gear, plus USB and Type-C for phones, cameras and laptops.",
+                zh: "230 V 交流插座带灯光、冰箱、工具与炊具，USB 与 Type-C 充手机、相机和笔记本。" } },
+      { title: { en: "Charge two ways", zh: "两种充电方式" },
+        text: { en: "Top up from a wall socket at home, or unfold a solar panel outdoors (11 – 55 V DC) and let the sun refill it.",
+                zh: "在家插市电充，户外展开光伏板（11 – 55 V DC）靠太阳补电。" } },
+      { title: { en: "Quiet, clean, ready", zh: "安静清洁，随时待命" },
+        text: { en: "No fuel, no fumes, no noise — keep one charged for outages, and take the same unit camping, to the market or to site.",
+                zh: "无燃油、无尾气、无噪音——充满电备停电，同一台还能带去露营、摆摊或工地。" } },
+    ],
+  },
+];
+
+function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduct, quote }: {
+  t: Strings; lang: LangCode; copy: PageCopy; scenarioKey: ScenarioKey;
+  go: (p: Page) => void; openScenario: (key: ScenarioKey) => void;
+  openProduct: (id: string) => void; quote: (prefill: string) => void;
 }) {
-  const units = ["portable-1kwh", "portable-2kwh", "portable-45kwh"]
+  const scenario = SCENARIOS.find((s) => s.key === scenarioKey) ?? SCENARIOS[0];
+  const slide = HOME_HERO_SLIDES.find((s) => s.scenario === scenarioKey) ?? HOME_HERO_SLIDES[0];
+  const [sceneIdx, setSceneIdx] = useState(0);
+  if (!scenario || !slide) return null;
+  const scene = scenario.scenes[Math.min(sceneIdx, scenario.scenes.length - 1)] ?? scenario.scenes[0];
+  const recommended = scene ? productsList().find((p) => p.id === scene.productId) : undefined;
+  const lineProducts = scenario.productIds
     .map((id) => productsList().find((p) => p.id === id))
     .filter((p): p is Product => Boolean(p));
-  if (units.length === 0) return null;
-  const conveniences: { title: string; text: string }[] = [
-    { title: tr(lang, "Grab it and go", "拎起就走"),
-      text: tr(lang, "Carry handles on the 1 and 2 kWh units, a telescopic trolley and wheels on the 4.5 kWh — no installation, no wiring, no generator to fuel.", "1、2 度电带提手，4.5 度电带伸缩拉杆与滚轮——不用安装、不用接线、不用给发电机加油。") },
-    { title: tr(lang, "Plug in like at home", "像在家一样插电"),
-      text: tr(lang, "230 V AC sockets for lights, fridges, tools and cooking gear, plus USB and Type-C for phones, cameras and laptops.", "230 V 交流插座带灯光、冰箱、工具与炊具，USB 与 Type-C 充手机、相机和笔记本。") },
-    { title: tr(lang, "Charge two ways", "两种充电方式"),
-      text: tr(lang, "Top up from a wall socket at home, or unfold a solar panel outdoors (11 – 55 V DC) and let the sun refill it.", "在家插市电充，户外展开光伏板（11 – 55 V DC）靠太阳补电。") },
-    { title: tr(lang, "Quiet, clean, ready", "安静清洁，随时待命"),
-      text: tr(lang, "No fuel, no fumes, no noise — keep one charged for outages, and take the same unit camping, to the market or to site.", "无燃油、无尾气、无噪音——充满电备停电，同一台还能带去露营、摆摊或工地。") },
-  ];
-  const scenes: { image: string; alt: string; caption: string }[] = [
-    { image: portableSceneCampImg, alt: tr(lang, "Portable power station lighting a campsite movie night", "户外移动电源为营地露天电影供电"), caption: tr(lang, "Camping & outdoor cinema", "露营与露天电影") },
-    { image: portableSceneOffroadImg, alt: tr(lang, "Portable power station beside an off-road vehicle at a mountain camp", "山野营地越野车旁的户外移动电源"), caption: tr(lang, "Road trips & off-road camps", "自驾与越野营地") },
-    { image: portableSceneLivestreamImg, alt: tr(lang, "Portable power station powering a livestream setup on grass", "户外移动电源为草地直播设备供电"), caption: tr(lang, "Livestreaming & content creation", "直播与内容创作") },
-    { image: portableSceneFishingImg, alt: tr(lang, "Portable power station by a lakeside fishing spot at dawn", "清晨湖边钓位旁的户外移动电源"), caption: tr(lang, "Fishing & lakeside days", "钓鱼与湖畔休闲") },
-    { image: portableSceneSurveyImg, alt: tr(lang, "Portable power station powering survey instruments on a mountain road", "户外移动电源为山路测绘仪器供电"), caption: tr(lang, "Surveying & field work", "测绘与野外作业") },
-    { image: portableSceneMarketImg, alt: tr(lang, "Portable power station running a market stall", "户外移动电源为市集摊位供电"), caption: tr(lang, "Market stalls & small business", "市集摊位与小生意") },
-    { image: portableScenePhotoImg, alt: tr(lang, "Portable power station powering photo shoot lighting by the sea", "户外移动电源为海边拍摄灯光供电"), caption: tr(lang, "Photo & video shoots", "摄影与视频拍摄") },
-    { image: portableSceneRescueImg, alt: tr(lang, "Portable power station supporting an emergency rescue team", "户外移动电源支援应急救援"), caption: tr(lang, "Emergency & rescue support", "应急与救援支援") },
-    { image: portableSceneSnowImg, alt: tr(lang, "Portable power station at a snowy winter campsite", "雪地营地中的户外移动电源"), caption: tr(lang, "Winter camping", "冬季露营") },
-  ];
+  const others = HOME_HERO_SLIDES.filter((s) => s.scenario !== scenarioKey);
   return (
-    <section className="bg-[var(--ink)] py-14 text-white sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#7fd4e0]">{tr(lang, "Portable Energy Storage", "便携式储能")}</p>
-        <h2 className="font-display mt-3 max-w-3xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-          {tr(lang, "1 / 2 / 4.5 kWh All-in-One Portable Power Stations", "1 / 2 / 4.5 度电户外移动电源一体机")}
-        </h2>
-        <p className="mt-4 max-w-3xl text-base leading-relaxed text-white/75">
-          {tr(lang, "Battery, inverter and sockets in one box. Pick the size that fits your day — a light 1 kWh for a weekend, 2 kWh for work and stalls, or 4.5 kWh on a trolley for hours of whole-camp power — then simply take your electricity with you.",
-              "电池、逆变器与插座装进一个箱子。按需求选大小：1 度电轻便过周末，2 度电够工作与摆摊，4.5 度电拉杆款带起整个营地数小时——把电随身带走，就这么方便。")}
+    <main className="page-scenario">
+      <PageHead title={bi(slide.title, lang)} sub={bi(slide.subtitle, lang)}
+        image={{ src: slide.image, focal: "object-[68%_50%]", alt: bi(slide.alt, lang) }} />
+
+      {/* scenario switcher + intro */}
+      <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-12">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={tr(lang, "Application scenarios", "应用场景")}>
+          {HOME_HERO_SLIDES.map((s) => (
+            <button key={s.scenario} type="button" onClick={() => openScenario(s.scenario)}
+              aria-current={s.scenario === scenarioKey ? "page" : undefined}
+              className={`rounded-full border px-5 py-2.5 text-sm font-bold transition ${s.scenario === scenarioKey
+                ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                : "border-[var(--border)] bg-white text-[var(--text)] hover:border-[#2456a6]/50 hover:text-[#1b4b96]"}`}>
+              {bi(s.tab, lang)}
+            </button>
+          ))}
+        </div>
+        <p className="mt-8 max-w-3xl text-lg leading-relaxed text-[#34445c] sm:text-xl sm:leading-relaxed">
+          {bi(scenario.intro, lang)}
         </p>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {units.map((unit) => {
-            const name = bi(unit.name, lang);
+      </section>
+
+      {/* pick a scenario, get the matched product */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+        <SectionHead title={tr(lang, "Choose by application scenario", "按应用场景选产品")} />
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--dim)]">
+          {tr(lang, "Pick your scenario and we match the product — tap a scene to see the recommended model.",
+              "先选使用场景，再看匹配的产品——点选场景即可查看推荐型号。")}
+        </p>
+        <div className={`mt-9 grid gap-5 sm:grid-cols-2 ${scenario.scenes.length > 6 ? "lg:grid-cols-3 xl:grid-cols-5" : "xl:grid-cols-4"}`}>
+          {scenario.scenes.map((s, i) => {
+            const matched = productsList().find((p) => p.id === s.productId);
+            const active = i === sceneIdx;
             return (
-              <article key={unit.id} className="flex flex-col overflow-hidden rounded-[14px] bg-white text-[var(--text)]">
-                <div className="relative h-60 bg-white sm:h-64">
-                  <img src={cmsImg(unit.image.src)} alt={bi(unit.image.alt, lang)} loading="lazy"
-                    className="absolute inset-0 h-full w-full object-contain p-4" />
-                </div>
-                <div className="flex flex-1 flex-col p-6 pt-2">
-                  <span className="tnum font-display text-2xl font-bold text-[#1b4b96]">{cmsPlain(lang, unit.headline)}</span>
-                  <h3 className="font-display mt-2 text-lg font-bold leading-snug tracking-tight">{name}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--dim)]">{bi(unit.tagline, lang)}</p>
-                  <button type="button" onClick={() => openProduct(unit.id)}
-                    className="mt-5 inline-flex items-center gap-2 self-start rounded-[6px] bg-[var(--ink)] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1b4b96]">
-                    {t.viewDetails}
-                  </button>
-                </div>
-              </article>
+              <button key={s.title.en} type="button" onClick={() => setSceneIdx(i)} aria-pressed={active}
+                aria-label={bi(s.title, lang)}
+                className={`group flex h-full flex-col overflow-hidden rounded-[14px] border bg-white text-start shadow-[var(--shadow-soft)] transition hover:-translate-y-1 hover:shadow-[var(--shadow-hover)] ${active
+                  ? "border-[#2456a6] ring-2 ring-[#2456a6]/40"
+                  : "border-[var(--border)] hover:border-[#2456a6]/30"}`}>
+                <span className="relative block overflow-hidden">
+                  <img src={cmsImg(s.image)} alt={bi(s.alt, lang)} loading="lazy"
+                    className={`aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.04] ${s.focal ?? ""}`} />
+                  {active && (
+                    <span className="absolute end-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-[#2456a6] text-white" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3"><path d="m4.5 12.5 5 5 10-11" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    </span>
+                  )}
+                </span>
+                <span className="flex flex-1 flex-col p-5">
+                  <span className="font-display block text-lg font-bold leading-snug tracking-tight">{bi(s.title, lang)}</span>
+                  {s.text && <span className="mt-2 block flex-1 text-sm leading-relaxed text-[var(--dim)]">{bi(s.text, lang)}</span>}
+                  {matched && (
+                    <span className="mt-4 block border-t border-[var(--border)] pt-3.5">
+                      <span className="block text-[13px] font-semibold text-[#1b4b96]">
+                        {tr(lang, "Matched product: {name}", "匹配产品：{name}").replace("{name}", bi(matched.name, lang))}
+                      </span>
+                      <span className="tnum font-display mt-1 block text-sm font-bold text-[var(--text)]">{cmsPlain(lang, matched.headline)}</span>
+                    </span>
+                  )}
+                </span>
+              </button>
             );
           })}
         </div>
-        <div className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
-          {conveniences.map((item) => (
-            <div key={item.title}>
-              <h3 className="font-display text-lg font-bold tracking-tight">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/70">{item.text}</p>
+
+        {/* recommended product for the selected scene */}
+        {scene && recommended && (
+          <div className="mt-10 overflow-hidden rounded-[14px] bg-[var(--ink)] text-white shadow-[var(--shadow-card)]">
+            <div className="grid lg:grid-cols-2">
+              <div className="relative min-h-72 bg-white sm:min-h-80">
+                <img key={recommended.id} src={cmsImg(recommended.image.src)} alt={bi(recommended.image.alt, lang)}
+                  className="absolute inset-0 h-full w-full object-contain p-6 sm:p-8" />
+              </div>
+              <div className="flex flex-col justify-center p-7 sm:p-10">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#7fd4e0]">
+                  {tr(lang, "Recommended for this scenario", "该场景推荐产品")} · {bi(scene.title, lang)}
+                </p>
+                <h3 className="font-display mt-3 text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
+                  {bi(recommended.name, lang)}
+                </h3>
+                <span className="tnum font-display mt-3 block text-xl font-bold text-[#7fd4e0]">
+                  {cmsPlain(lang, recommended.headline)}
+                </span>
+                <p className="mt-3 leading-relaxed text-white/75">{bi(recommended.tagline, lang)}</p>
+                {recommended.features && recommended.features.length > 0 && (
+                  <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-white/85">
+                    {recommended.features.slice(0, 4).map((f) => (
+                      <li key={f.en} className="flex gap-2.5">
+                        <span className="mt-0.5 shrink-0 text-[#7fd4e0]">{I.check}</span>{bi(f, lang)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <button type="button" onClick={() => openProduct(recommended.id)}
+                    className="inline-flex items-center gap-2 rounded-[6px] bg-white px-6 py-3 text-sm font-bold text-[var(--ink)] transition hover:bg-[#b8edf2]">
+                    {t.viewDetails} {I.arrow}
+                  </button>
+                  <button type="button" onClick={() => quote(`${bi(recommended.name, lang)} · ${recommended.headline}`)}
+                    className="rounded-[6px] border border-white/40 px-6 py-3 text-sm font-bold text-white transition hover:border-white hover:bg-white/10">
+                    {t.getQuote}
+                  </button>
+                </div>
+              </div>
             </div>
+          </div>
+        )}
+
+        {/* portable convenience points */}
+        {scenario.points && (
+          <div className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
+            {scenario.points.map((point) => (
+              <div key={point.title.en} className="border-t-2 border-[var(--volt)] pt-4">
+                <h3 className="font-display text-lg font-bold tracking-tight">{bi(point.title, lang)}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">{bi(point.text, lang)}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* whole product line */}
+      <section className="bg-white py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div className="min-w-64 flex-1">
+              <SectionHead title={tr(lang, "All products in this line", "这一产品线的全部产品")} />
+            </div>
+            <button type="button" onClick={() => go("products")}
+              className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">
+              {copy.viewAllProducts}
+            </button>
+          </div>
+          <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
+            {lineProducts.map((p) => (
+              <div key={p.id} className="min-w-0">
+                <ProductCard t={t} lang={lang} product={p} open={openProduct} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* other scenarios */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+        <SectionHead title={tr(lang, "Explore other scenarios", "看看其他应用场景")} />
+        <div className="mt-9 grid gap-5 sm:grid-cols-3">
+          {others.map((s) => (
+            <button key={s.scenario} type="button" onClick={() => openScenario(s.scenario)}
+              aria-label={bi(s.tab, lang)}
+              className="group relative block overflow-hidden rounded-[14px] text-start shadow-[var(--shadow-soft)] transition hover:-translate-y-1 hover:shadow-[var(--shadow-hover)]">
+              <img src={cmsImg(s.image)} alt={bi(s.alt, lang)} loading="lazy"
+                className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+              <span className="absolute inset-0 bg-gradient-to-t from-[#06142c]/85 via-[#06142c]/25 to-transparent" aria-hidden="true" />
+              <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 p-5 text-white">
+                <span className="font-display text-lg font-bold tracking-tight">{bi(s.tab, lang)}</span>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur-sm transition group-hover:bg-white group-hover:text-[var(--ink)]">{I.arrow}</span>
+              </span>
+            </button>
           ))}
         </div>
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {scenes.map((scene) => (
-            <figure key={scene.caption} className="overflow-hidden rounded-[14px] bg-white/5">
-              <img src={cmsImg(scene.image)} alt={scene.alt} loading="lazy"
-                className="aspect-[4/3] w-full object-cover" />
-              <figcaption className="px-4 py-3 text-sm font-semibold text-white/85">{scene.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-    </section>
+      </section>
+
+      <QuoteCta t={t} copy={copy} go={go} />
+    </main>
   );
 }
 
@@ -1223,7 +1470,6 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
       <PageHead title={t.productsTitle} sub={t.productsSub}
         image={{ src: headerProductsImg, focal: "object-[78%_50%]",
           alt: tr(lang, "Row of commercial and industrial storage cabinets at an industrial park, the nearest open showing its battery modules", "工业园区一排工商业储能柜，最近一台开门露出电池模组") }} />
-      <PortableShowcase t={t} lang={lang} openProduct={openProduct} />
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="mb-5 max-w-md">
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
@@ -1917,41 +2163,26 @@ function businessContacts() {
     { name: cmsSetting("contact2Name", "孙经理"), wechat: cmsSetting("contact2Wechat", "Hanghang-S"), mobile: cmsSetting("contact2Mobile", "15055355327") },
   ];
 }
-function BusinessContacts({ lang, dark = false }: { lang: LangCode; dark?: boolean }) {
-  const label = `shrink-0 text-xs font-bold uppercase tracking-wider ${dark ? "text-white/45" : "text-[var(--dim)]"}`;
+function BusinessContacts({ lang }: { lang: LangCode }) {
+  const label = "shrink-0 text-xs font-bold uppercase tracking-wider text-[var(--dim)]";
   return (
     <div>
-      <p className={`text-xs font-bold uppercase tracking-wider ${dark ? "text-white/50" : "text-[var(--dim)]"}`}>
-        {tr(lang, "Business contacts", "业务联系人")}
-      </p>
-      <ul className="mt-4 space-y-4">
+      <h3 className="font-display text-lg font-bold">{tr(lang, "Business contacts", "业务联系人")}</h3>
+      <ul className="mt-3 divide-y divide-[var(--border)]">
         {businessContacts().map((c) => (
-          <li key={c.mobile}
-            className={`rounded-[14px] border p-5 sm:p-6 ${dark
-              ? "border-white/12 bg-white/5"
-              : "border-[var(--border)] bg-white shadow-[0_8px_28px_rgba(15,35,65,0.055)]"}`}>
-            <p className="flex items-center gap-3">
-              <span aria-hidden="true"
-                className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-base font-bold ${dark ? "bg-white/10 text-white" : "bg-[#e9f1fb] text-[#1b4b96]"}`}>
-                {c.name.slice(0, 1)}
-              </span>
-              <span className={`font-display text-lg font-bold ${dark ? "text-white" : "text-[var(--text)]"}`}>{c.name}</span>
-            </p>
-            <dl className="mt-5 space-y-3.5 text-sm">
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className={label}>{tr(lang, "WeChat", "微信")}</dt>
-                <dd className={`break-all text-end font-semibold ${dark ? "text-white/85" : "text-[var(--text)]"}`}>{c.wechat}</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className={label}>{tr(lang, "Mobile", "手机")}</dt>
-                <dd className="text-end">
-                  <a href={`tel:+86${c.mobile}`}
-                    className={`tnum font-semibold ${dark ? "text-white/85 hover:text-white" : "text-[#1b4b96] hover:text-[var(--ink)]"}`}>
-                    {c.mobile}
-                  </a>
-                </dd>
-              </div>
-            </dl>
+          <li key={c.mobile} className="flex flex-wrap items-baseline gap-x-5 gap-y-0.5 py-3 text-sm">
+            <span className="font-display min-w-14 font-bold text-[var(--text)]">{c.name}</span>
+            <span className="flex items-baseline gap-2">
+              <span className={label}>{tr(lang, "WeChat", "微信")}</span>
+              <span className="break-all font-semibold text-[var(--text)]">{c.wechat}</span>
+            </span>
+            <span className="ms-auto flex items-baseline gap-2">
+              <span className={label}>{tr(lang, "Mobile", "手机")}</span>
+              <a href={`tel:+86${c.mobile}`}
+                className="tnum py-0.5 font-bold text-[#1b4b96] hover:text-[var(--ink)]">
+                {c.mobile}
+              </a>
+            </span>
           </li>
         ))}
       </ul>
@@ -2019,13 +2250,13 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
                   <dd className="tnum mt-1"><a className="font-semibold text-[var(--text)] hover:text-[#1b4b96]" href="tel:+865527158818">{cmsSetting("phone", CONTACT_PHONE)}</a></dd>
                 </div>
                 <div>
-                  <BusinessContacts lang={lang} />
-                </div>
-                <div>
                   <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.addressLabel}</dt>
                   <dd className="mt-1 max-w-md leading-relaxed text-[var(--dim)]">{addressLine(lang)}</dd>
                 </div>
               </dl>
+            </div>
+            <div className="mt-10 border-t border-[var(--border)] pt-8">
+              <BusinessContacts lang={lang} />
             </div>
           </Reveal>
         </div>
@@ -2118,14 +2349,15 @@ function ContactPage({ t, lang, copy, prefill, clearPrefill }: {
 }
 
 /* ---------- footer ---------- */
-function Footer({ t, lang, go, goAdmin }: {
+function Footer({ t, lang, go, goAdmin, openScenario }: {
   t: Strings; lang: LangCode; go: (p: Page) => void; goAdmin: () => void;
+  openScenario: (key: ScenarioKey) => void;
 }) {
   const [legal, setLegal] = useState<"privacy" | null>(null);
   return (
     <footer className="border-t border-white/10 bg-[var(--ink)] pb-28 pt-14 text-white sm:pb-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid gap-10 pt-12 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="grid gap-10 pt-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.1fr]">
           <div>
             <p>
               <img src={cmsImg(logoWhiteImg)} alt={`${BRAND} ${BRAND_CN}`} className="h-14 w-auto sm:h-16" />
@@ -2140,11 +2372,20 @@ function Footer({ t, lang, go, goAdmin }: {
               <p key={p}><button type="button" onClick={() => go(p)} className="text-white/75 transition hover:text-white">{label}</button></p>
             ))}
           </nav>
+          <nav aria-label={tr(lang, "Application scenarios", "应用场景")} className="space-y-2.5 text-sm font-semibold">
+            <p className="text-xs font-bold uppercase tracking-wider text-white/50">{tr(lang, "Application scenarios", "应用场景")}</p>
+            {HOME_HERO_SLIDES.map((slide) => (
+              <p key={slide.scenario}>
+                <button type="button" onClick={() => openScenario(slide.scenario)} className="text-white/75 transition hover:text-white">
+                  {bi(slide.tab, lang)}
+                </button>
+              </p>
+            ))}
+          </nav>
           <div className="space-y-4 text-sm">
             <p className="font-semibold text-white/85">{companyName(lang)}</p>
             <p><a href={`mailto:${cmsSetting("email", CONTACT_EMAIL)}`} className="font-semibold text-white/75 hover:text-white">{cmsSetting("email", CONTACT_EMAIL)}</a></p>
             <p className="tnum"><a href="tel:+865527158818" className="text-white/75 hover:text-white">{cmsSetting("phone", CONTACT_PHONE)}</a></p>
-            <BusinessContacts lang={lang} dark />
             <p className="max-w-xs leading-relaxed text-white/50">{addressLine(lang)}</p>
           </div>
         </div>
@@ -2688,6 +2929,7 @@ export function App() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   const go = (p: Page) => setView({ kind: p });
+  const openScenario = (key: ScenarioKey) => setView({ kind: "scenario", id: key });
   const goProducts = (c: CatKey) => { setProductCategory(c); setView({ kind: "products" }); };
   const openProduct = (id: string) => setView({ kind: "product", id });
   const quote = (text: string) => { setPrefill(text); setView({ kind: "contact" }); };
@@ -2699,7 +2941,7 @@ export function App() {
     window.scrollTo(0, 0);
   }, [view]);
   const page: Page | "other" =
-    view.kind === "product" ? "products"
+    view.kind === "product" || view.kind === "scenario" ? "products"
     : view.kind === "article" ? "resources"
     : view.kind === "admin" ? "other"
     : view.kind;
@@ -2711,8 +2953,11 @@ export function App() {
   useEffect(() => {
     if (view.kind === "article") return; // ArticleView syncs its own title/meta
     const activeProduct = view.kind === "product" ? productsList().find((p) => p.id === view.id) : undefined;
+    const activeSlide = view.kind === "scenario" ? HOME_HERO_SLIDES.find((s) => s.scenario === view.id) : undefined;
     const title = activeProduct
       ? `${bi(activeProduct.name, lang)} · ${BRAND}`
+      : activeSlide
+        ? `${bi(activeSlide.tab, lang)} · ${BRAND}`
       : page === "home" || page === "other"
         ? `${BRAND} ${BRAND_CN} — ${tr(lang, "Power Batteries & Energy Storage", "动力电池与储能")}`
         : `${pageLabel[page]} · ${BRAND}`;
@@ -2729,7 +2974,9 @@ export function App() {
     };
     const descriptionText = activeProduct
       ? bi(activeProduct.tagline, lang)
-      : descriptions[page === "other" ? "home" : page];
+      : activeSlide
+        ? bi(activeSlide.subtitle, lang)
+        : descriptions[page === "other" ? "home" : page];
     document.title = title;
     const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (description) description.content = descriptionText;
@@ -2755,6 +3002,9 @@ export function App() {
       ) : view.kind === "product" ? (
         <ProductDetailPage key={view.id} t={t} lang={lang} copy={copy} id={view.id}
           back={() => go("products")} openProduct={openProduct} quote={quote} />
+      ) : view.kind === "scenario" ? (
+        <ScenarioPage key={view.id} t={t} lang={lang} copy={copy} scenarioKey={view.id}
+          go={go} openScenario={openScenario} openProduct={openProduct} quote={quote} />
       ) : view.kind === "about" ? (
         <AboutPage t={t} lang={lang} copy={copy} go={go} goProducts={goProducts} />
       ) : view.kind === "products" ? (
@@ -2772,10 +3022,10 @@ export function App() {
       ) : view.kind === "contact" ? (
         <ContactPage t={t} lang={lang} copy={copy} prefill={prefill} clearPrefill={() => setPrefill("")} />
       ) : (
-        <HomePage t={t} lang={lang} copy={copy} go={go} openProduct={openProduct} />
+        <HomePage t={t} lang={lang} copy={copy} go={go} openProduct={openProduct} openScenario={openScenario} />
       )}
-      <Footer t={t} lang={lang} go={go} goAdmin={() => setView({ kind: "admin" })} />
-      {(view.kind === "home" || view.kind === "products" || view.kind === "product") && showStickyCta && (
+      <Footer t={t} lang={lang} go={go} goAdmin={() => setView({ kind: "admin" })} openScenario={openScenario} />
+      {(view.kind === "home" || view.kind === "products" || view.kind === "product" || view.kind === "scenario") && showStickyCta && (
         <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-safe sm:hidden">
           <button type="button" onClick={() => go("contact")}
             className="mb-3 flex w-full items-center justify-center gap-2 rounded-[6px] bg-[var(--ink)] py-3.5 text-base font-bold text-white">
