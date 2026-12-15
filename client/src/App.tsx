@@ -667,9 +667,6 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
     { areaIndex: 5, productId: "parking-start-battery", image: applicationSpecialImg, focal: "object-[50%_50%]", alt: tr(lang, "Golf cart on a landscaped grounds path", "园区道路上的高尔夫球车") },
   ];
   const sectionLink = (label: string, onClick: () => void) => (
-    <button type="button" onClick={onClick} className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">{label} <span aria-hidden="true">↗</span></button>
-  );
-  const plainSectionLink = (label: string, onClick: () => void) => (
     <button type="button" onClick={onClick} className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">{label}</button>
   );
   /* Home modules: built-in sections keyed for admin reorder / hide /
@@ -707,7 +704,7 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
     products: (
       <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={tr(lang, "Main Products", "主要产品")} /></div>{plainSectionLink(copy.viewAllProducts, () => go("products"))}</div>
+          <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={tr(lang, "Main Products", "主要产品")} /></div>{sectionLink(copy.viewAllProducts, () => go("products"))}</div>
           <div className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2">
             {featured.map((product, i) => {
               const scene = featuredScenes[product.id];
@@ -734,7 +731,7 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
     ),
     applications: (
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={tr(lang, "Professional Battery Solutions Matched to Your Application", "根据应用场景，匹配专业电池解决方案")} /></div>{plainSectionLink(copy.viewAllApplications, () => go("solutions"))}</div>
+        <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={tr(lang, "Professional Battery Solutions Matched to Your Application", "根据应用场景，匹配专业电池解决方案")} /></div>{sectionLink(copy.viewAllApplications, () => go("solutions"))}</div>
         <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
           {homeAreaLinks.map(({ areaIndex, productId, image, focal, alt }, i) => {
             const area = AREAS[areaIndex]; const product = PRODUCTS.find((p) => p.id === productId);
@@ -779,9 +776,8 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
               </span>
               <span className="mt-6 block max-w-lg text-[15px] leading-8 text-[var(--dim)]">{copy.empowerment.homeCardText}</span>
               <span className="mt-9 block">
-                <span className="inline-flex min-h-12 items-center gap-2.5 rounded-lg bg-[var(--accent)] px-7 py-3 text-[15px] font-bold text-white shadow-[0_10px_24px_rgba(36,86,166,0.28)] transition duration-300 group-hover:bg-[#1b4b96] group-hover:shadow-[0_14px_30px_rgba(27,75,150,0.34)]">
+                <span className="inline-flex min-h-12 items-center rounded-lg bg-[var(--accent)] px-7 py-3 text-[15px] font-bold text-white shadow-[0_10px_24px_rgba(36,86,166,0.28)] transition duration-300 group-hover:bg-[#1b4b96] group-hover:shadow-[0_14px_30px_rgba(27,75,150,0.34)]">
                   {tr(lang, "Explore technology empowerment", "了解技术赋能")}
-                  <span aria-hidden="true" className="text-base leading-none transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
                 </span>
               </span>
             </span>
@@ -1413,9 +1409,8 @@ function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduc
               <img src={cmsImg(s.image)} alt={bi(s.alt, lang)} loading="lazy"
                 className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
               <span className="absolute inset-0 bg-gradient-to-t from-[#06142c]/85 via-[#06142c]/25 to-transparent" aria-hidden="true" />
-              <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 p-5 text-white">
+              <span className="absolute inset-x-0 bottom-0 flex items-center p-5 text-white">
                 <span className="font-display text-lg font-bold tracking-tight">{bi(s.tab, lang)}</span>
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur-sm transition group-hover:bg-white group-hover:text-[var(--ink)]">{I.arrow}</span>
               </span>
             </button>
           ))}
