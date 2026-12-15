@@ -376,6 +376,171 @@ export const INLINE_TEXTS: InlineText[] = [
   "module": "HomeHero",
   "en": "Wall-mounted and floor-standing battery systems for residential solar and backup power.",
   "zh": "壁挂与落地户用储能产品，适配户用光伏与家庭备电场景。"
+ },
+ {
+  "module": "HomeHero",
+  "en": "Portable power station beside an off-road vehicle and tent in the mountains",
+  "zh": "山野营地越野车与帐篷旁的便携式储能电源"
+ },
+ {
+  "module": "HomeHero",
+  "en": "Portable Storage",
+  "zh": "便携式储能"
+ },
+ {
+  "module": "HomeHero",
+  "en": "Portable Energy Storage, Power Anywhere",
+  "zh": "便携式储能，电力随行"
+ },
+ {
+  "module": "HomeHero",
+  "en": "1 / 2 / 4.5 kWh all-in-one portable power stations — grab the handle or pull the trolley, plug in and go.",
+  "zh": "1 / 2 / 4.5 度电户外移动电源一体机——拎起把手或拉起拉杆，插上电就出发。"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Grab it and go",
+  "zh": "拎起就走"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Carry handles on the 1 and 2 kWh units, a telescopic trolley and wheels on the 4.5 kWh — no installation, no wiring, no generator to fuel.",
+  "zh": "1、2 度电带提手，4.5 度电带伸缩拉杆与滚轮——不用安装、不用接线、不用给发电机加油。"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Plug in like at home",
+  "zh": "像在家一样插电"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "230 V AC sockets for lights, fridges, tools and cooking gear, plus USB and Type-C for phones, cameras and laptops.",
+  "zh": "230 V 交流插座带灯光、冰箱、工具与炊具，USB 与 Type-C 充手机、相机和笔记本。"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Charge two ways",
+  "zh": "两种充电方式"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Top up from a wall socket at home, or unfold a solar panel outdoors (11 – 55 V DC) and let the sun refill it.",
+  "zh": "在家插市电充，户外展开光伏板（11 – 55 V DC）靠太阳补电。"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Quiet, clean, ready",
+  "zh": "安静清洁，随时待命"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "No fuel, no fumes, no noise — keep one charged for outages, and take the same unit camping, to the market or to site.",
+  "zh": "无燃油、无尾气、无噪音——充满电备停电，同一台还能带去露营、摆摊或工地。"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Portable power station lighting a campsite movie night",
+  "zh": "户外移动电源为营地露天电影供电"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Camping & outdoor cinema",
+  "zh": "露营与露天电影"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Portable power station beside an off-road vehicle at a mountain camp",
+  "zh": "山野营地越野车旁的户外移动电源"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Road trips & off-road camps",
+  "zh": "自驾与越野营地"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Portable power station powering a livestream setup on grass",
+  "zh": "户外移动电源为草地直播设备供电"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Livestreaming & content creation",
+  "zh": "直播与内容创作"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Portable power station by a lakeside fishing spot at dawn",
+  "zh": "清晨湖边钓位旁的户外移动电源"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Fishing & lakeside days",
+  "zh": "钓鱼与湖畔休闲"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Portable power station powering survey instruments on a mountain road",
+  "zh": "户外移动电源为山路测绘仪器供电"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Surveying & field work",
+  "zh": "测绘与野外作业"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Portable power station running a market stall",
+  "zh": "户外移动电源为市集摊位供电"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Market stalls & small business",
+  "zh": "市集摊位与小生意"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Portable power station powering photo shoot lighting by the sea",
+  "zh": "户外移动电源为海边拍摄灯光供电"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Photo & video shoots",
+  "zh": "摄影与视频拍摄"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Portable power station supporting an emergency rescue team",
+  "zh": "户外移动电源支援应急救援"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Emergency & rescue support",
+  "zh": "应急与救援支援"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Portable power station at a snowy winter campsite",
+  "zh": "雪地营地中的户外移动电源"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Winter camping",
+  "zh": "冬季露营"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Portable Energy Storage",
+  "zh": "便携式储能"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "1 / 2 / 4.5 kWh All-in-One Portable Power Stations",
+  "zh": "1 / 2 / 4.5 度电户外移动电源一体机"
+ },
+ {
+  "module": "PortableShowcase",
+  "en": "Battery, inverter and sockets in one box. Pick the size that fits your day — a light 1 kWh for a weekend, 2 kWh for work and stalls, or 4.5 kWh on a trolley for hours of whole-camp power — then simply take your electricity with you.",
+  "zh": "电池、逆变器与插座装进一个箱子。按需求选大小：1 度电轻便过周末，2 度电够工作与摆摊，4.5 度电拉杆款带起整个营地数小时——把电随身带走，就这么方便。"
  }
 ];
 export interface ImageSlot { slot: string; path: string }
@@ -807,5 +972,101 @@ export const IMAGE_SLOTS: ImageSlot[] = [
  {
   "slot": "testing-lab",
   "path": "testing-lab.jpg"
+ },
+ {
+  "slot": "slide-portable-storage",
+  "path": "hero/slide-portable-storage.jpg"
+ },
+ {
+  "slot": "portable-1kwh",
+  "path": "products/portable-1kwh.jpg"
+ },
+ {
+  "slot": "portable-1kwh-side",
+  "path": "products/portable-1kwh-side.jpg"
+ },
+ {
+  "slot": "portable-1kwh-silver",
+  "path": "products/portable-1kwh-silver.jpg"
+ },
+ {
+  "slot": "portable-2kwh",
+  "path": "products/portable-2kwh.jpg"
+ },
+ {
+  "slot": "portable-2kwh-back",
+  "path": "products/portable-2kwh-back.jpg"
+ },
+ {
+  "slot": "portable-2kwh-silver",
+  "path": "products/portable-2kwh-silver.jpg"
+ },
+ {
+  "slot": "portable-45kwh",
+  "path": "products/portable-45kwh.jpg"
+ },
+ {
+  "slot": "portable-45kwh-trolley",
+  "path": "products/portable-45kwh-trolley.jpg"
+ },
+ {
+  "slot": "home-5kwh-all-in-one",
+  "path": "products/home-5kwh-all-in-one.jpg"
+ },
+ {
+  "slot": "home-5kwh-all-in-one-side",
+  "path": "products/home-5kwh-all-in-one-side.jpg"
+ },
+ {
+  "slot": "home-5kwh-all-in-one-scene",
+  "path": "products/home-5kwh-all-in-one-scene.jpg"
+ },
+ {
+  "slot": "residential-scene",
+  "path": "products/residential-scene.jpg"
+ },
+ {
+  "slot": "mobile-construction-scene",
+  "path": "products/mobile-construction-scene.jpg"
+ },
+ {
+  "slot": "ess-522-cabinet",
+  "path": "products/ess-522-cabinet.jpg"
+ },
+ {
+  "slot": "scene-camp-night",
+  "path": "portable/scene-camp-night.jpg"
+ },
+ {
+  "slot": "scene-offroad",
+  "path": "portable/scene-offroad.jpg"
+ },
+ {
+  "slot": "scene-livestream",
+  "path": "portable/scene-livestream.jpg"
+ },
+ {
+  "slot": "scene-fishing",
+  "path": "portable/scene-fishing.jpg"
+ },
+ {
+  "slot": "scene-survey",
+  "path": "portable/scene-survey.jpg"
+ },
+ {
+  "slot": "scene-market",
+  "path": "portable/scene-market.jpg"
+ },
+ {
+  "slot": "scene-photo",
+  "path": "portable/scene-photo.jpg"
+ },
+ {
+  "slot": "scene-rescue",
+  "path": "portable/scene-rescue.jpg"
+ },
+ {
+  "slot": "scene-snow",
+  "path": "portable/scene-snow.jpg"
  }
 ];

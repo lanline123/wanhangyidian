@@ -25,6 +25,20 @@ import residential5Img from "./assets/products/residential-5kwh.jpg";
 import residential10Img from "./assets/products/residential-10kwh.jpg";
 import residential16Img from "./assets/products/residential-16kwh.jpg";
 import residentialWallImg from "./assets/products/residential-wall.jpg";
+import homeAllInOneImg from "./assets/products/home-5kwh-all-in-one.jpg";
+import homeAllInOneSideImg from "./assets/products/home-5kwh-all-in-one-side.jpg";
+import homeAllInOneSceneImg from "./assets/products/home-5kwh-all-in-one-scene.jpg";
+import residentialSceneImg from "./assets/products/residential-scene.jpg";
+import mobileConstructionSceneImg from "./assets/products/mobile-construction-scene.jpg";
+import portable1Img from "./assets/products/portable-1kwh.jpg";
+import portable1SideImg from "./assets/products/portable-1kwh-side.jpg";
+import portable1SilverImg from "./assets/products/portable-1kwh-silver.jpg";
+import portable2Img from "./assets/products/portable-2kwh.jpg";
+import portable2BackImg from "./assets/products/portable-2kwh-back.jpg";
+import portable2SilverImg from "./assets/products/portable-2kwh-silver.jpg";
+import portable45Img from "./assets/products/portable-45kwh.jpg";
+import portable45TrolleyImg from "./assets/products/portable-45kwh-trolley.jpg";
+import ess522Img from "./assets/products/ess-522-cabinet.jpg";
 import appTractorImg from "./assets/applications/tractor.png";
 import appMowerImg from "./assets/applications/mower-vehicle.png";
 import appTrucksImg from "./assets/applications/trucks.png";
@@ -305,6 +319,7 @@ export const PRODUCTS: Product[] = [
       { src: residential5Img, alt: L("5 kWh wall-mount residential storage", "5 kWh 壁挂户用储能") },
       { src: residential10Img, alt: L("10 kWh floor-standing residential storage", "10 kWh 落地户用储能") },
       { src: residential16Img, alt: L("16 kWh floor-standing residential storage", "16 kWh 落地户用储能") },
+      { src: residentialSceneImg, alt: L("Residential storage and inverter installed beside a solar carport", "户用储能与逆变器安装于光伏车棚旁") },
     ],
     specTables: [
       {
@@ -313,15 +328,59 @@ export const PRODUCTS: Product[] = [
           L("Charging current", "充电电流"), L("Continuous discharge current", "持续放电电流"),
           C.dimensions, C.weight, L("Installation", "安装方式")],
         rows: [
-          [L("5 kWh", "5 kWh 户储"), "51.2 V", "5.12 kWh", "≤ 50 A", "100 A", "400 × 140 × 625 mm", "42 kg", L("Wall-mounted", "壁挂")],
-          [L("10 kWh", "10 kWh 户储"), "51.2 V", "10.547 kWh", "≤ 100 A", "200 A", "500 × 206 × 550 mm", "84 kg", L("Floor-standing", "落地")],
-          [L("16 kWh", "16 kWh 户储"), "51.2 V", "16.076 kWh", "≤ 150 A", "200 A", "750 × 450 × 260 mm", "105 kg", L("Floor-standing", "落地")],
+          ["WH-5 kWh · 3 kW", "51.2 V", "5.12 kWh", "≤ 50 A", "100 A", "400 × 140 × 625 mm", "42 kg", L("Wall-mounted", "壁挂")],
+          ["WH-10 kWh · 6 kW", "51.2 V", "10.547 kWh", "≤ 100 A", "200 A", "500 × 206 × 550 mm", "84 kg", L("Floor-standing", "落地")],
+          ["WH-16/15 kWh · 12 kW", "51.2 V", "16.076 kWh", "≤ 150 A", "200 A", "750 × 450 × 260 mm", "105 kg", L("Floor-standing", "落地")],
         ],
       },
       paramTable([
         [L("Voltage range", "电压范围"), "40 – 58.4 V"],
         [L("Operating temperature (discharge)", "工作温度（放电）"), "-20 – 60 °C"],
+        [L("PCS inverter output", "PCS 逆变器输出"), "3 kVA / 6 kVA / 12 kVA"],
+        [L("PV input voltage", "光伏接入电压"), "100 – 500 V"],
+        [L("PV input power (max.)", "光伏最大输入功率"), "6.6 kW / 9 kW / 18 kW"],
+        [L("Communication", "通讯"), "CAN + RS485"],
+        [L("Human-machine interface", "人机交互"), "LCD / LED / APP / Wi-Fi / Bluetooth"],
+        [L("Parallel units (max.)", "最大并机数量"), "6"],
+        [L("Optional PV panel", "可选光伏板"), "630 W · 2465 × 1134 × 30 mm"],
       ], generalTitle),
+    ],
+  },
+  {
+    id: "home-5kwh-all-in-one", category: "catResidential",
+    name: L("WH-5 kWh · 3 kW All-in-One Home Storage", "WH-5 kWh · 3 kW 家储一体机"),
+    tagline: L(
+      "Battery and PCS inverter in one unit — no separate inverter to wire up, and packs stack up to 16 high as your home needs more.",
+      "电池与 PCS 逆变器合为一体，无需另配逆变器接线；电池包最多堆叠 16 个，容量随需扩展。"),
+    headline: "51.2 V · 5.12 kWh · 3 kW",
+    features: [
+      L("Battery + PCS in one enclosure: faster installation, cleaner wiring", "电池 + PCS 一体机：安装更快、布线更简洁"),
+      L("Stack up to 16 packs to grow from 5 kWh upward", "最多堆叠 16 个电池包，容量从 5 kWh 起步扩展"),
+      L("Up to 6.6 kW of rooftop PV input, 97.5% inverter efficiency", "光伏输入最高 6.6 kW，逆变器最大效率 97.5%"),
+    ],
+    image: { src: homeAllInOneImg, alt: L("WH-5 kWh all-in-one home storage unit with round display", "WH-5 kWh 家储一体机，圆形显示屏") },
+    gallery: [
+      { src: homeAllInOneSideImg, alt: L("All-in-one home storage unit, side view", "家储一体机侧面") },
+      { src: homeAllInOneSceneImg, alt: L("All-in-one home storage wall-mounted beside rooftop solar", "家储一体机壁挂安装，旁有屋顶光伏") },
+    ],
+    specTables: [
+      paramTable([
+        [C.voltage, "51.2 V"],
+        [C.energy, "5.12 kWh"],
+        [L("Voltage range", "电压范围"), "40 – 58.4 V"],
+        [L("Charging current", "充电电流"), "≤ 50 A"],
+        [L("Continuous discharge current", "持续放电电流"), "100 A"],
+        [L("Inverter max. output power", "逆变器最大输出功率"), "3 kW"],
+        [L("Inverter max. output current", "逆变器最大输出电流"), "13.6 A"],
+        [L("Inverter efficiency (max.)", "逆变器最大效率"), "97.5%"],
+        [L("PV input voltage", "光伏接入电压"), "100 – 500 V"],
+        [L("PV input power (max.)", "光伏最大输入功率"), "6600 W"],
+        [L("PV input current (max.)", "光伏最大输入电流"), "18 A"],
+        [L("Grid-connected voltage", "逆变器并网电压"), "220 / 230 / 240 V"],
+        [L("Max. stack", "电池包最大堆叠数"), "16"],
+        [C.dimensions, "600 × 200 × 750 mm"],
+        [C.weight, "62 kg"],
+      ]),
     ],
   },
   {
@@ -331,9 +390,15 @@ export const PRODUCTS: Product[] = [
       "Mobile site power with PV input, AC sockets and grid charging for construction and field work.",
       "工地移动电源，支持光伏接入、交流插座输出与市电直充。"),
     headline: "51.2 V · 206 Ah · 11.776 kWh",
+    features: [
+      L("6 kW continuous discharge, 220 V · 10 A / 32 A sockets on board", "6 kW 持续放电，自带 220 V · 10 A / 32 A 插座"),
+      L("100 – 500 V PV input plus grid direct charging — no cable runs across site", "100 – 500 V 光伏接入加市电直充，杜绝工地扯线烦恼"),
+      L("Wheeled and portable: roll it to the workface, plug in and start", "滚轮便携可移动，推到作业面插上即可开工"),
+    ],
     image: { src: mobileEssImg, alt: L("Mobile construction-site storage unit on wheels", "带轮工地移动储能") },
     gallery: [
       { src: mobileEss2Img, alt: L("Mobile storage unit, alternate view", "移动储能，另一视角") },
+      { src: mobileConstructionSceneImg, alt: L("WH-11.7 kWh outdoor construction power unit working on a road site", "WH-11.7 kWh 户外施工电源在道路施工现场供电") },
     ],
     specTables: [
       paramTable([
@@ -343,6 +408,8 @@ export const PRODUCTS: Product[] = [
         [L("Configuration", "配置"), "1P16S"],
         [L("Continuous discharge power", "持续放电功率"), "6 kW"],
         [L("PV input voltage", "光伏接入电压"), "100 – 500 V"],
+        [L("PV input power (max.)", "光伏最大输入功率"), "9000 W"],
+        [L("PV input current (max.)", "光伏最大输入电流"), "18 A"],
         [L("AC output", "交流输出"), L("220 V · 10 A / 32 A sockets", "220 V · 10 A / 32 A 插座")],
         [L("Charging", "充电"), L("Grid direct charging", "市电直充")],
         [L("Display", "显示"), L("Data panel, real-time display", "数据面板实时显示")],
@@ -393,6 +460,128 @@ export const PRODUCTS: Product[] = [
         [L("Mounting", "安装方式"), L("Lifting-ear fixing", "挂耳固定")],
         [C.dimensions, L("480 × 442 × 134 mm (excluding handle and terminals)", "480 × 442 × 134 mm（不含把手与接线端子）")],
         [C.weight, "41 ± 1 kg"],
+      ]),
+    ],
+  },
+  {
+    id: "portable-1kwh", category: "catMobile", featured: true,
+    name: L("1 kWh Portable Power Station", "1 kWh 户外移动电源一体机"),
+    tagline: L(
+      "Grab the handle and go: 1 kWh of AC and USB power for camping, fishing, livestreaming and backup at home.",
+      "拎起把手就出发：1 度电，交流与 USB 供电，露营、钓鱼、直播与家庭备电都方便。"),
+    headline: "1.0048 kWh · 550 W AC",
+    features: [
+      L("Only 10.6 kg with a carry handle — one hand, anywhere", "仅 10.6 kg，带提手，单手拎到任何地方"),
+      L("230 V AC socket plus USB and Type-C for phones, lights and laptops", "230 V 交流插座加 USB、Type-C，手机、灯具、笔记本都能充"),
+      L("Recharge from the wall or a solar panel (11 – 55 V DC)", "市电或光伏板都能充电（11 – 55 V DC 输入）"),
+    ],
+    image: { src: portable1Img, alt: L("1 kWh portable power station with carry handle and round display", "1 kWh 户外移动电源，带提手与圆形显示屏") },
+    gallery: [
+      { src: portable1SideImg, alt: L("1 kWh portable power station, side view with sockets", "1 kWh 户外移动电源侧面与插座") },
+      { src: portable1SilverImg, alt: L("1 kWh portable power station, silver finish", "1 kWh 户外移动电源，银色款") },
+    ],
+    specTables: [
+      paramTable([
+        [C.energy, "1.0048 kWh"],
+        [L("AC output voltage", "交流输出电压"), "230 V AC"],
+        [L("AC output power (max.)", "交流输出功率（最大）"), "550 W"],
+        [L("DC output", "DC 输出"), "USB × 1 · Type-C × 1 · 5 V"],
+        [L("PV charging input", "光伏充电输入"), "11 – 55 V DC · 10 A max."],
+        [L("Grid charging input", "市电充电输入"), "220 V · 550 W max."],
+        [C.dimensions, L("228 × 150 × 320 mm (excluding handle)", "228 × 150 × 320 mm（不含把手）")],
+        [C.weight, "10.6 kg"],
+      ]),
+    ],
+  },
+  {
+    id: "portable-2kwh", category: "catMobile", featured: true,
+    name: L("2 kWh Portable Power Station", "2 kWh 户外移动电源一体机"),
+    tagline: L(
+      "Double the energy, same grab-and-go ease: 2 kWh and 1000 W AC for market stalls, photo shoots, sites and weekend trips.",
+      "电量翻倍，依然拎起就走：2 度电、1000 W 交流输出，摆摊、拍摄、工地与周末出游都够用。"),
+    headline: "2.0096 kWh · 1000 W AC",
+    features: [
+      L("1000 W AC output runs tools, lights, fridges and POS equipment", "1000 W 交流输出，工具、灯光、冰箱、收银设备都能带"),
+      L("Carry handle and compact body — set it down and plug in, no generator noise", "提手加紧凑机身，放下插电即用，没有发电机噪音"),
+      L("Solar-panel or grid charging, ready again for the next day", "光伏板或市电充电，第二天照样满电出发"),
+    ],
+    image: { src: portable2Img, alt: L("2 kWh portable power station with carry handle", "2 kWh 户外移动电源，带提手") },
+    gallery: [
+      { src: portable2BackImg, alt: L("2 kWh portable power station, rear sockets", "2 kWh 户外移动电源背面插座") },
+      { src: portable2SilverImg, alt: L("2 kWh portable power station, silver finish with top handle", "2 kWh 户外移动电源，银色款顶部提手") },
+    ],
+    specTables: [
+      paramTable([
+        [C.energy, "2.0096 kWh"],
+        [L("AC output voltage", "交流输出电压"), "230 V AC"],
+        [L("AC output power (max.)", "交流输出功率（最大）"), "1000 W"],
+        [L("DC output", "DC 输出"), "USB × 1 · Type-C × 1 · 5 V"],
+        [L("PV charging input", "光伏充电输入"), "11 – 55 V DC · 15 A max."],
+        [L("Grid charging input", "市电充电输入"), "220 V · 1000 W max."],
+        [C.dimensions, L("320 × 157 × 420 mm (excluding handle)", "320 × 157 × 420 mm（不含把手）")],
+        [C.weight, "20.6 kg"],
+      ]),
+    ],
+  },
+  {
+    id: "portable-45kwh", category: "catMobile", featured: true,
+    name: L("4.5 kWh Trolley Portable Power Station", "4.5 kWh 拉杆户外移动电源一体机"),
+    tagline: L(
+      "4.5 kWh on wheels: pull it like a suitcase, then power a whole camp, stall or work crew for hours.",
+      "4.5 度电装上轮子：像拉杆箱一样拖着走，一台带起整个营地、摊位或施工班组。"),
+    headline: "4.5 kWh · 1000 W AC",
+    features: [
+      L("Telescopic trolley handle and wheels — heavy energy, effortless moving", "伸缩拉杆加滚轮，大电量也拖得轻松"),
+      L("Hours of runtime for lights, fridges, tools and cooking gear", "灯光、冰箱、工具、炊具长时间供电"),
+      L("AC sockets plus USB and Type-C; recharge by solar panel or grid", "交流插座加 USB、Type-C；光伏板或市电充电"),
+    ],
+    image: { src: portable45Img, alt: L("4.5 kWh trolley portable power station, front panel with sockets", "4.5 kWh 拉杆户外移动电源，正面插座面板") },
+    gallery: [
+      { src: portable45TrolleyImg, alt: L("4.5 kWh portable power station with telescopic trolley handle extended", "4.5 kWh 户外移动电源，拉杆拉起状态") },
+    ],
+    specTables: [
+      paramTable([
+        [C.energy, "4.5 kWh"],
+        [L("AC output voltage", "交流输出电压"), "230 V AC"],
+        [L("AC output power (max.)", "交流输出功率（最大）"), "1000 W"],
+        [L("DC output", "DC 输出"), "USB × 1 · Type-C × 1 · 5 V"],
+        [L("PV charging input", "光伏充电输入"), "11 – 55 V DC · 10 A max."],
+        [L("Grid charging input", "市电充电输入"), "220 V · 550 W max."],
+        [C.dimensions, L("535 × 242 × 267 mm (excluding trolley handle)", "535 × 242 × 267 mm（不含拉杆）")],
+        [C.weight, "40 kg"],
+      ]),
+    ],
+  },
+  {
+    id: "ess-522-liquid-cooled", category: "catCommercial", featured: true,
+    name: L("522 kWh Liquid-Cooled C&I Storage System", "522 kWh 工商储液冷储能系统"),
+    tagline: L(
+      "522.496 kWh and 250 kW in one liquid-cooled cabinet, with two-level BMS, fire protection and grid-connected / islanded switching for peak shaving.",
+      "522.496 kWh、250 kW 液冷一体柜，二级 BMS、消防防护与并离网切换，削峰填谷。"),
+    headline: "832 V · 522.496 kWh · 250 kW",
+    features: [
+      L("Two-level BMS (BMU + BCU) monitors and balances every cell and module", "二级 BMS（BMU + BCU）精准监测、动态均衡每个电芯与模组"),
+      L("Integrated 250 kW PCS, liquid cooling and fire-protection system", "集成 250 kW 储能变流器、液冷温控与消防防护系统"),
+      L("Grid-connected / islanded switching keeps key loads running", "并离网切换，为主要负载持续供电"),
+    ],
+    image: { src: ess522Img, alt: L("522 kWh liquid-cooled storage cabinet, AI smart energy all-in-one system", "522 kWh 液冷储能柜，AI 智慧能源一体机") },
+    specTables: [
+      paramTable([
+        [C.voltage, "832 V DC"],
+        [C.capacity, "628 Ah"],
+        [C.energy, "522.496 kWh"],
+        [L("Configuration", "组合方式"), "2P260S"],
+        [L("AC rated voltage", "交流额定电压"), "400 V AC"],
+        [L("AC output power", "交流输出功率"), "250 kW"],
+        [L("Frequency", "频率"), "50 Hz"],
+        [L("Grid-connected / islanded switching", "并离网切换"), L("Supported", "具备")],
+        [L("Rated charging current", "额定充电电流"), "314 A"],
+        [L("Rated discharging current", "额定放电电流"), "314 A"],
+        [L("Cooling", "冷却方式"), L("Liquid cooling", "液冷")],
+        [L("Operating temperature", "工作温度"), "-20 – 50 °C"],
+        [L("Altitude", "海拔"), "≤ 2000 m"],
+        [C.dimensions, "2365 × 1370 × 2660 mm"],
+        [C.weight, L("Approx. 5.3 t", "约 5.3 t")],
       ]),
     ],
   },

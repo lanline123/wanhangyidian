@@ -155,7 +155,7 @@ function buildCatalog(): Field[] {
   // Inline bilingual strings authored in App.tsx.
   const inlineModule: Record<string, ModuleKey> = {
     HomePage: "home", HomeHero: "home", AboutPage: "about",
-    ProductsPage: "products", SolutionsPage: "solutions",
+    ProductsPage: "products", PortableShowcase: "products", SolutionsPage: "solutions",
     ManufacturingPage: "manufacturing", EmpowermentPage: "empowerment",
     CasesPage: "cases", ResourcesPage: "resources",
     ContactPage: "contact", QuoteForm: "contact",

@@ -35,6 +35,16 @@ import certIso45001Img from "./assets/about/certificate-3.png";
 import heroVehicleImg from "./assets/hero/slide-vehicle-pack.jpg";
 import heroCiEssImg from "./assets/hero/slide-ci-ess.jpg";
 import heroResidentialImg from "./assets/hero/slide-residential-ess.jpg";
+import heroPortableImg from "./assets/hero/slide-portable-storage.jpg";
+import portableSceneCampImg from "./assets/portable/scene-camp-night.jpg";
+import portableSceneOffroadImg from "./assets/portable/scene-offroad.jpg";
+import portableSceneLivestreamImg from "./assets/portable/scene-livestream.jpg";
+import portableSceneFishingImg from "./assets/portable/scene-fishing.jpg";
+import portableSceneSurveyImg from "./assets/portable/scene-survey.jpg";
+import portableSceneMarketImg from "./assets/portable/scene-market.jpg";
+import portableScenePhotoImg from "./assets/portable/scene-photo.jpg";
+import portableSceneRescueImg from "./assets/portable/scene-rescue.jpg";
+import portableSceneSnowImg from "./assets/portable/scene-snow.jpg";
 import sectionPowerImg from "./assets/home/section-power-battery.jpg";
 import sectionStorageImg from "./assets/home/section-energy-storage.jpg";
 import sectionMainProductsImg from "./assets/home/section-main-products.jpg";
@@ -501,6 +511,11 @@ const HOME_HERO_SLIDES: {
     tab: { en: "Residential Storage", zh: "户用储能" },
     title: { en: "Reliable energy storage for the home", zh: "为家庭能源提供可靠储备" }, subtitle: { en: "Wall-mounted and floor-standing battery systems for residential solar and backup power.", zh: "壁挂与落地户用储能产品，适配户用光伏与家庭备电场景。" },
     focalDesktop: "64%", focalMobile: "86%" },
+  { productId: "portable-2kwh", image: heroPortableImg,
+    alt: { en: "Portable power station beside an off-road vehicle and tent in the mountains", zh: "山野营地越野车与帐篷旁的便携式储能电源" },
+    tab: { en: "Portable Storage", zh: "便携式储能" },
+    title: { en: "Portable Energy Storage, Power Anywhere", zh: "便携式储能，电力随行" }, subtitle: { en: "1 / 2 / 4.5 kWh all-in-one portable power stations — grab the handle or pull the trolley, plug in and go.", zh: "1 / 2 / 4.5 度电户外移动电源一体机——拎起把手或拉起拉杆，插上电就出发。" },
+    focalDesktop: "72%", focalMobile: "78%" },
 ];
 const HERO_SLIDE_MS = 6500;
 
@@ -1110,6 +1125,93 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
   );
 }
 
+
+/* ---------- portable power station showcase (Products page): the 1 / 2 /
+   4.5 kWh all-in-one units promoted with scene photography from the
+   product deck, convenience first ---------- */
+function PortableShowcase({ t, lang, openProduct }: {
+  t: Strings; lang: LangCode; openProduct: (id: string) => void;
+}) {
+  const units = ["portable-1kwh", "portable-2kwh", "portable-45kwh"]
+    .map((id) => productsList().find((p) => p.id === id))
+    .filter((p): p is Product => Boolean(p));
+  if (units.length === 0) return null;
+  const conveniences: { title: string; text: string }[] = [
+    { title: tr(lang, "Grab it and go", "拎起就走"),
+      text: tr(lang, "Carry handles on the 1 and 2 kWh units, a telescopic trolley and wheels on the 4.5 kWh — no installation, no wiring, no generator to fuel.", "1、2 度电带提手，4.5 度电带伸缩拉杆与滚轮——不用安装、不用接线、不用给发电机加油。") },
+    { title: tr(lang, "Plug in like at home", "像在家一样插电"),
+      text: tr(lang, "230 V AC sockets for lights, fridges, tools and cooking gear, plus USB and Type-C for phones, cameras and laptops.", "230 V 交流插座带灯光、冰箱、工具与炊具，USB 与 Type-C 充手机、相机和笔记本。") },
+    { title: tr(lang, "Charge two ways", "两种充电方式"),
+      text: tr(lang, "Top up from a wall socket at home, or unfold a solar panel outdoors (11 – 55 V DC) and let the sun refill it.", "在家插市电充，户外展开光伏板（11 – 55 V DC）靠太阳补电。") },
+    { title: tr(lang, "Quiet, clean, ready", "安静清洁，随时待命"),
+      text: tr(lang, "No fuel, no fumes, no noise — keep one charged for outages, and take the same unit camping, to the market or to site.", "无燃油、无尾气、无噪音——充满电备停电，同一台还能带去露营、摆摊或工地。") },
+  ];
+  const scenes: { image: string; alt: string; caption: string }[] = [
+    { image: portableSceneCampImg, alt: tr(lang, "Portable power station lighting a campsite movie night", "户外移动电源为营地露天电影供电"), caption: tr(lang, "Camping & outdoor cinema", "露营与露天电影") },
+    { image: portableSceneOffroadImg, alt: tr(lang, "Portable power station beside an off-road vehicle at a mountain camp", "山野营地越野车旁的户外移动电源"), caption: tr(lang, "Road trips & off-road camps", "自驾与越野营地") },
+    { image: portableSceneLivestreamImg, alt: tr(lang, "Portable power station powering a livestream setup on grass", "户外移动电源为草地直播设备供电"), caption: tr(lang, "Livestreaming & content creation", "直播与内容创作") },
+    { image: portableSceneFishingImg, alt: tr(lang, "Portable power station by a lakeside fishing spot at dawn", "清晨湖边钓位旁的户外移动电源"), caption: tr(lang, "Fishing & lakeside days", "钓鱼与湖畔休闲") },
+    { image: portableSceneSurveyImg, alt: tr(lang, "Portable power station powering survey instruments on a mountain road", "户外移动电源为山路测绘仪器供电"), caption: tr(lang, "Surveying & field work", "测绘与野外作业") },
+    { image: portableSceneMarketImg, alt: tr(lang, "Portable power station running a market stall", "户外移动电源为市集摊位供电"), caption: tr(lang, "Market stalls & small business", "市集摊位与小生意") },
+    { image: portableScenePhotoImg, alt: tr(lang, "Portable power station powering photo shoot lighting by the sea", "户外移动电源为海边拍摄灯光供电"), caption: tr(lang, "Photo & video shoots", "摄影与视频拍摄") },
+    { image: portableSceneRescueImg, alt: tr(lang, "Portable power station supporting an emergency rescue team", "户外移动电源支援应急救援"), caption: tr(lang, "Emergency & rescue support", "应急与救援支援") },
+    { image: portableSceneSnowImg, alt: tr(lang, "Portable power station at a snowy winter campsite", "雪地营地中的户外移动电源"), caption: tr(lang, "Winter camping", "冬季露营") },
+  ];
+  return (
+    <section className="bg-[var(--ink)] py-14 text-white sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#7fd4e0]">{tr(lang, "Portable Energy Storage", "便携式储能")}</p>
+        <h2 className="font-display mt-3 max-w-3xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+          {tr(lang, "1 / 2 / 4.5 kWh All-in-One Portable Power Stations", "1 / 2 / 4.5 度电户外移动电源一体机")}
+        </h2>
+        <p className="mt-4 max-w-3xl text-base leading-relaxed text-white/75">
+          {tr(lang, "Battery, inverter and sockets in one box. Pick the size that fits your day — a light 1 kWh for a weekend, 2 kWh for work and stalls, or 4.5 kWh on a trolley for hours of whole-camp power — then simply take your electricity with you.",
+              "电池、逆变器与插座装进一个箱子。按需求选大小：1 度电轻便过周末，2 度电够工作与摆摊，4.5 度电拉杆款带起整个营地数小时——把电随身带走，就这么方便。")}
+        </p>
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {units.map((unit) => {
+            const name = bi(unit.name, lang);
+            return (
+              <article key={unit.id} className="flex flex-col overflow-hidden rounded-[14px] bg-white text-[var(--text)]">
+                <div className="relative h-60 bg-white sm:h-64">
+                  <img src={cmsImg(unit.image.src)} alt={bi(unit.image.alt, lang)} loading="lazy"
+                    className="absolute inset-0 h-full w-full object-contain p-4" />
+                </div>
+                <div className="flex flex-1 flex-col p-6 pt-2">
+                  <span className="tnum font-display text-2xl font-bold text-[#1b4b96]">{cmsPlain(lang, unit.headline)}</span>
+                  <h3 className="font-display mt-2 text-lg font-bold leading-snug tracking-tight">{name}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--dim)]">{bi(unit.tagline, lang)}</p>
+                  <button type="button" onClick={() => openProduct(unit.id)}
+                    className="mt-5 inline-flex items-center gap-2 self-start rounded-[6px] bg-[var(--ink)] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1b4b96]">
+                    {t.viewDetails}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        <div className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
+          {conveniences.map((item) => (
+            <div key={item.title}>
+              <h3 className="font-display text-lg font-bold tracking-tight">{item.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-white/70">{item.text}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {scenes.map((scene) => (
+            <figure key={scene.caption} className="overflow-hidden rounded-[14px] bg-white/5">
+              <img src={cmsImg(scene.image)} alt={scene.alt} loading="lazy"
+                className="aspect-[4/3] w-full object-cover" />
+              <figcaption className="px-4 py-3 text-sm font-semibold text-white/85">{scene.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ---------- products ---------- */
 function ProductsPage({ t, lang, initialCategory, openProduct }: {
   t: Strings; lang: LangCode; initialCategory: CatKey | "all"; openProduct: (id: string) => void;
@@ -1141,6 +1243,7 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
       <PageHead title={t.productsTitle} sub={t.productsSub}
         image={{ src: headerProductsImg, focal: "object-[78%_50%]",
           alt: tr(lang, "Row of commercial and industrial storage cabinets at an industrial park, the nearest open showing its battery modules", "工业园区一排工商业储能柜，最近一台开门露出电池模组") }} />
+      <PortableShowcase t={t} lang={lang} openProduct={openProduct} />
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="mb-5 max-w-md">
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
