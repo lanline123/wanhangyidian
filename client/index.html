@@ -13,9 +13,14 @@
     <meta name="twitter:title" content="Universal Aerial Power 万航益电" />
     <meta name="twitter:description" content="Custom lithium battery packs and energy storage systems." />
     <meta name="robots" content="index,follow,max-image-preview:large" />
-    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
-         lives outside the space's routes and fails auth. -->
-    <link rel="icon" href="data:," />
+    <!-- Favicon: the logo bird. ./favicon.png sits beside this file so the
+         bundler resolves and emits it (works on Muse hosting's subpath
+         and the standalone site root alike); identical copies in
+         client/public are copied to the dist root at build time so
+         /favicon.png and /favicon.ico also answer directly on the
+         standalone deployment. -->
+    <link rel="icon" type="image/png" sizes="256x256" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./favicon.png" />
     <title>Universal Aerial Power 万航益电 — Custom Battery Packs</title>
     <script src="./src/main.tsx" type="module"></script>
   </head>

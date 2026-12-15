@@ -845,7 +845,7 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
         { title: "Energy project companies & local groups", text: "Companies delivering rural electrification, public-energy and government projects where local manufacturing capacity is part of the bid." },
       ],
       marketsTitle: "Priority markets",
-      marketsText: "These countries need lithium batteries, but local production is still limited. We are looking for partners there to build lithium battery factories together. If your country is not listed, contact us anyway.",
+      marketsText: "These countries need lithium batteries, but local production is still limited. We are looking for partners there to build lithium battery factories together.",
       markets: [
         { name: "Tanzania", region: "East Africa" },
         { name: "Zambia", region: "Southern Africa" },
@@ -1102,7 +1102,7 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
         { title: "能源项目公司与本土集团", text: "承接乡村电气化、公益能源与政府招标项目的企业——本地制造产能正是投标文件的一部分。" },
       ],
       marketsTitle: "重点市场",
-      marketsText: "这些国家对锂电池需求大，本地产能却不足。我们正在当地寻找合作伙伴，一起建锂电池工厂。您的国家不在名单里，也欢迎联系我们。",
+      marketsText: "这些国家对锂电池需求大，本地产能却不足。我们正在当地寻找合作伙伴，一起建锂电池工厂。",
       markets: [
         { name: "坦桑尼亚", region: "东非" },
         { name: "赞比亚", region: "南部非洲" },

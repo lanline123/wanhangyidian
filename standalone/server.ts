@@ -6,8 +6,9 @@
  *   - the admin area at the real path http://your-site/admin
  *   - the inquiry / article API the front end calls (POST /actions)
  *   - /robots.txt as plain text (allow crawling, keep /admin and
- *     /actions out of search indexes; no sitemap exists yet — the site
- *     is hash-routed, so there is no Sitemap line to point at)
+ *     /actions out of search indexes, point at the sitemap),
+ *     /sitemap.xml (home + the eight hash-routed pages), and
+ *     /favicon.png + /favicon.ico (the logo bird)
  *
  * Admin access is protected by a username + password taken from the
  * environment and a signed HttpOnly session cookie. Every admin action
@@ -447,6 +448,41 @@ function indexResponse(): Response {
   });
 }
 
+/** Sitemap fallback, identical to client/public/sitemap.xml: the home
+ *  page plus the eight hash-routed pages (about / products / solutions /
+ *  manufacturing / empowerment / cases / resources / contact). */
+const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://whyd.recy.cc/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://whyd.recy.cc/#/about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://whyd.recy.cc/#/products</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://whyd.recy.cc/#/solutions</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://whyd.recy.cc/#/manufacturing</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://whyd.recy.cc/#/empowerment</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://whyd.recy.cc/#/cases</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://whyd.recy.cc/#/resources</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://whyd.recy.cc/#/contact</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+</urlset>
+`;
+
+/** Root files (favicon) from client/public, used only as a fallback when
+ *  the built copy in client/dist is missing. Whitelisted names only. */
+function publicFileResponse(pathname: string): Response | null {
+  const name = pathname.slice(1);
+  if (name !== "favicon.png" && name !== "favicon.ico") return null;
+  const filePath = join(ROOT, "client", "public", name);
+  if (!existsSync(filePath)) return null;
+  const type = MIME[extname(filePath).toLowerCase()];
+  if (!type) return null;
+  return new Response(Bun.file(filePath), {
+    headers: {
+      "content-type": type,
+      "cache-control": "public, max-age=3600",
+      "x-content-type-options": "nosniff",
+    },
+  });
+}
+
 function staticResponse(pathname: string): Response | null {
   const filePath = resolve(STATIC_DIR, `.${pathname}`);
   if (filePath !== STATIC_DIR && !filePath.startsWith(STATIC_DIR + sep)) return null;
@@ -486,14 +522,15 @@ const server = Bun.serve({
 
     if (pathname === "/healthz") return json({ ok: true });
 
-    // Crawlers fetch this before anything else; answer it directly so it
-    // works even when client/dist was rebuilt without a robots.txt copy.
-    // Keep in sync with client/public/robots.txt.
+    // Crawlers fetch these before anything else; answer them directly so
+    // they work even when client/dist was rebuilt without the root-file
+    // copies. Keep in sync with client/public/robots.txt and
+    // client/public/sitemap.xml.
     if ((req.method === "GET" || req.method === "HEAD") && pathname === "/robots.txt") {
       return new Response(
         req.method === "HEAD"
           ? null
-          : "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /actions\n",
+          : "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /actions\n\nSitemap: https://whyd.recy.cc/sitemap.xml\n",
         {
           headers: {
             "content-type": "text/plain; charset=utf-8",
@@ -502,6 +539,31 @@ const server = Bun.serve({
           },
         },
       );
+    }
+    if ((req.method === "GET" || req.method === "HEAD") && pathname === "/sitemap.xml") {
+      const file = staticResponse(pathname);
+      if (file && req.method === "GET") return file;
+      return new Response(req.method === "HEAD" ? null : SITEMAP_XML, {
+        headers: {
+          "content-type": "application/xml; charset=utf-8",
+          "cache-control": "public, max-age=3600",
+          "x-content-type-options": "nosniff",
+        },
+      });
+    }
+    if (
+      (req.method === "GET" || req.method === "HEAD") &&
+      (pathname === "/favicon.png" || pathname === "/favicon.ico")
+    ) {
+      // Prefer the built copy in client/dist; fall back to the source
+      // file in client/public so the icon survives a dist rebuild that
+      // skipped the root-file copy step.
+      const file = staticResponse(pathname) ?? publicFileResponse(pathname);
+      if (!file) return new Response("Not found", { status: 404 });
+      if (req.method === "HEAD") {
+        return new Response(null, { headers: file.headers });
+      }
+      return file;
     }
 
     // Canonical admin address: http://your-site/admin

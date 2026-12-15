@@ -561,6 +561,18 @@ export const IMAGE_SLOTS: ImageSlot[] = [
   "path": "empowerment/roadmap-replicate.jpg"
  },
  {
+  "slot": "partner-emobility",
+  "path": "empowerment/partner-emobility.jpg"
+ },
+ {
+  "slot": "partner-projects",
+  "path": "empowerment/partner-projects.jpg"
+ },
+ {
+  "slot": "partner-solar",
+  "path": "empowerment/partner-solar.jpg"
+ },
+ {
   "slot": "factory",
   "path": "factory.jpg"
  },

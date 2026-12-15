@@ -73,6 +73,9 @@ import milestoneSurveyImg from "./assets/empowerment/milestone-survey.jpg";
 import milestoneBuildImg from "./assets/empowerment/milestone-build.jpg";
 import milestoneInstallImg from "./assets/empowerment/milestone-install.jpg";
 import milestoneProductionImg from "./assets/empowerment/milestone-production.jpg";
+import partnerEmobilityImg from "./assets/empowerment/partner-emobility.jpg";
+import partnerSolarImg from "./assets/empowerment/partner-solar.jpg";
+import partnerProjectsImg from "./assets/empowerment/partner-projects.jpg";
 import cellsCloseupImg from "./assets/cells-closeup.jpg";
 import factoryFloorImg from "./assets/factory.jpg";
 import rdTestLabImg from "./assets/rd-test-equipment.jpg";
@@ -1478,6 +1481,8 @@ const MARKET_IMAGES = [
   marketMexicoImg,
 ];
 const ROADMAP_IMAGES = [roadmapProveImg, roadmapReplicateImg, roadmapPlatformImg];
+/* Partner-type illustrations, aligned by index with copy.empowerment.partners. */
+const PARTNER_IMAGES = [partnerEmobilityImg, partnerSolarImg, partnerProjectsImg];
 const MILESTONE_IMAGES = [milestoneSurveyImg, milestoneBuildImg, milestoneInstallImg, milestoneProductionImg];
 
 function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; copy: PageCopy; go: (p: Page) => void }) {
@@ -1524,17 +1529,26 @@ function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; co
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {e.partners.map((partner, i) => (
               <Reveal key={partner.title} delay={i * 70} className="h-full">
-                <article className={card}>
-                  <h3 className="font-display text-xl font-bold leading-snug">{partner.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">{partner.text}</p>
+                <article className="empowerment-card flex h-full flex-col overflow-hidden rounded-[14px] border border-[var(--border)] bg-white">
+                  <img src={cmsImg(PARTNER_IMAGES[i] ?? partnerEmobilityImg)} loading="lazy"
+                    alt={[
+                      tr(lang, "Illustration of a battery-swap station with electric scooters and motorcycles", "换电站与电动两轮车插图"),
+                      tr(lang, "Illustration of rooftop solar panels and a residential storage battery", "屋顶光伏与户用储能电池插图"),
+                      tr(lang, "Illustration of a solar mini-grid with containerized storage powering a village", "光伏微电网与集装箱储能为村庄供电插图"),
+                    ][i] ?? partner.title}
+                    className="aspect-[16/10] w-full object-cover" />
+                  <div className="p-6 sm:p-7">
+                    <h3 className="font-display text-xl font-bold leading-snug">{partner.title}</h3>
+                    <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">{partner.text}</p>
+                  </div>
                 </article>
               </Reveal>
             ))}
           </div>
-          <div className="mt-12 rounded-[14px] border border-[var(--border)] bg-[#eef3f9] p-7 text-[var(--ink)] sm:p-9">
+          <div className="mt-16 text-[var(--ink)]">
             <Reveal>
-              <h3 className="font-display text-xl font-bold tracking-tight">{e.marketsTitle}</h3>
-              <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-[var(--dim)]">{e.marketsText}</p>
+              <h3 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{e.marketsTitle}</h3>
+              <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-[var(--dim)]">{e.marketsText}</p>
             </Reveal>
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {cmsCollection("markets", e.markets.map((market, i) => ({ ...market, image: MARKET_IMAGES[i] ?? "", key: `market-${i}` })), (m) => m.key)
@@ -1821,20 +1835,40 @@ function businessContacts() {
   ];
 }
 function BusinessContacts({ lang, dark = false }: { lang: LangCode; dark?: boolean }) {
+  const label = `shrink-0 text-xs font-bold uppercase tracking-wider ${dark ? "text-white/45" : "text-[var(--dim)]"}`;
   return (
     <div>
       <p className={`text-xs font-bold uppercase tracking-wider ${dark ? "text-white/50" : "text-[var(--dim)]"}`}>
         {tr(lang, "Business contacts", "业务联系人")}
       </p>
-      <ul className="mt-2 space-y-2.5">
+      <ul className="mt-4 space-y-4">
         {businessContacts().map((c) => (
-          <li key={c.mobile} className="text-sm leading-relaxed">
-            <span className={`font-bold ${dark ? "text-white/85" : "text-[var(--text)]"}`}>{c.name}</span>
-            <span className={dark ? "text-white/65" : "text-[var(--dim)]"}>
-              {" · "}{tr(lang, "WeChat", "微信")} {c.wechat}
-              {" · "}{tr(lang, "Mobile", "手机")}{" "}
-              <a href={`tel:+86${c.mobile}`} className={`tnum font-semibold ${dark ? "text-white/75 hover:text-white" : "text-[#1b4b96] hover:text-[var(--ink)]"}`}>{c.mobile}</a>
-            </span>
+          <li key={c.mobile}
+            className={`rounded-[14px] border p-5 sm:p-6 ${dark
+              ? "border-white/12 bg-white/5"
+              : "border-[var(--border)] bg-white shadow-[0_8px_28px_rgba(15,35,65,0.055)]"}`}>
+            <p className="flex items-center gap-3">
+              <span aria-hidden="true"
+                className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-base font-bold ${dark ? "bg-white/10 text-white" : "bg-[#e9f1fb] text-[#1b4b96]"}`}>
+                {c.name.slice(0, 1)}
+              </span>
+              <span className={`font-display text-lg font-bold ${dark ? "text-white" : "text-[var(--text)]"}`}>{c.name}</span>
+            </p>
+            <dl className="mt-5 space-y-3.5 text-sm">
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className={label}>{tr(lang, "WeChat", "微信")}</dt>
+                <dd className={`break-all text-end font-semibold ${dark ? "text-white/85" : "text-[var(--text)]"}`}>{c.wechat}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className={label}>{tr(lang, "Mobile", "手机")}</dt>
+                <dd className="text-end">
+                  <a href={`tel:+86${c.mobile}`}
+                    className={`tnum font-semibold ${dark ? "text-white/85 hover:text-white" : "text-[#1b4b96] hover:text-[var(--ink)]"}`}>
+                    {c.mobile}
+                  </a>
+                </dd>
+              </div>
+            </dl>
           </li>
         ))}
       </ul>
@@ -1892,7 +1926,7 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
             <div className="mt-10 space-y-5">
               <h3 className="font-display text-lg font-bold">{copy.contactInfoTitle}</h3>
               <p className="font-semibold">{companyName(lang)}</p>
-              <dl className="space-y-4 text-sm">
+              <dl className="space-y-6 text-sm">
                 <div>
                   <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.emailLabel}</dt>
                   <dd className="mt-1"><a className="font-bold text-[#1b4b96] underline decoration-[var(--volt)] underline-offset-4 hover:text-[var(--ink)]" href={`mailto:${cmsSetting("email", CONTACT_EMAIL)}`}>{cmsSetting("email", CONTACT_EMAIL)}</a></dd>
@@ -2023,7 +2057,7 @@ function Footer({ t, lang, go, goAdmin }: {
               <p key={p}><button type="button" onClick={() => go(p)} className="text-white/75 transition hover:text-white">{label}</button></p>
             ))}
           </nav>
-          <div className="space-y-2.5 text-sm">
+          <div className="space-y-4 text-sm">
             <p className="font-semibold text-white/85">{companyName(lang)}</p>
             <p><a href={`mailto:${cmsSetting("email", CONTACT_EMAIL)}`} className="font-semibold text-white/75 hover:text-white">{cmsSetting("email", CONTACT_EMAIL)}</a></p>
             <p className="tnum"><a href="tel:+865527158818" className="text-white/75 hover:text-white">{cmsSetting("phone", CONTACT_PHONE)}</a></p>
