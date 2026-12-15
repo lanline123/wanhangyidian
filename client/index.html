@@ -43,13 +43,12 @@
     <div
       data-generated-space-root=""
     >
-      <!-- Static fallback heading: crawlers and no-JS visitors see exactly
-           one semantic H1 in the raw HTML. React replaces this whole block
-           on mount, where every page renders its own single H1 (home hero
-           title, inner-page PageHead title, product/article title), so the
-           rendered page never has two. -->
-      <h1 style="font-family: system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 28px; line-height: 1.25; margin: 48px 24px 12px; color: #0a1c38;">Universal Aerial Power 万航益电 — Custom Battery Packs &amp; Energy Storage</h1>
-      <p style="font-family: system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 16px; line-height: 1.7; margin: 0 24px; color: #55647a;">Universal Aerial Power manufactures custom lithium battery packs and energy storage systems for vehicle, industrial and renewable energy applications.</p>
+      <!-- Loading placeholder only: a quiet spinner while the app boots.
+           React replaces this on mount. -->
+      <div role="status" aria-label="Loading" style="display:flex;align-items:center;justify-content:center;min-height:100dvh;background:#f4f7fb;">
+        <style>@keyframes uap-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.uap-spinner{animation:none!important}}</style>
+        <span class="uap-spinner" aria-hidden="true" style="width:38px;height:38px;border-radius:50%;border:3px solid #d9e0ea;border-top-color:#2456a6;animation:uap-spin .8s linear infinite;"></span>
+      </div>
     </div>
   </body>
 </html>

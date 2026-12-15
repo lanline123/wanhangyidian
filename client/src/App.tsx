@@ -13,7 +13,7 @@ CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, SLOGAN, bi, pageCopy, tr,
 type Area, type BiText, type CaseStudy, type CatKey, type PageCopy, type Product, type SpecTable,
 } from "./content";
 import { cmsCollection, cmsCustom, cmsHidden, cmsImg, cmsPlain, cmsSetting, cmsText, parseCmsDoc, setCmsDoc } from "./cms";
-import { AdminContent } from "./AdminContent";
+import { AdminContent, ADMIN_CONTENT_MODULES, type AdminModuleKey } from "./AdminContent";
 import solutionCompositionImg from "./assets/solutions/solution-composition.jpg";
 import testingLabImg from "./assets/testing-lab.jpg";
 import logoImg from "./assets/logo.png";
@@ -742,7 +742,7 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
                   <span className="block pt-5">
                     <span className="block font-display text-xl font-bold tracking-tight text-[var(--ink)] transition group-hover:text-[#1b4b96]">{bi(area.title, lang)}</span>
                     <span className="mt-2 block text-sm leading-6 text-[var(--dim)]">{bi(area.text, lang)}</span>
-                    <span className="mt-3 block text-[13px] font-semibold text-[#1b4b96]">{tr(lang, "Matched product: {name}", "匹配产品：{name}").replace("{name}", bi(product.name, lang))}</span>
+                    <span className="mt-3 block text-sm font-semibold text-[#1b4b96] sm:text-[15px]">{tr(lang, "Matched product: {name}", "匹配产品：{name}").replace("{name}", bi(product.name, lang))}</span>
                   </span>
                 </button>
               </Reveal>
@@ -859,7 +859,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
               <p className="mt-5 text-[15px] leading-[1.9] text-[var(--dim)]">
                 {tr(lang, "Based in the Yuhui New Material Industrial Park in Bengbu, Anhui, the company serves new-energy agricultural machinery, logistics and low-speed vehicles, energy storage and special equipment — one-stop, from cell selection and system integration to delivered, commissioned systems.", "公司位于安徽蚌埠禹会新型材料产业园，产品应用覆盖新能源农机、物流车、低速车、储能与特种装备，提供从电芯选型、系统集成到落地交付的一站式电池系统解决方案。")}
               </p>
-              <p className="mt-8 text-sm font-bold tracking-wide text-[#1b4b96]">
+              <p className="mt-8 text-[15px] font-bold tracking-wide text-[#1b4b96] sm:text-base">
                 {tr(lang, "Design · Simulation · Manufacturing · Testing", "设计 · 仿真 · 制造 · 测试")}
               </p>
             </div>
@@ -875,7 +875,7 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
               {copy.aboutFigures.map(([value, label]) => (
                 <div key={label}>
                   <dd className="tnum font-display whitespace-nowrap text-[26px] font-bold leading-none tracking-tight text-[var(--ink)] xl:text-[30px]">{value}</dd>
-                  <dt className="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--dim)]">{label}</dt>
+                  <dt className="mt-2.5 text-[13px] font-semibold uppercase leading-snug tracking-[0.08em] text-[var(--dim)] sm:text-sm">{label}</dt>
                 </div>
               ))}
             </dl>
@@ -1311,7 +1311,7 @@ function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduc
                   {s.text && <span className="mt-2 block flex-1 text-sm leading-relaxed text-[var(--dim)]">{bi(s.text, lang)}</span>}
                   {matched && (
                     <span className="mt-4 block border-t border-[var(--border)] pt-3.5">
-                      <span className="block text-[13px] font-semibold text-[#1b4b96]">
+                      <span className="block text-sm font-semibold text-[#1b4b96] sm:text-[15px]">
                         {tr(lang, "Matched product: {name}", "匹配产品：{name}").replace("{name}", bi(matched.name, lang))}
                       </span>
                       <span className="mt-1 flex items-center justify-between gap-3">
@@ -1481,7 +1481,7 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
           </button>
           <div className="mt-7 grid items-center gap-10 lg:grid-cols-2">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--dim)]">{t[product.category]}</p>
+              <p className="text-base font-bold uppercase tracking-[0.1em] text-[#1b4b96] sm:text-lg">{t[product.category]}</p>
               <h1 className="font-display mt-3 max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{name}</h1>
               <span className="tnum font-display mt-5 block text-2xl font-bold text-[#1b4b96]">{cmsPlain(lang, product.headline)}</span>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--dim)]">{bi(product.tagline, lang)}</p>
@@ -1649,7 +1649,7 @@ function ManufacturingPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy
                     style={{ background: "linear-gradient(180deg, rgba(6,20,40,0.10) 0%, rgba(6,20,40,0.30) 42%, rgba(6,20,40,0.84) 100%)" }} />
                   <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
                     <dd className="tnum font-display text-[25px] font-bold leading-[1.08] tracking-tight [text-shadow:0_1px_14px_rgba(6,20,40,0.55)] sm:text-[32px] lg:text-[34px]">{value}</dd>
-                    <dt className="mt-2 min-h-[4.05em] text-[12px] font-semibold leading-[1.35] text-white/85 sm:min-h-[2.7em] sm:text-[13px]">{label}</dt>
+                    <dt className="mt-2 min-h-[4.05em] text-[13px] font-semibold leading-[1.35] text-white/90 sm:min-h-[2.7em] sm:text-sm">{label}</dt>
                   </div>
                 </div>
               </Reveal>
@@ -1837,7 +1837,7 @@ function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; co
                       alt={market.name}
                       className="aspect-[16/10] w-full object-cover" />
                     <div className="p-5">
-                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0e7d90]">{market.region}</p>
+                      <p className="text-sm font-bold uppercase tracking-[0.08em] text-[#0e7d90]">{market.region}</p>
                       <h4 className="font-display mt-1.5 text-xl font-bold leading-snug">{market.name}</h4>
                     </div>
                   </article>
@@ -2010,7 +2010,7 @@ function CasesPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCo
                 </div>
                 <div className="flex flex-1 flex-col p-7 pt-6">
                   {c.partner && (
-                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#1b4b96]">
+                    <p className="text-[15px] font-bold uppercase tracking-[0.08em] text-[#1b4b96]">
                       {copy.casePartnerLabel}
                     </p>
                   )}
@@ -2018,11 +2018,11 @@ function CasesPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCo
                   <p className="tnum font-display mt-2 text-2xl font-bold tracking-tight text-[#1b4b96]">{cmsPlain(lang, c.scale)}</p>
                   <dl className="mt-5 flex-1 space-y-4 text-sm leading-relaxed">
                     <div>
-                      <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.caseConfigLabel}</dt>
+                      <dt className="text-sm font-bold uppercase tracking-[0.06em] text-[var(--dim)]">{copy.caseConfigLabel}</dt>
                       <dd className="tnum mt-1 font-semibold">{bi(c.config, lang)}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.caseLogicLabel}</dt>
+                      <dt className="text-sm font-bold uppercase tracking-[0.06em] text-[var(--dim)]">{copy.caseLogicLabel}</dt>
                       <dd className="mt-1 text-[var(--dim)]">{bi(c.logic, lang)}</dd>
                     </div>
                   </dl>
@@ -2075,7 +2075,7 @@ function ResourcesPage({ t, lang, openArticle }: { t: Strings; lang: LangCode; o
             {sorted.map((a, i) => (
               <Reveal key={a.id} delay={(i % 3) * 70}>
                 <article className="flex h-full flex-col">
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--dim)]">
+                  <div className="flex flex-wrap items-center gap-2 text-sm font-bold uppercase tracking-[0.06em] text-[var(--dim)]">
                     <span className="text-[#2456a6]">{categoryLabel(lang, t, a.category)}</span>
                     <span aria-hidden="true">·</span><time dateTime={a.createdAt}>{fmt(a.createdAt)}</time>
                     {a.language !== lang && (
@@ -2110,7 +2110,7 @@ function businessContacts() {
   ];
 }
 function BusinessContacts({ lang }: { lang: LangCode }) {
-  const label = "shrink-0 text-xs font-bold uppercase tracking-wider text-[var(--dim)]";
+  const label = "shrink-0 text-sm font-bold uppercase tracking-[0.06em] text-[var(--dim)]";
   return (
     <div>
       <h3 className="font-display text-lg font-bold">{tr(lang, "Business contacts", "业务联系人")}</h3>
@@ -2188,15 +2188,15 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
               <p className="font-semibold">{companyName(lang)}</p>
               <dl className="space-y-6 text-sm">
                 <div>
-                  <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.emailLabel}</dt>
+                  <dt className="text-sm font-bold uppercase tracking-[0.06em] text-[var(--dim)]">{copy.emailLabel}</dt>
                   <dd className="mt-1"><a className="font-bold text-[#1b4b96] underline decoration-[var(--volt)] underline-offset-4 hover:text-[var(--ink)]" href={`mailto:${cmsSetting("email", CONTACT_EMAIL)}`}>{cmsSetting("email", CONTACT_EMAIL)}</a></dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.phoneLabel}</dt>
+                  <dt className="text-sm font-bold uppercase tracking-[0.06em] text-[var(--dim)]">{copy.phoneLabel}</dt>
                   <dd className="tnum mt-1"><a className="font-semibold text-[var(--text)] hover:text-[#1b4b96]" href="tel:+865527158818">{cmsSetting("phone", CONTACT_PHONE)}</a></dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">{copy.addressLabel}</dt>
+                  <dt className="text-sm font-bold uppercase tracking-[0.06em] text-[var(--dim)]">{copy.addressLabel}</dt>
                   <dd className="mt-1 max-w-md leading-relaxed text-[var(--dim)]">{addressLine(lang)}</dd>
                 </div>
               </dl>
@@ -2319,7 +2319,7 @@ function Footer({ t, lang, go, goAdmin, openScenario }: {
             ))}
           </nav>
           <nav aria-label={tr(lang, "Application scenarios", "应用场景")} className="space-y-2.5 text-sm font-semibold">
-            <p className="text-xs font-bold uppercase tracking-wider text-white/50">{tr(lang, "Application scenarios", "应用场景")}</p>
+            <p className="text-[15px] font-bold uppercase tracking-[0.06em] text-white/60">{tr(lang, "Application scenarios", "应用场景")}</p>
             {HOME_HERO_SLIDES.map((slide) => (
               <p key={slide.scenario}>
                 <button type="button" onClick={() => openScenario(slide.scenario)} className="text-white/75 transition hover:text-white">
@@ -2384,7 +2384,7 @@ function ArticleView({ t, lang, id, back, goContact }: {
         <h1 className="mt-10 text-[var(--dim)]">{t.noArticles}</h1>
       ) : (
         <article className="mt-8">
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">
+          <p className="text-sm font-bold uppercase tracking-[0.06em] text-[var(--dim)]">
             <span className="text-[#2456a6]">{categoryLabel(lang, t, article.category)}</span> · <time dateTime={article.createdAt}>{fmt(article.createdAt)}</time>
           </p>
           <h1 className="font-display mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{article.title}</h1>
@@ -2402,7 +2402,17 @@ function ArticleView({ t, lang, id, back, goContact }: {
   );
 }
 
-/* ---------- admin (follows the selected site language) ---------- */
+/* ---------- admin: standalone back-office shell (dark sidebar + light
+   work area), deliberately independent of the public site's header,
+   footer and page styling. Follows the selected site language. ---------- */
+const AI = {
+  grid: <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></svg>,
+  inbox: <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><path d="M4 5h16v11h-5l-1.5 2.5h-3L9 16H4z" strokeLinejoin="round" /><path d="M4 13h5l1.5 2.5h3L15 13h5" strokeLinejoin="round" /></svg>,
+  article: <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><path d="M6 3.5h9L19 7v13.5H6z" strokeLinejoin="round" /><path d="M14.5 3.5V7.5H19M9 11h6M9 14.5h6M9 18h4" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  layers: <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><path d="m12 3.5 8.5 4.5L12 12.5 3.5 8z" strokeLinejoin="round" /><path d="m4.5 12.5 7.5 4 7.5-4M4.5 16.5l7.5 4 7.5-4" strokeLinejoin="round" /></svg>,
+  external: <svg viewBox="0 0 24 24" className="h-4.5 w-4.5 shrink-0" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 13.5V20H4V5h6.5" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  logout: <svg viewBox="0 0 24 24" className="h-4.5 w-4.5 shrink-0" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><path d="M14 4H6v16h8M10 12h10M16.5 8l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+};
 function statusLabel(lang: LangCode, status: Inquiry["status"]): string {
   switch (status) {
     case "new": return tr(lang, "New", "新询价");
@@ -2444,10 +2454,15 @@ function downloadInquiryCsv(rows: Inquiry[], lang: LangCode) {
   URL.revokeObjectURL(url);
 }
 
-function Admin({ back, lang, t }: { back: () => void; lang: LangCode; t: Strings }) {
+function Admin({ back, lang, setLang, t }: {
+  back: () => void; lang: LangCode; setLang: (c: LangCode) => void; t: Strings;
+}) {
   const A = (en: string, zh: string) => tr(lang, en, zh);
+  const zhUi = lang === "zh-Hans" || lang === "zh-Hant";
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"inquiries" | "articles" | "content">("inquiries");
+  const [tab, setTab] = useState<"overview" | "inquiries" | "articles" | "content">("overview");
+  const [contentModule, setContentModule] = useState<AdminModuleKey>("home");
+  const [navOpen, setNavOpen] = useState(false);
   const [inquiryQuery, setInquiryQuery] = useState("");
   /* Login gate: Muse hosting authenticates the site owner by identity;
      standalone deployment (/admin) requires the environment-configured
@@ -2534,171 +2549,376 @@ function Admin({ back, lang, t }: { back: () => void; lang: LangCode; t: Strings
       .some((value) => value.toLocaleLowerCase().includes(searchTerm))) : filteredRows;
   const newCount = rows.filter((r) => r.status === "new").length;
   const fmt = (iso: string) => new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
-  const input = "w-full rounded-[6px] border border-[var(--border)] bg-white px-4 py-3 text-base outline-none focus:border-[#2456a6] focus:ring-2 focus:ring-[#2456a6]/20";
-  const tabBtn = (active: boolean) =>
-    `rounded-[6px] px-5 py-2.5 text-sm font-bold transition ${active ? "bg-[var(--ink)] text-white" : "border border-[var(--border)] bg-white"}`;
+  const input = "w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-base text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20";
+  const publishedCount = (articles.data?.articles ?? []).filter((a) => a.published).length;
+  const draftCount = (articles.data?.articles.length ?? 0) - publishedCount;
+  const sectionTitle =
+    tab === "overview" ? A("Overview", "概览")
+    : tab === "inquiries" ? A("Inquiries", "询价留言")
+    : tab === "articles" ? A("Article management", "文章管理")
+    : A("Site content", "全站内容");
+  const sectionSub =
+    tab === "overview" ? A("Inquiries, articles and site content at a glance.", "询价、文章与全站内容一览。")
+    : tab === "inquiries" ? A("Quote requests and messages submitted from the public site.", "前台访客提交的询价与留言。")
+    : tab === "articles" ? A("Publish articles to the public News page, in any of the 25 site languages.", "发布文章到前台「新闻」，语言可选 25 种。")
+    : A("Edit every module's copy, images and lists; saving publishes immediately.", "编辑各模块文案、图片与列表，保存后前台立即生效。");
+  const goTab = (next: typeof tab) => { setTab(next); setNavOpen(false); setNotice(""); };
+  const navItem = (active: boolean) =>
+    `flex w-full items-center gap-3 rounded-lg px-3.5 py-2 text-start text-[15px] font-semibold transition ${active ? "bg-blue-600 text-white shadow-sm" : "text-slate-300 hover:bg-white/10 hover:text-white"}`;
 
-  return (
-    <main
-      className={`mx-auto max-w-6xl px-4 py-10 sm:px-6${authenticated ? "" : " flex min-h-[calc(100dvh-4.0625rem)] flex-col sm:min-h-[calc(100dvh-4.3125rem)]"}`}
-      lang={lang} dir={langMeta(lang).dir}>
-      <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
-        <span className="rotate-180 rtl:rotate-0">{I.arrow}</span>{A("Back to website", "返回前台网站")}
-      </button>
-      <div className="mt-6 flex flex-wrap items-center gap-4">
-        <img src={cmsImg(logoImg)} alt={`${BRAND_CN} ${BRAND}`} className="h-12 w-auto sm:h-14" />
-        <h1 className="font-display text-3xl font-bold tracking-tight">{BRAND_CN} · {A("Website admin", "网站后台")}</h1>
-      </div>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--dim)]">
-        {A("Review inquiries and messages submitted by visitors, and publish articles to the public News page. Articles can be in any of the 25 site languages; the front end shows the visitor's language first and the English version when no matching language exists.", "查看前台访客提交的询价/留言，发布文章到前台「新闻」。文章语言可选 25 种，前台按访客语言优先展示、无对应语言时显示英文版。")}
-      </p>
-      {session.isPending ? (
-        <p className="mt-10 text-[var(--dim)]">{A("Checking sign-in status…", "正在确认登录状态…")}</p>
-      ) : session.isError ? (
-        <p role="alert" className="mt-10 max-w-xl rounded-[6px] border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
-          {A("Could not confirm sign-in status. Please refresh the page and try again.", "无法确认登录状态，请刷新页面重试。")}
-        </p>
-      ) : !authenticated ? (
-        /* Login card centered horizontally and vertically: while logged
-           out, <main> fills the viewport below the site header and this
-           wrapper takes the space left under the admin intro, centering
-           the card in it on PC and mobile alike (short screens scroll). */
-        <div className="flex flex-1 items-center justify-center py-10">
-        {session.data?.passwordLoginConfigured ? (
-          <form
-            className="w-full max-w-md rounded-[6px] border border-[var(--border)] bg-white p-6 sm:p-8"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!loginForm.username.trim() || !loginForm.password) {
-                setLoginError(A("Please enter the administrator username and password.", "请输入管理员账号和密码。"));
-                return;
-              }
-              login.mutate();
-            }}
-          >
-            <h2 className="font-display text-xl font-bold">{A("Administrator sign-in", "管理员登录")}</h2>
-            <div className="mt-6 space-y-5">
-              <div>
-                <label className="mb-1.5 block text-sm font-bold" htmlFor="admin-username">{A("Username", "账号")}</label>
-                <input id="admin-username" {...FIELDS.adminLogin.username} className={input}
-                  autoComplete="username" value={loginForm.username}
-                  onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })} />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-sm font-bold" htmlFor="admin-password">{A("Password", "密码")}</label>
-                <input id="admin-password" {...FIELDS.adminLogin.password} type="password" className={input}
-                  autoComplete="current-password" value={loginForm.password}
-                  onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })} />
-              </div>
-            </div>
-            {loginError && <p role="alert" className="mt-5 text-sm font-semibold text-red-600">{loginError}</p>}
-            <button type="submit" disabled={login.isPending}
-              className="mt-7 w-full rounded-[6px] bg-[var(--ink)] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#1b4b96] disabled:opacity-50">
-              {login.isPending ? A("Signing in…", "登录中…") : A("Sign in to admin", "登录后台")}
-            </button>
-          </form>
-        ) : (
-          <p role="alert" className="w-full max-w-xl rounded-[6px] border border-[var(--border)] bg-white px-6 py-8 text-sm leading-relaxed text-[var(--dim)]">
-            {IS_STANDALONE
-              ? A("Admin login is not configured yet: set ADMIN_USERNAME and ADMIN_PASSWORD in the server environment, restart the service, then open /admin to sign in.", "后台登录尚未配置：请在服务器环境变量中设置 ADMIN_USERNAME 与 ADMIN_PASSWORD 后重启服务，再访问 /admin 登录。")
-              : A("This account does not have admin access. The admin area is for the site owner only; please open this page with the owner account.", "当前账号没有后台权限。后台仅对站长开放，请使用站长账号打开本页。")}
-          </p>
-        )}
+  /* --- signed-out states: standalone login screen, no site chrome --- */
+  if (session.isPending || session.isError || !authenticated) {
+    return (
+      <main className="admin-shell flex min-h-dvh flex-col bg-slate-100 text-slate-800" lang={lang} dir={langMeta(lang).dir}>
+        <div className="flex items-center justify-between gap-3 px-4 py-4 pt-safe sm:px-8">
+          <span className="flex items-center gap-3">
+            <img src={cmsImg(logoImg)} alt="" aria-hidden="true" className="h-9 w-auto" />
+            <span className="hidden whitespace-nowrap text-base font-bold tracking-tight text-slate-900 sm:block">
+              {BRAND_CN} · {A("Website admin", "网站后台")}
+            </span>
+          </span>
+          <LanguagePicker lang={lang} setLang={setLang} t={t} />
         </div>
-      ) : (
-      <>
-      <div className="mt-7 flex flex-wrap items-center gap-2">
-        <button type="button" className={tabBtn(tab === "inquiries")} onClick={() => setTab("inquiries")}>
-          {A("Inquiries", "询价留言")}{newCount > 0 ? ` (${A("{n} new", "{n} 条新").replace("{n}", String(newCount))})` : ""}
-        </button>
-        <button type="button" className={tabBtn(tab === "articles")} onClick={() => setTab("articles")}>
-          {A("Article management", "文章管理")} ({articles.data?.articles.length ?? 0})
-        </button>
-        <button type="button" className={tabBtn(tab === "content")} onClick={() => setTab("content")}>
+        <div className="flex flex-1 items-center justify-center px-4 pb-16">
+          {session.isPending ? (
+            <p className="text-slate-500">{A("Checking sign-in status…", "正在确认登录状态…")}</p>
+          ) : session.isError ? (
+            <p role="alert" className="w-full max-w-md rounded-xl border border-red-200 bg-white px-6 py-8 text-sm text-red-700 shadow-sm">
+              {A("Could not confirm sign-in status. Please refresh the page and try again.", "无法确认登录状态，请刷新页面重试。")}
+            </p>
+          ) : session.data?.passwordLoginConfigured ? (
+            <form
+              className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!loginForm.username.trim() || !loginForm.password) {
+                  setLoginError(A("Please enter the administrator username and password.", "请输入管理员账号和密码。"));
+                  return;
+                }
+                login.mutate();
+              }}
+            >
+              <h1 className="text-xl font-bold tracking-tight text-slate-900">{A("Administrator sign-in", "管理员登录")}</h1>
+              <p className="mt-1.5 text-sm text-slate-500">
+                {A("Inquiries, articles and site content.", "询价留言、文章管理与全站内容。")}
+              </p>
+              <div className="mt-6 space-y-5">
+                <div>
+                  <label className="mb-1.5 block text-sm font-bold text-slate-700" htmlFor="admin-username">{A("Username", "账号")}</label>
+                  <input id="admin-username" {...FIELDS.adminLogin.username} className={input}
+                    autoComplete="username" value={loginForm.username}
+                    onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })} />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-bold text-slate-700" htmlFor="admin-password">{A("Password", "密码")}</label>
+                  <input id="admin-password" {...FIELDS.adminLogin.password} type="password" className={input}
+                    autoComplete="current-password" value={loginForm.password}
+                    onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })} />
+                </div>
+              </div>
+              {loginError && <p role="alert" className="mt-5 text-sm font-semibold text-red-600">{loginError}</p>}
+              <button type="submit" disabled={login.isPending}
+                className="mt-7 w-full rounded-lg bg-blue-700 px-7 py-3 text-sm font-bold text-white transition hover:bg-blue-800 disabled:opacity-50">
+                {login.isPending ? A("Signing in…", "登录中…") : A("Sign in to admin", "登录后台")}
+              </button>
+              <button type="button" onClick={back}
+                className="mt-4 w-full text-center text-sm font-semibold text-slate-500 transition hover:text-slate-800">
+                {A("Back to website", "返回前台网站")}
+              </button>
+            </form>
+          ) : (
+            <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white px-6 py-8 shadow-sm">
+              <p role="alert" className="text-sm leading-relaxed text-slate-600">
+                {IS_STANDALONE
+                  ? A("Admin login is not configured yet: set ADMIN_USERNAME and ADMIN_PASSWORD in the server environment, restart the service, then open /admin to sign in.", "后台登录尚未配置：请在服务器环境变量中设置 ADMIN_USERNAME 与 ADMIN_PASSWORD 后重启服务，再访问 /admin 登录。")
+                  : A("This account does not have admin access. The admin area is for the site owner only; please open this page with the owner account.", "当前账号没有后台权限。后台仅对站长开放，请使用站长账号打开本页。")}
+              </p>
+              <button type="button" onClick={back}
+                className="mt-5 text-sm font-bold text-blue-700 transition hover:text-blue-900">
+                {A("Back to website", "返回前台网站")}
+              </button>
+            </div>
+          )}
+        </div>
+      </main>
+    );
+  }
+
+  /* --- signed in: sidebar + work area --- */
+  const sidebar = (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center gap-3 px-5 pb-4 pt-5">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white p-1">
+          <img src={cmsImg(logoImg)} alt="" aria-hidden="true" className="max-h-full w-auto" />
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-[15px] font-bold leading-tight text-white">
+            {A("Website admin", "网站后台")}
+          </span>
+          <span className="block truncate text-xs text-slate-400">{BRAND_CN} · {BRAND}</span>
+        </span>
+      </div>
+      <nav className="flex-1 overflow-y-auto px-3 pb-4" aria-label={A("Admin modules", "后台模块")}>
+        <p className="px-3.5 pb-2 pt-1 text-xs font-bold uppercase tracking-wider text-slate-500">
+          {A("Manage", "管理")}
+        </p>
+        <div className="space-y-1">
+          <button type="button" className={navItem(tab === "overview")} aria-current={tab === "overview" ? "page" : undefined}
+            onClick={() => goTab("overview")}>
+            {AI.grid}<span className="flex-1">{A("Overview", "概览")}</span>
+          </button>
+          <button type="button" className={navItem(tab === "inquiries")} aria-current={tab === "inquiries" ? "page" : undefined}
+            onClick={() => goTab("inquiries")}>
+            {AI.inbox}<span className="flex-1">{A("Inquiries", "询价留言")}</span>
+            {newCount > 0 && (
+              <span className="rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-slate-900">{newCount}</span>
+            )}
+          </button>
+          <button type="button" className={navItem(tab === "articles")} aria-current={tab === "articles" ? "page" : undefined}
+            onClick={() => goTab("articles")}>
+            {AI.article}<span className="flex-1">{A("Article management", "文章管理")}</span>
+            <span className="text-xs font-semibold text-slate-400">{articles.data?.articles.length ?? 0}</span>
+          </button>
+        </div>
+        <p className="px-3.5 pb-1.5 pt-4 text-xs font-bold uppercase tracking-wider text-slate-500">
           {A("Site content", "全站内容")}
+        </p>
+        <div className="space-y-0.5">
+          {ADMIN_CONTENT_MODULES.map((m) => {
+            const active = tab === "content" && contentModule === m.key;
+            return (
+              <button key={m.key} type="button" aria-current={active ? "page" : undefined}
+                className={`flex w-full items-center gap-2.5 rounded-lg px-3.5 py-1.5 text-start text-sm font-medium transition ${active ? "bg-blue-600 font-semibold text-white shadow-sm" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
+                onClick={() => { setContentModule(m.key); goTab("content"); }}>
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${active ? "bg-white" : "bg-slate-600"}`} aria-hidden="true" />
+                <span className="flex-1">{zhUi ? m.zh : m.en}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+      <div className="space-y-1 border-t border-white/10 px-3 py-4">
+        <button type="button" onClick={back}
+          className="flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-start text-sm font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white">
+          {AI.external}<span className="flex-1">{A("Back to website", "返回前台网站")}</span>
         </button>
         {session.data?.mode === "password" && (
           <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending}
-            className="ms-auto rounded-[6px] border border-[var(--border)] bg-white px-4 py-2.5 text-sm font-bold disabled:opacity-50">
-            {logout.isPending ? A("Signing out…", "退出中…") : A("Sign out", "退出登录")}
+            className="flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-start text-sm font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white disabled:opacity-50">
+            {AI.logout}<span className="flex-1">{logout.isPending ? A("Signing out…", "退出中…") : A("Sign out", "退出登录")}</span>
           </button>
         )}
       </div>
-      {notice && <p role="status" className="mt-5 rounded-[6px] bg-[#e9f1fb] px-4 py-3 text-sm font-semibold text-[#1b4b96]">{notice}</p>}
+    </div>
+  );
 
-      {tab === "content" && <AdminContent lang={lang} />}
+  return (
+    <main className="admin-shell min-h-dvh bg-slate-100 text-slate-800 lg:flex" lang={lang} dir={langMeta(lang).dir}>
+      {/* desktop sidebar */}
+      <aside className="sticky top-0 hidden h-dvh w-68 shrink-0 bg-slate-900 lg:block">
+        {sidebar}
+      </aside>
+      {/* phone drawer */}
+      {navOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button type="button" aria-label={t.close} className="absolute inset-0 bg-slate-950/60"
+            onClick={() => setNavOpen(false)} />
+          <aside className="absolute inset-y-0 start-0 w-72 max-w-[85vw] bg-slate-900 shadow-2xl">
+            {sidebar}
+          </aside>
+        </div>
+      )}
+
+      <div className="min-w-0 flex-1">
+        {/* top bar */}
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 pt-safe backdrop-blur">
+          <div className="flex items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
+            <button type="button" aria-label={t.menu} aria-expanded={navOpen}
+              onClick={() => setNavOpen(true)}
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-slate-300 bg-white text-slate-700 lg:hidden">
+              {I.menu}
+            </button>
+            <div className="min-w-0 flex-1">
+              <h1 className="overflow-hidden text-ellipsis whitespace-nowrap text-base font-bold tracking-tight text-slate-900 sm:text-xl">
+                {sectionTitle}
+                {tab === "content" && (
+                  <span className="font-semibold text-slate-400">
+                    {" · "}{zhUi
+                      ? ADMIN_CONTENT_MODULES.find((m) => m.key === contentModule)?.zh
+                      : ADMIN_CONTENT_MODULES.find((m) => m.key === contentModule)?.en}
+                  </span>
+                )}
+              </h1>
+              <p className="hidden truncate text-sm text-slate-500 sm:block">{sectionSub}</p>
+            </div>
+            {newCount > 0 && tab !== "inquiries" && (
+              <button type="button" onClick={() => goTab("inquiries")}
+                className="shrink-0 rounded-full bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-800 transition hover:bg-amber-200">
+                {A("{n} new inquiries", "{n} 条新询价").replace("{n}", String(newCount))}
+              </button>
+            )}
+            <LanguagePicker lang={lang} setLang={setLang} t={t} />
+          </div>
+        </header>
+
+        <div className="mx-auto max-w-6xl px-4 py-6 pb-16 sm:px-6 lg:px-8">
+          {notice && tab !== "content" && (
+            <p role="status" className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-800">{notice}</p>
+          )}
+
+          {tab === "overview" && (
+            <section>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {([
+                  { label: A("New inquiries", "新询价"), value: newCount, hint: A("Waiting to be read", "等待查看"), go: () => goTab("inquiries") },
+                  { label: A("Total inquiries", "询价总数"), value: rows.length, hint: A("All submissions", "全部提交记录"), go: () => goTab("inquiries") },
+                  { label: A("Published articles", "已发布文章"), value: publishedCount, hint: A("{n} drafts", "{n} 篇草稿").replace("{n}", String(draftCount)), go: () => goTab("articles") },
+                  { label: A("Content modules", "内容模块"), value: ADMIN_CONTENT_MODULES.length, hint: A("Copy, images and lists", "文案、图片与列表"), go: () => goTab("content") },
+                ]).map((card) => (
+                  <button key={card.label} type="button" onClick={card.go}
+                    className="rounded-xl border border-slate-200 bg-white p-5 text-start shadow-sm transition hover:border-blue-300 hover:shadow">
+                    <span className="block text-sm font-bold text-slate-500">{card.label}</span>
+                    <span className="tnum mt-2 block text-3xl font-bold tracking-tight text-slate-900">{card.value}</span>
+                    <span className="mt-1 block text-sm text-slate-400">{card.hint}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-6 grid gap-4 lg:grid-cols-2">
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-base font-bold text-slate-900">{A("Latest inquiries", "最新询价")}</h2>
+                    <button type="button" onClick={() => goTab("inquiries")}
+                      className="text-sm font-bold text-blue-700 transition hover:text-blue-900">
+                      {A("View all", "查看全部")}
+                    </button>
+                  </div>
+                  {rows.length === 0 ? (
+                    <p className="mt-4 text-sm leading-relaxed text-slate-500">
+                      {A("No inquiries yet. When a visitor submits the Get a Quote form, it will appear here.", "暂无询价留言。访客在前台提交「Get a Quote」表单后，会出现在这里。")}
+                    </p>
+                  ) : (
+                    <ul className="mt-3 divide-y divide-slate-100">
+                      {rows.slice(0, 5).map((r) => (
+                        <li key={r.id}>
+                          <button type="button" onClick={() => { setOpenId(r.id); goTab("inquiries"); }}
+                            className="flex w-full items-center gap-3 py-3 text-start">
+                            <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${STATUS_STYLE[r.status]}`}>{statusLabel(lang, r.status)}</span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-bold text-slate-800">{r.name}{r.company ? ` · ${r.company}` : ""}</span>
+                              <span className="block truncate text-sm text-slate-500">
+                                {[r.application, r.voltageCapacity, r.country].filter(Boolean).join(" · ") || r.email}
+                              </span>
+                            </span>
+                            <time className="shrink-0 text-xs text-slate-400" dateTime={r.createdAt}>{fmt(r.createdAt)}</time>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <h2 className="text-base font-bold text-slate-900">{A("Edit site content", "编辑全站内容")}</h2>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
+                    {A("Pick a module; copy is editable in all 25 languages, images can be replaced, and lists can be shown, hidden, reordered or extended.",
+                      "选择模块即可编辑：文案支持 25 种语言，图片可替换，列表可显隐、排序、新增。")}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {ADMIN_CONTENT_MODULES.map((m) => (
+                      <button key={m.key} type="button"
+                        onClick={() => { setContentModule(m.key); goTab("content"); }}
+                        className="rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-700 transition hover:border-blue-400 hover:text-blue-800">
+                        {zhUi ? m.zh : m.en}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-5 border-t border-slate-100 pt-4">
+                    <button type="button" onClick={() => { setEditing({ ...blank }); goTab("articles"); }}
+                      className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-800">
+                      + {A("Publish new article", "发布新文章")}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {tab === "content" && (
+            <AdminContent lang={lang} module={contentModule} onModuleChange={setContentModule} />
+          )}
 
       {tab === "inquiries" && (
-        <section className="mt-7">
-          <div className="mb-4 flex flex-wrap items-center gap-3">
+        <section>
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <label className="min-w-56 flex-1">
               <span className="sr-only">{A("Search inquiries", "搜索询价")}</span>
               <input type="search" value={inquiryQuery} onChange={(e) => setInquiryQuery(e.target.value)}
                 placeholder={A("Search name, email, company, country or message", "搜索姓名、邮箱、公司、国家或留言")} className={input} />
             </label>
             <button type="button" onClick={() => downloadInquiryCsv(shownRows, lang)} disabled={shownRows.length === 0}
-              className="rounded-[6px] border border-[var(--border)] bg-white px-4 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40">
+              className="rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">
               {A("Export current results as CSV ({n})", "导出当前结果 CSV（{n}）").replace("{n}", String(shownRows.length))}
             </button>
           </div>
           <div className="flex flex-wrap gap-2">
             {([["all", A("All", "全部")], ...(["new", "read", "replied", "archived"] as const).map((st) => [st, statusLabel(lang, st)] as [string, string])] as [string, string][]).map(([v, label]) => (
               <button key={v} type="button" onClick={() => setStatusFilter(v)}
-                className={`rounded-[6px] border px-4 py-2 text-sm font-semibold transition ${statusFilter === v ? "border-[var(--ink)] bg-[var(--ink)] text-white" : "border-[var(--border)] bg-white"}`}>
+                className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${statusFilter === v ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"}`}>
                 {label}
               </button>
             ))}
           </div>
-          {inquiries.isPending ? <p className="mt-8 text-[var(--dim)]">{A("Loading…", "加载中…")}</p>
+          {inquiries.isPending ? <p className="mt-8 text-slate-500">{A("Loading…", "加载中…")}</p>
             : inquiries.isError ? (
-              <p role="alert" className="mt-8 rounded-[6px] border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
+              <p role="alert" className="mt-8 rounded-xl border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
                 {A("Could not load inquiry data. Make sure this account has site-owner access, then refresh and try again.", "无法读取询价数据。请确认当前账号具有站长权限，然后刷新页面重试。")}
               </p>
             ) : shownRows.length === 0 ? (
-              <p className="mt-8 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-12 text-center text-[var(--dim)]">
+              <p className="mt-8 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-slate-500">
                 {A("No inquiries yet. When a visitor submits the Get a Quote form, it will appear here.", "暂无询价留言。访客在前台提交「Get a Quote」表单后，会出现在这里。")}
               </p>
             ) : (
               <ul className="mt-6 space-y-3">
                 {shownRows.map((r) => (
-                  <li key={r.id} className="rounded-[6px] border border-[var(--border)] bg-white p-5">
+                  <li key={r.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                      <span className={`rounded-[6px] px-2.5 py-1 text-xs font-bold ${STATUS_STYLE[r.status]}`}>{statusLabel(lang, r.status)}</span>
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${STATUS_STYLE[r.status]}`}>{statusLabel(lang, r.status)}</span>
                       <strong className="font-display">{r.name}</strong>
-                      <span className="text-sm text-[var(--dim)]">{r.company || "—"} · {r.country || "—"}</span>
-                      <time className="ms-auto text-xs text-[var(--dim)]" dateTime={r.createdAt}>{fmt(r.createdAt)}</time>
+                      <span className="text-sm text-slate-500">{r.company || "—"} · {r.country || "—"}</span>
+                      <time className="ms-auto text-xs text-slate-400" dateTime={r.createdAt}>{fmt(r.createdAt)}</time>
                     </div>
-                    <p className="mt-2 line-clamp-2 text-sm text-[var(--dim)]">
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-500">
                       {[r.application, r.voltageCapacity, r.quantity, r.message].filter(Boolean).join(" · ") || A("(No details)", "（无详细内容）")}
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2">
                       <button type="button" onClick={() => { setOpenId(openId === r.id ? null : r.id); if (r.status === "new") setStatus.mutate({ id: r.id, status: "read" }); }}
-                        className="rounded-[6px] border border-[var(--border)] px-4 py-2 text-sm font-semibold">
+                        className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
                         {openId === r.id ? A("Hide details", "收起详情") : A("View details", "查看详情")}
                       </button>
-                      <a href={`mailto:${r.email}`} className="rounded-[6px] bg-[var(--ink)] px-4 py-2 text-sm font-bold text-white">{A("Reply by email", "邮件回复")}</a>
+                      <a href={`mailto:${r.email}`} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-800">{A("Reply by email", "邮件回复")}</a>
                       {(["replied", "archived"] as const).map((s) => (
                         <button key={s} type="button" onClick={() => setStatus.mutate({ id: r.id, status: s })}
-                          className="rounded-[6px] border border-[var(--border)] px-4 py-2 text-sm font-semibold">
+                          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
                           {A("Mark as {status}", "标记{status}").replace("{status}", statusLabel(lang, s))}
                         </button>
                       ))}
                       {confirmDel === `inq-${r.id}` ? (
                         <button type="button" onClick={() => { delInquiry.mutate(r.id); setConfirmDel(""); }}
-                          className="rounded-[6px] bg-red-600 px-4 py-2 text-sm font-bold text-white">{A("Confirm delete", "确认删除")}</button>
+                          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white">{A("Confirm delete", "确认删除")}</button>
                       ) : (
                         <button type="button" onClick={() => setConfirmDel(`inq-${r.id}`)}
-                          className="rounded-[6px] border border-red-200 px-4 py-2 text-sm font-semibold text-red-600">{A("Delete", "删除")}</button>
+                          className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50">{A("Delete", "删除")}</button>
                       )}
                     </div>
                     {openId === r.id && (
-                      <dl className="mt-5 grid gap-x-8 gap-y-2 pt-4 text-sm sm:grid-cols-2">
+                      <dl className="mt-5 grid gap-x-8 gap-y-2.5 border-t border-slate-100 pt-4 text-sm sm:grid-cols-2">
                         {[
                           [A("Email", "邮箱"), r.email], [A("Company", "公司"), r.company], [A("Country / Region", "国家/地区"), r.country],
                           [A("Application", "应用"), r.application], [A("Voltage & capacity", "电压与容量"), r.voltageCapacity], [A("Estimated quantity", "预估数量"), r.quantity],
                           [A("Submitted language", "提交语言"), r.locale], [A("Message", "留言"), r.message],
                         ].map(([k, v]) => (
-                          <div key={k} className="flex gap-3"><dt className="w-24 shrink-0 font-bold text-[var(--dim)]">{k}</dt><dd className="whitespace-pre-wrap break-words">{v || "—"}</dd></div>
+                          <div key={k} className="flex gap-3"><dt className="w-24 shrink-0 font-bold text-slate-500">{k}</dt><dd className="whitespace-pre-wrap break-words">{v || "—"}</dd></div>
                         ))}
                       </dl>
                     )}
@@ -2710,32 +2930,32 @@ function Admin({ back, lang, t }: { back: () => void; lang: LangCode; t: Strings
       )}
 
       {tab === "articles" && (
-        <section className="mt-7">
+        <section>
           {!editing && (
             <button type="button" onClick={() => { setEditing({ ...blank }); setNotice(""); }}
-              className="rounded-[6px] bg-[var(--ink)] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1b4b96]">
+              className="rounded-lg bg-blue-700 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-800">
               + {A("Publish new article", "发布新文章")}
             </button>
           )}
           {editing && (
-            <form className="rounded-[6px] border border-[var(--border)] bg-white p-6 sm:p-8"
+            <form className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
               onSubmit={(e) => { e.preventDefault(); if (editing.title.trim()) saveArticle.mutate(editing); }}>
-              <h2 className="font-display text-xl font-bold">{editing.id ? A("Edit article", "编辑文章") : A("Publish new article", "发布新文章")}</h2>
+              <h2 className="text-xl font-bold tracking-tight text-slate-900">{editing.id ? A("Edit article", "编辑文章") : A("Publish new article", "发布新文章")}</h2>
               <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-title">{A("Title *", "标题 *")}</label>
+                  <label className="mb-1.5 block text-sm font-bold text-slate-700" htmlFor="a-title">{A("Title *", "标题 *")}</label>
                   <input id="a-title" {...FIELDS.saveArticle.title} className={input} value={editing.title}
                     onChange={(e) => setEditing({ ...editing, title: e.target.value })} />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-lang">{A("Article language", "文章语言")}</label>
+                  <label className="mb-1.5 block text-sm font-bold text-slate-700" htmlFor="a-lang">{A("Article language", "文章语言")}</label>
                   <select id="a-lang" className={input} value={editing.language}
                     onChange={(e) => setEditing({ ...editing, language: e.target.value as LangCode })}>
                     {LANGS.map((l) => <option key={l.code} value={l.code}>{l.native}（{l.english}）</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-cat">{A("Category", "分类")}</label>
+                  <label className="mb-1.5 block text-sm font-bold text-slate-700" htmlFor="a-cat">{A("Category", "分类")}</label>
                   <select id="a-cat" className={input} value={editing.category}
                     onChange={(e) => setEditing({ ...editing, category: e.target.value })}>
                     {ARTICLE_CATEGORIES.map((c) => (
@@ -2744,49 +2964,49 @@ function Admin({ back, lang, t }: { back: () => void; lang: LangCode; t: Strings
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-excerpt">{A("Excerpt (shown in the list)", "摘要（列表页显示）")}</label>
+                  <label className="mb-1.5 block text-sm font-bold text-slate-700" htmlFor="a-excerpt">{A("Excerpt (shown in the list)", "摘要（列表页显示）")}</label>
                   <textarea id="a-excerpt" {...FIELDS.saveArticle.excerpt} rows={2} className={input} value={editing.excerpt}
                     onChange={(e) => setEditing({ ...editing, excerpt: e.target.value })} />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-sm font-bold" htmlFor="a-body">{A("Body (blank line between paragraphs)", "正文（空行分段）")}</label>
+                  <label className="mb-1.5 block text-sm font-bold text-slate-700" htmlFor="a-body">{A("Body (blank line between paragraphs)", "正文（空行分段）")}</label>
                   <textarea id="a-body" {...FIELDS.saveArticle.body} rows={10} className={input} value={editing.body}
                     onChange={(e) => setEditing({ ...editing, body: e.target.value })} />
                 </div>
               </div>
               <label className="mt-5 flex cursor-pointer items-center gap-3 text-sm font-semibold">
-                <input type="checkbox" className="h-5 w-5 accent-[#2456a6]" checked={editing.published}
+                <input type="checkbox" className="h-5 w-5 accent-blue-700" checked={editing.published}
                   onChange={(e) => setEditing({ ...editing, published: e.target.checked })} />
                 {A("Publish to the front end now (uncheck to save as draft)", "立即发布到前台（取消勾选则存为草稿）")}
               </label>
               <div className="mt-7 flex flex-wrap gap-3">
                 <button type="submit" disabled={saveArticle.isPending || !editing.title.trim()}
-                  className="rounded-[6px] bg-[var(--ink)] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#1b4b96] disabled:opacity-50">
+                  className="rounded-lg bg-blue-700 px-7 py-3 text-sm font-bold text-white transition hover:bg-blue-800 disabled:opacity-50">
                   {saveArticle.isPending ? A("Saving…", "保存中…") : A("Save article", "保存文章")}
                 </button>
                 <button type="button" onClick={() => setEditing(null)}
-                  className="rounded-[6px] border border-[var(--border)] bg-white px-7 py-3 text-sm font-bold">{A("Cancel", "取消")}</button>
+                  className="rounded-lg border border-slate-300 bg-white px-7 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50">{A("Cancel", "取消")}</button>
               </div>
             </form>
           )}
-          {articles.isPending ? <p className="mt-8 text-[var(--dim)]">{A("Loading…", "加载中…")}</p>
+          {articles.isPending ? <p className="mt-8 text-slate-500">{A("Loading…", "加载中…")}</p>
             : articles.isError ? (
-              <p role="alert" className="mt-8 rounded-[6px] border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
+              <p role="alert" className="mt-8 rounded-xl border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
                 {A("Could not load the article list. Please refresh and try again.", "无法读取文章列表。请刷新页面重试。")}
               </p>
             ) : (articles.data?.articles.length ?? 0) === 0 ? (
-              <p className="mt-8 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-12 text-center text-[var(--dim)]">
+              <p className="mt-8 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-slate-500">
                 {A("No articles yet. Choose “Publish new article” and it will appear on the public News page.", "暂无文章。点击「发布新文章」，文章会出现在前台新闻页。")}
               </p>
             ) : (
               <ul className="mt-6 space-y-3">
                 {articles.data?.articles.map((a) => (
-                  <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[6px] border border-[var(--border)] bg-white p-5">
-                    <span className={`rounded-[6px] px-2.5 py-1 text-xs font-bold ${a.published ? "bg-[#e9f1fb] text-[#1b4b96]" : "bg-zinc-100 text-zinc-500"}`}>
+                  <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${a.published ? "bg-blue-50 text-blue-800" : "bg-slate-100 text-slate-500"}`}>
                       {a.published ? A("Published", "已发布") : A("Draft", "草稿")}
                     </span>
-                    <strong className="font-display">{a.title}</strong>
-                    <span className="text-sm text-[var(--dim)]">
+                    <strong className="text-slate-900">{a.title}</strong>
+                    <span className="text-sm text-slate-500">
                       {langMeta(isLangCode(a.language) ? a.language : "en").native} · {categoryLabel(lang, t, a.category)} · {fmt(a.createdAt)}
                     </span>
                     <span className="ms-auto flex gap-2">
@@ -2796,13 +3016,13 @@ function Admin({ back, lang, t }: { back: () => void; lang: LangCode; t: Strings
                           language: isLangCode(a.language) ? a.language : "en",
                           category: a.category, published: a.published,
                         })}
-                        className="rounded-[6px] border border-[var(--border)] px-4 py-2 text-sm font-semibold">{A("Edit", "编辑")}</button>
+                        className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">{A("Edit", "编辑")}</button>
                       {confirmDel === `art-${a.id}` ? (
                         <button type="button" onClick={() => { delArticle.mutate(a.id); setConfirmDel(""); }}
-                          className="rounded-[6px] bg-red-600 px-4 py-2 text-sm font-bold text-white">{A("Confirm delete", "确认删除")}</button>
+                          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white">{A("Confirm delete", "确认删除")}</button>
                       ) : (
                         <button type="button" onClick={() => setConfirmDel(`art-${a.id}`)}
-                          className="rounded-[6px] border border-red-200 px-4 py-2 text-sm font-semibold text-red-600">{A("Delete", "删除")}</button>
+                          className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50">{A("Delete", "删除")}</button>
                       )}
                     </span>
                   </li>
@@ -2811,8 +3031,8 @@ function Admin({ back, lang, t }: { back: () => void; lang: LangCode; t: Strings
             )}
         </section>
       )}
-      </>
-      )}
+        </div>
+      </div>
     </main>
   );
 }
@@ -2938,12 +3158,17 @@ export function App() {
   }, [page, lang, view]);
   const dir = langMeta(lang).dir;
 
+  if (view.kind === "admin") {
+    return (
+      <div ref={rootRef} dir={dir} lang={lang}>
+        <Admin back={() => go("home")} lang={lang} setLang={setLang} t={t} />
+      </div>
+    );
+  }
   return (
     <div ref={rootRef} dir={dir} lang={lang} className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <Header t={t} lang={lang} setLang={setLang} page={page} go={go} />
-      {view.kind === "admin" ? (
-        <Admin back={() => go("home")} lang={lang} t={t} />
-      ) : view.kind === "article" ? (
+      {view.kind === "article" ? (
         <ArticleView t={t} lang={lang} id={view.id} back={() => go("resources")} goContact={() => go("contact")} />
       ) : view.kind === "product" ? (
         <ProductDetailPage key={view.id} t={t} lang={lang} copy={copy} id={view.id}

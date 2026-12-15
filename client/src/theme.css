@@ -488,3 +488,9 @@ main > section.page-head:first-child::after { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .page-empowerment * { transition-duration: .01ms !important; }
 }
+
+/* Standalone admin shell: plain back-office typography, independent of
+   the public site's display font and page styling. */
+.admin-shell { font-family: system-ui, "Noto Sans", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; letter-spacing: 0; }
+.admin-shell ::-webkit-scrollbar { width: 10px; height: 10px; }
+.admin-shell ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, .45); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }

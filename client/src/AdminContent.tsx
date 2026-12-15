@@ -18,12 +18,16 @@ import {
  * document. Built-in content stays the default; clearing an override (or
  * resetting all) restores the original site exactly. */
 
+export type AdminModuleKey =
+  | "settings" | "strings" | "home" | "about" | "products" | "solutions"
+  | "manufacturing" | "empowerment" | "cases" | "resources" | "contact"
+  | "images" | "collections";
 type ModuleKey =
   | "settings" | "strings" | "home" | "about" | "products" | "solutions"
   | "manufacturing" | "empowerment" | "cases" | "resources" | "contact"
   | "images" | "collections";
 
-const MODULES: { key: ModuleKey; zh: string; en: string }[] = [
+export const ADMIN_CONTENT_MODULES: { key: AdminModuleKey; zh: string; en: string }[] = [
   { key: "settings", zh: "站点设置", en: "Site settings" },
   { key: "strings", zh: "导航与界面文案", en: "Navigation & UI text" },
   { key: "home", zh: "首页", en: "Home" },
@@ -38,6 +42,22 @@ const MODULES: { key: ModuleKey; zh: string; en: string }[] = [
   { key: "images", zh: "图片（全站）", en: "Images (site-wide)" },
   { key: "collections", zh: "列表管理（显隐/排序/新增）", en: "Lists (show/hide, order, add)" },
 ];
+
+export const ADMIN_MODULE_DESC: Record<AdminModuleKey, { zh: string; en: string }> = {
+  settings: { zh: "公司名称、地址、联系邮箱/电话、页脚标语与业务联系人", en: "Company name, address, contact email/phone, footer slogan and business contacts" },
+  strings: { zh: "导航、按钮、页眉页脚等全站界面文字", en: "Navigation, buttons, header/footer and other UI text" },
+  home: { zh: "首页各板块标题、正文与常见问题", en: "Home page section titles, body copy and FAQ" },
+  about: { zh: "关于我们、使命、数据与合作伙伴", en: "About, mission, figures and partners" },
+  products: { zh: "产品名称、简介、特点与全部规格表", en: "Product names, taglines, features and every spec table" },
+  solutions: { zh: "解决方案板块与应用领域卡片", en: "Solution blocks and application-area cards" },
+  manufacturing: { zh: "产能数据、产线、质量与设备文案", en: "Capacity figures, production line, quality and equipment copy" },
+  empowerment: { zh: "技术赋能页面与重点市场", en: "Technology empowerment page and priority markets" },
+  cases: { zh: "案例标题、规模、配置与运行逻辑", en: "Case titles, scale, configuration and operating logic" },
+  resources: { zh: "资源中心页面文案", en: "Resources page copy" },
+  contact: { zh: "联系我们页面与询价表单文案", en: "Contact page and quote-form copy" },
+  images: { zh: "全站图片槽位，上传替换或恢复原图", en: "Every image slot site-wide — upload a replacement or restore the original" },
+  collections: { zh: "产品/案例/应用/重点市场的显隐、排序与新增", en: "Show/hide, reorder and add products, cases, areas and markets" },
+};
 
 interface Field {
   module: ModuleKey;
@@ -168,11 +188,11 @@ function buildCatalog(): Field[] {
 }
 
 const inputCls =
-  "w-full rounded-[6px] border border-[var(--border)] bg-white px-3 py-2.5 text-sm leading-relaxed";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm leading-relaxed text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20";
 const btnCls =
-  "rounded-[6px] border border-[var(--border)] bg-white px-3.5 py-2 text-sm font-bold disabled:opacity-40";
+  "rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 disabled:opacity-40";
 const primaryCls =
-  "rounded-[6px] bg-[var(--ink)] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40";
+  "rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-800 disabled:opacity-40";
 
 /** Compress an uploaded image to a data URL (max 1600px, JPEG; small PNGs
  *  keep transparency for logos/certificates). */
@@ -205,14 +225,16 @@ function fileToDataUrl(file: File): Promise<string> {
   });
 }
 
-export function AdminContent({ lang }: { lang: LangCode }) {
+export function AdminContent({ lang, module, onModuleChange }: {
+  lang: LangCode; module: AdminModuleKey;
+  onModuleChange: (module: AdminModuleKey) => void;
+}) {
   const zh = lang === "zh-Hans" || lang === "zh-Hant";
   const A = (en: string, cn: string) => (zh ? cn : en);
   const qc = useQueryClient();
   const query = useQuery({ queryKey: ["site-content"], queryFn: () => api.getSiteContent({}) });
   const [doc, setDoc] = useState<CmsDoc | null>(null);
   const [dirty, setDirty] = useState(false);
-  const [module, setModule] = useState<ModuleKey>("home");
   const [editLang, setEditLang] = useState<LangCode>("zh-Hans");
   const [search, setSearch] = useState("");
   const [shown, setShown] = useState(80);
@@ -222,6 +244,8 @@ export function AdminContent({ lang }: { lang: LangCode }) {
   const importRef = useRef<HTMLInputElement>(null);
 
   const catalog = useMemo(buildCatalog, []);
+  const [seenModule, setSeenModule] = useState(module);
+  if (seenModule !== module) { setSeenModule(module); setShown(80); }
   if (doc === null && query.data) setDoc(parseCmsDoc(query.data.doc));
 
   const save = useMutation({
@@ -237,11 +261,11 @@ export function AdminContent({ lang }: { lang: LangCode }) {
   });
 
   if (query.isPending || doc === null) {
-    return <p className="mt-8 text-[var(--dim)]">{A("Loading content…", "正在加载内容…")}</p>;
+    return <p className="rounded-xl border border-slate-200 bg-white px-6 py-10 text-slate-500 shadow-sm">{A("Loading content…", "正在加载内容…")}</p>;
   }
   if (query.isError) {
     return (
-      <p role="alert" className="mt-8 rounded-[6px] border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
+      <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">
         {A("Could not load site content. Refresh and try again.", "无法读取全站内容，请刷新后重试。")}
       </p>
     );
@@ -308,7 +332,7 @@ export function AdminContent({ lang }: { lang: LangCode }) {
 
   const settingField = (key: string, label: string, fallback: string) => (
     <label key={key} className="block">
-      <span className="mb-1.5 block text-sm font-bold">{label}</span>
+      <span className="mb-1.5 block text-sm font-bold text-slate-700">{label}</span>
       <input className={inputCls} value={doc.settings?.[key] ?? fallback}
         aria-label={label}
         onChange={(e) => {
@@ -321,65 +345,86 @@ export function AdminContent({ lang }: { lang: LangCode }) {
     </label>
   );
 
+  const moduleMeta = ADMIN_CONTENT_MODULES.find((m) => m.key === module);
+  const moduleDesc = ADMIN_MODULE_DESC[module];
   return (
-    <section className="mt-7">
-      <p className="max-w-3xl text-sm leading-relaxed text-[var(--dim)]">
-        {A("Edit any module's copy in any of the 25 site languages, replace images, and manage product / case / application / market lists. Saving publishes to the public site immediately; clearing a field restores the original text.",
-          "每个模块的文案都可按 25 种语言分别编辑，图片可替换，产品/案例/应用/重点市场列表可显隐、排序、新增。保存后前台立即生效；把字段清空即恢复原文。")}
-      </p>
-
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <label className="flex items-center gap-2 text-sm font-bold">
-          {A("Editing language", "编辑语言")}
-          <select className="rounded-[6px] border border-[var(--border)] bg-white px-3 py-2.5 text-sm font-semibold"
-            value={editLang} aria-label={A("Editing language", "编辑语言")}
-            onChange={(e) => { setEditLang(e.target.value as LangCode); setShown(80); }}>
-            {LANGS.map((l) => (
-              <option key={l.code} value={l.code}>{l.native} ({l.english})</option>
-            ))}
-          </select>
-        </label>
-        <label className="min-w-52 flex-1">
-          <span className="sr-only">{A("Search fields", "搜索字段")}</span>
-          <input type="search" className={inputCls} value={search}
-            placeholder={A("Search this module's text…", "搜索本模块文案…")}
-            onChange={(e) => { setSearch(e.target.value); setShown(80); }} />
-        </label>
-        <button type="button" className={btnCls} onClick={exportJson}>
-          {A("Export JSON (github-export)", "导出 JSON（github-export）")}
-        </button>
-        <button type="button" className={btnCls} onClick={() => importRef.current?.click()}>
-          {A("Import JSON", "导入 JSON")}
-        </button>
-        <input ref={importRef} type="file" accept="application/json,.json" className="hidden"
-          aria-label={A("Import site-content JSON", "导入 site-content JSON")} onChange={importJson} />
-        {confirmReset ? (
-          <button type="button" className="rounded-[6px] bg-red-600 px-3.5 py-2 text-sm font-bold text-white"
-            onClick={() => { setConfirmReset(false); update({}); }}>
-            {A("Confirm: clear all customizations", "确认清空全部自定义")}
-          </button>
-        ) : (
-          <button type="button" className={btnCls} onClick={() => setConfirmReset(true)}>
-            {A("Reset all to original", "全部恢复默认")}
-          </button>
-        )}
+    <section>
+      {/* module header: what this section edits */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold tracking-tight text-slate-900">
+            {zh ? moduleMeta?.zh : moduleMeta?.en}
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">{zh ? moduleDesc.zh : moduleDesc.en}</p>
+        </div>
+        <p className="max-w-md text-sm leading-relaxed text-slate-500">
+          {A("Saving publishes to the public site immediately; clearing a field restores the original text.",
+            "保存后前台立即生效；把字段清空即恢复原文。")}
+        </p>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label={A("Content modules", "内容模块")}>
-        {MODULES.map((m) => (
-          <button key={m.key} type="button" aria-pressed={module === m.key}
-            className={`rounded-[6px] border px-3.5 py-2 text-sm font-semibold ${module === m.key ? "border-[var(--ink)] bg-[var(--ink)] text-white" : "border-[var(--border)] bg-white"}`}
-            onClick={() => { setModule(m.key); setShown(80); }}>
-            {zh ? m.zh : m.en}
+      {/* toolbar: editing language + search + import/export/reset */}
+      <div className="mt-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+            {A("Editing language", "编辑语言")}
+            <select className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-blue-600"
+              value={editLang} aria-label={A("Editing language", "编辑语言")}
+              onChange={(e) => { setEditLang(e.target.value as LangCode); setShown(80); }}>
+              {LANGS.map((l) => (
+                <option key={l.code} value={l.code}>{l.native} ({l.english})</option>
+              ))}
+            </select>
+          </label>
+          <label className="min-w-52 flex-1">
+            <span className="sr-only">{A("Search fields", "搜索字段")}</span>
+            <input type="search" className={inputCls} value={search}
+              placeholder={A("Search this module's text…", "搜索本模块文案…")}
+              onChange={(e) => { setSearch(e.target.value); setShown(80); }} />
+          </label>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+          <span className="me-1 text-xs font-bold uppercase tracking-wide text-slate-400">
+            {A("Backup", "备份")}
+          </span>
+          <button type="button" className={btnCls} onClick={exportJson}>
+            {A("Export JSON (github-export)", "导出 JSON（github-export）")}
           </button>
-        ))}
+          <button type="button" className={btnCls} onClick={() => importRef.current?.click()}>
+            {A("Import JSON", "导入 JSON")}
+          </button>
+          <input ref={importRef} type="file" accept="application/json,.json" className="hidden"
+            aria-label={A("Import site-content JSON", "导入 site-content JSON")} onChange={importJson} />
+          <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true" />
+          {confirmReset ? (
+            <button type="button" className="rounded-lg bg-red-600 px-3.5 py-2 text-sm font-bold text-white"
+              onClick={() => { setConfirmReset(false); update({}); }}>
+              {A("Confirm: clear all customizations", "确认清空全部自定义")}
+            </button>
+          ) : (
+            <button type="button" className="rounded-lg border border-red-200 bg-white px-3.5 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50" onClick={() => setConfirmReset(true)}>
+              {A("Reset all to original", "全部恢复默认")}
+            </button>
+          )}
+          {/* phone module picker (sidebar holds the full list on desktop) */}
+          <label className="ms-auto flex items-center gap-2 text-sm font-bold text-slate-700 lg:hidden">
+            {A("Module", "模块")}
+            <select className="max-w-44 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm font-semibold text-slate-800"
+              value={module} aria-label={A("Content modules", "内容模块")}
+              onChange={(e) => onModuleChange(e.target.value as AdminModuleKey)}>
+              {ADMIN_CONTENT_MODULES.map((m) => (
+                <option key={m.key} value={m.key}>{zh ? m.zh : m.en}</option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
 
-      {notice && <p role="status" className="mt-5 rounded-[6px] bg-[#e9f1fb] px-4 py-3 text-sm font-semibold text-[#1b4b96]">{notice}</p>}
-      {error && <p role="alert" className="mt-5 rounded-[6px] border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p>}
+      {notice && <p role="status" className="mt-4 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-800">{notice}</p>}
+      {error && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p>}
 
       {module === "settings" && (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <div className="mt-5 grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2">
           {settingField("email", A("Contact email", "联系邮箱"), "lichunsong@universalah.com")}
           {settingField("phone", A("Contact phone", "联系电话"), "+86 552-7158818")}
           {settingField("slogan", A("Footer slogan", "页脚标语"), "Driving the energy revolution, Create a Better Life.")}
@@ -398,7 +443,7 @@ export function AdminContent({ lang }: { lang: LangCode }) {
         <CollectionEditor doc={doc} zh={zh} onChange={update} clone={clone} />
       ) : (
         <>
-          <p className="mt-6 text-sm text-[var(--dim)]">
+          <p className="mt-5 text-sm font-medium text-slate-500">
             {A(`${visibleFields.length} fields in this module`, `本模块共 ${visibleFields.length} 个字段`)}
             {visibleFields.some(isOverridden) &&
               A(" · highlighted fields are customized in this language", " · 高亮字段为当前语言已自定义")}
@@ -408,11 +453,18 @@ export function AdminContent({ lang }: { lang: LangCode }) {
               const value = fieldValue(f);
               const overridden = isOverridden(f);
               return (
-                <label key={`${f.en}-${i}`} className={`block rounded-[6px] border p-4 ${overridden ? "border-[#1b4b96] bg-[#eef4fc]" : "border-[var(--border)] bg-white"}`}>
-                  <span className="mb-1 flex items-center justify-between gap-2 text-xs font-bold text-[var(--dim)]">
-                    <span className="truncate">{f.label}</span>
+                <label key={`${f.en}-${i}`} className={`block rounded-xl border p-4 shadow-sm ${overridden ? "border-blue-400 bg-blue-50/60" : "border-slate-200 bg-white"}`}>
+                  <span className="mb-2 flex items-center justify-between gap-2 text-[13px] font-bold text-slate-600">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate">{f.label}</span>
+                      {overridden && (
+                        <span className="shrink-0 rounded-full bg-blue-700 px-2 py-0.5 text-[11px] font-bold text-white">
+                          {A("Customized", "已自定义")}
+                        </span>
+                      )}
+                    </span>
                     {overridden && (
-                      <button type="button" className="shrink-0 font-bold text-[#1b4b96] underline"
+                      <button type="button" className="shrink-0 font-bold text-blue-700 underline"
                         onClick={(e) => { e.preventDefault(); setField(f, ""); }}>
                         {A("Restore original", "恢复原文")}
                       </button>
@@ -436,19 +488,19 @@ export function AdminContent({ lang }: { lang: LangCode }) {
             </button>
           )}
           {visibleFields.length === 0 && (
-            <p className="mt-6 rounded-[6px] border border-dashed border-[var(--border)] bg-white px-6 py-10 text-center text-[var(--dim)]">
+            <p className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-slate-500">
               {A("No fields match your search.", "没有匹配的字段。")}
             </p>
           )}
         </>
       )}
 
-      <div className="sticky bottom-0 z-10 mt-8 flex flex-wrap items-center gap-3 border-t border-[var(--border)] bg-[var(--bg)]/95 py-4 pb-safe backdrop-blur">
-        <button type="button" className={primaryCls} disabled={!dirty || save.isPending}
+      <div className="sticky bottom-3 z-10 mt-8 flex flex-wrap items-center gap-3 rounded-xl bg-slate-900 px-4 py-3 shadow-lg">
+        <button type="button" className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-500 disabled:opacity-40" disabled={!dirty || save.isPending}
           onClick={() => save.mutate(doc)}>
           {save.isPending ? A("Saving…", "保存中…") : A("Save & publish", "保存并发布")}
         </button>
-        <span className="text-sm text-[var(--dim)]" role="status">
+        <span className="text-sm text-slate-300" role="status">
           {dirty
             ? A("Unsaved changes — the public site still shows the previous version.",
                 "有未保存的修改，前台仍是上一版。")
@@ -483,8 +535,8 @@ function ImageEditor({ doc, search, zh, onChange, clone }: {
   };
   return (
     <>
-      {error && <p role="alert" className="mt-5 rounded-[6px] border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p>}
-      <p className="mt-6 text-sm text-[var(--dim)]">
+      {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p>}
+      <p className="mt-5 text-sm font-medium text-slate-500">
         {zh
           ? `全站 ${slots.length} 张图片。上传新图即替换对应位置（自动压缩），恢复默认即用回原图。`
           : `${slots.length} images site-wide. Upload to replace a slot (auto-compressed); restore to use the original.`}
@@ -493,11 +545,11 @@ function ImageEditor({ doc, search, zh, onChange, clone }: {
         {slots.map(({ slot, path }) => {
           const override = doc.images?.[slot];
           return (
-            <div key={slot} className={`rounded-[6px] border p-4 ${override ? "border-[#1b4b96] bg-[#eef4fc]" : "border-[var(--border)] bg-white"}`}>
+            <div key={slot} className={`rounded-xl border p-4 shadow-sm ${override ? "border-blue-400 bg-blue-50/60" : "border-slate-200 bg-white"}`}>
               {override ? (
-                <img src={override} alt={slot} className="h-36 w-full rounded-[6px] object-cover" />
+                <img src={override} alt={slot} className="h-36 w-full rounded-lg object-cover" />
               ) : (
-                <div className="flex h-36 w-full items-center justify-center rounded-[6px] bg-[#edf1f6] px-3 text-center text-xs font-semibold text-[var(--dim)]">
+                <div className="flex h-36 w-full items-center justify-center rounded-lg bg-slate-100 px-3 text-center text-xs font-semibold text-slate-500">
                   {zh ? "当前为原图" : "Original image"}<br />{path}
                 </div>
               )}
@@ -575,16 +627,16 @@ function CollectionEditor({ doc, zh, onChange, clone }: {
   };
 
   return (
-    <div className="mt-6 space-y-8">
+    <div className="mt-5 space-y-6">
       {groups.map((group) => (
         <div key={group.name}>
-          <h3 className="font-display text-lg font-bold">{group.title}</h3>
-          <ul className="mt-3 divide-y divide-[var(--border)] rounded-[6px] border border-[var(--border)] bg-white">
+          <h3 className="text-base font-bold text-slate-800">{group.title}</h3>
+          <ul className="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
             {ordered(group.name, group.items).map((item, i) => {
               const hidden = (doc.collections?.[group.name]?.hidden ?? []).includes(item.key);
               return (
                 <li key={item.key} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                  <span className={`min-w-40 flex-1 text-sm font-semibold ${hidden ? "text-[var(--dim)] line-through" : ""}`}>
+                  <span className={`min-w-40 flex-1 text-sm font-semibold ${hidden ? "text-slate-400 line-through" : "text-slate-700"}`}>
                     {item.label}
                   </span>
                   <button type="button" className={btnCls} aria-label={`${item.label} ${zh ? "上移" : "move up"}`}
@@ -690,9 +742,9 @@ function CustomItems({ doc, zh, onChange, clone }: {
   ];
 
   return (
-    <div className="rounded-[6px] border border-[var(--border)] bg-white p-5">
-      <h3 className="font-display text-lg font-bold">{zh ? "新增自定义条目" : "Add custom items"}</h3>
-      <p className="mt-1.5 text-sm text-[var(--dim)]">
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h3 className="text-base font-bold text-slate-800">{zh ? "新增自定义条目" : "Add custom items"}</h3>
+      <p className="mt-1.5 text-sm text-slate-500">
         {zh
           ? "新增的产品/案例/应用/市场会追加到前台对应列表末尾，文字按填写内容在所有语言下显示。"
           : "Added products / cases / areas / markets append to the matching public list; their text shows as entered in every language."}
@@ -700,7 +752,7 @@ function CustomItems({ doc, zh, onChange, clone }: {
       <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={zh ? "条目类型" : "Item type"}>
         {lists.map((l) => (
           <button key={l.key} type="button" aria-pressed={kind === l.key}
-            className={`rounded-[6px] border px-3.5 py-2 text-sm font-semibold ${kind === l.key ? "border-[var(--ink)] bg-[var(--ink)] text-white" : "border-[var(--border)] bg-white"}`}
+            className={`rounded-lg border px-3.5 py-2 text-sm font-semibold ${kind === l.key ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700"}`}
             onClick={() => { setKind(l.key); setForm({}); }}>
             {l.title.replace(zh ? "自定义" : "Custom ", "")}
           </button>
@@ -709,14 +761,14 @@ function CustomItems({ doc, zh, onChange, clone }: {
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {fieldsFor[kind].map((f) => (
           <label key={f.key} className="block">
-            <span className="mb-1.5 block text-sm font-bold">{f.label}</span>
+            <span className="mb-1.5 block text-sm font-bold text-slate-700">{f.label}</span>
             <input className={inputCls} value={form[f.key] ?? ""} aria-label={f.label}
               onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} />
           </label>
         ))}
         {kind === "products" && (
           <label className="block">
-            <span className="mb-1.5 block text-sm font-bold">{zh ? "产品分类" : "Category"}</span>
+            <span className="mb-1.5 block text-sm font-bold text-slate-700">{zh ? "产品分类" : "Category"}</span>
             <select className={inputCls} value={form.category ?? "catCommercial"}
               aria-label={zh ? "产品分类" : "Category"}
               onChange={(e) => setForm({ ...form, category: e.target.value })}>
@@ -727,7 +779,7 @@ function CustomItems({ doc, zh, onChange, clone }: {
           </label>
         )}
         <label className="block">
-          <span className="mb-1.5 block text-sm font-bold">{zh ? "图片（可选）" : "Image (optional)"}</span>
+          <span className="mb-1.5 block text-sm font-bold text-slate-700">{zh ? "图片（可选）" : "Image (optional)"}</span>
           <input type="file" accept="image/*" className={inputCls}
             aria-label={zh ? "条目图片" : "Item image"}
             onChange={(e) => {
@@ -736,7 +788,7 @@ function CustomItems({ doc, zh, onChange, clone }: {
             }} />
         </label>
       </div>
-      {form.image && <img src={form.image} alt="" className="mt-3 h-28 rounded-[6px] object-cover" />}
+      {form.image && <img src={form.image} alt="" className="mt-3 h-28 rounded-lg object-cover" />}
       {error && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{error}</p>}
       <button type="button" className={`${primaryCls} mt-4`} onClick={add}>
         {zh ? "添加条目" : "Add item"}
