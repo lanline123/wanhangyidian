@@ -761,19 +761,29 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <Reveal>
           <button type="button" onClick={() => go("empowerment")} aria-label={copy.empowerment.homeCardTitle}
-            className="group grid w-full overflow-hidden rounded-[14px] border border-[var(--border)] bg-white text-start shadow-[var(--shadow-soft)] transition duration-300 hover:-translate-y-1 hover:border-[rgba(36,86,166,0.25)] hover:shadow-[var(--shadow-hover)] lg:min-h-[440px] lg:grid-cols-[1.08fr_1fr]">
+            className="group grid w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-white text-start shadow-[var(--shadow-soft)] transition duration-300 hover:-translate-y-1 hover:border-[rgba(36,86,166,0.28)] hover:shadow-[var(--shadow-hover)] lg:grid-cols-[1.15fr_1fr]">
             <span className="relative block overflow-hidden bg-[#dbe7f4]">
-              <img src={cmsImg(empowermentModernFactoryImg)} loading="lazy"
+              <img src={cmsImg(empowermentModernFactoryImg)} loading="lazy" decoding="async"
                 onError={(e) => { const t = e.currentTarget; if (!t.src.endsWith(factoryFloorImg)) t.src = factoryFloorImg; }}
-                alt={tr(lang, "Modern automated lithium battery factory with robotic arms on the PACK production line", "现代化锂电池工厂：机械臂 PACK 自动化产线")}
-                className="aspect-[16/9] h-full w-full object-cover transition duration-700 group-hover:scale-[1.03] lg:absolute lg:inset-0 lg:aspect-auto" />
+                alt="" aria-hidden="true"
+                className="block h-60 w-full object-cover object-[68%_50%] transition duration-700 group-hover:scale-[1.03] sm:h-80 lg:h-full lg:min-h-[460px]" />
+              <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[rgba(10,28,56,0.18)] via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[rgba(10,28,56,0.10)]" aria-hidden="true" />
             </span>
-            <span className="flex flex-col justify-center px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-16 xl:px-16">
-              <span className="mb-7 block h-1 w-12 rounded-full bg-[var(--volt)]" aria-hidden="true" />
-              <span className="block font-display text-2xl font-bold leading-[1.4] tracking-tight text-[var(--ink)] transition group-hover:text-[#1b4b96] sm:text-[28px] lg:text-[32px]">{copy.empowerment.homeCardTitle}</span>
-              <span className="mt-6 block font-display text-base font-bold leading-relaxed text-[#1b4b96] sm:text-lg">{copy.empowerment.homeCardLine}</span>
-              <span className="mt-5 block max-w-lg text-[15px] leading-8 text-[var(--dim)]">{copy.empowerment.homeCardText}</span>
-              <span className="mt-10 block text-[15px] font-bold text-[#1b4b96]">{tr(lang, "Explore technology empowerment", "了解技术赋能")} <span aria-hidden="true">↗</span></span>
+            <span className="flex flex-col justify-center px-6 py-9 sm:px-10 sm:py-11 lg:px-12 lg:py-14 xl:px-14">
+              <span className="mb-6 block h-1 w-12 rounded-full bg-[var(--volt)]" aria-hidden="true" />
+              <span className="block font-display text-[26px] font-bold leading-[1.35] tracking-tight text-[var(--ink)] transition group-hover:text-[#1b4b96] sm:text-[30px] lg:text-[32px]">{copy.empowerment.homeCardTitle}</span>
+              <span className="mt-6 flex flex-wrap gap-2">
+                {copy.empowerment.homeCardLine.split(/[·•]/).map((part) => part.trim()).filter(Boolean).map((part) => (
+                  <span key={part} className="inline-flex items-center rounded-full bg-[#eef3f9] px-3.5 py-1.5 text-sm font-bold leading-5 text-[#1b4b96]">{part}</span>
+                ))}
+              </span>
+              <span className="mt-6 block max-w-lg text-[15px] leading-8 text-[var(--dim)]">{copy.empowerment.homeCardText}</span>
+              <span className="mt-9 block">
+                <span className="inline-flex min-h-12 items-center gap-2.5 rounded-lg bg-[var(--accent)] px-7 py-3 text-[15px] font-bold text-white shadow-[0_10px_24px_rgba(36,86,166,0.28)] transition duration-300 group-hover:bg-[#1b4b96] group-hover:shadow-[0_14px_30px_rgba(27,75,150,0.34)]">
+                  {tr(lang, "Explore technology empowerment", "了解技术赋能")}
+                  <span aria-hidden="true" className="text-base leading-none transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
+                </span>
+              </span>
             </span>
           </button>
         </Reveal>
