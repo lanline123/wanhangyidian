@@ -5,6 +5,9 @@
  *   - the prebuilt front end (client/dist) at http://your-site/
  *   - the admin area at the real path http://your-site/admin
  *   - the inquiry / article API the front end calls (POST /actions)
+ *   - /robots.txt as plain text (allow crawling, keep /admin and
+ *     /actions out of search indexes; no sitemap exists yet — the site
+ *     is hash-routed, so there is no Sitemap line to point at)
  *
  * Admin access is protected by a username + password taken from the
  * environment and a signed HttpOnly session cookie. Every admin action
@@ -455,6 +458,24 @@ const server = Bun.serve({
     const { pathname } = url;
 
     if (pathname === "/healthz") return json({ ok: true });
+
+    // Crawlers fetch this before anything else; answer it directly so it
+    // works even when client/dist was rebuilt without a robots.txt copy.
+    // Keep in sync with client/public/robots.txt.
+    if ((req.method === "GET" || req.method === "HEAD") && pathname === "/robots.txt") {
+      return new Response(
+        req.method === "HEAD"
+          ? null
+          : "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /actions\n",
+        {
+          headers: {
+            "content-type": "text/plain; charset=utf-8",
+            "cache-control": "public, max-age=3600",
+            "x-content-type-options": "nosniff",
+          },
+        },
+      );
+    }
 
     // Canonical admin address: http://your-site/admin
     if (pathname === "/admin/") {

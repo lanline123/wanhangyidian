@@ -1099,7 +1099,7 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
         <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
           <span className="rotate-180 rtl:rotate-0">{I.arrow}</span>{t.backToProducts}
         </button>
-        <p className="mt-10 text-[var(--dim)]">{t.noProducts}</p>
+        <h1 className="mt-10 text-[var(--dim)]">{t.noProducts}</h1>
       </main>
     );
   }
@@ -1932,8 +1932,8 @@ function ArticleView({ t, lang, id, back, goContact }: {
       <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
         <span className="rotate-180 rtl:rotate-0">{I.arrow}</span>{t.backResources}
       </button>
-      {articles.isPending ? <p className="mt-10 text-[var(--dim)]">…</p> : !article ? (
-        <p className="mt-10 text-[var(--dim)]">{t.noArticles}</p>
+      {articles.isPending ? <h1 className="mt-10 text-[var(--dim)]">{t.resourcesTitle}</h1> : !article ? (
+        <h1 className="mt-10 text-[var(--dim)]">{t.noArticles}</h1>
       ) : (
         <article className="mt-8">
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--dim)]">
