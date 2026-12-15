@@ -12,7 +12,7 @@ AREAS, BRAND, BRAND_CN, CASES, CATEGORIES, addressLine, companyName,
 CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, SLOGAN, bi, pageCopy, tr,
 type Area, type BiText, type CaseStudy, type CatKey, type PageCopy, type Product, type SpecTable,
 } from "./content";
-import { cmsCollection, cmsCustom, cmsHidden, cmsImg, cmsPlain, cmsSetting, cmsText, homeModuleLayout, parseCmsDoc, setCmsDoc, type CmsCustomModule } from "./cms";
+import { cmsCollection, cmsCustom, cmsHidden, cmsImg, cmsPlain, cmsSetting, cmsText, cnPhoneHref, formatCnPhone, homeModuleLayout, parseCmsDoc, setCmsDoc, type CmsCustomModule } from "./cms";
 import { AdminContent, ADMIN_CONTENT_MODULES, type AdminModuleKey } from "./AdminContent";
 import solutionCompositionImg from "./assets/solutions/solution-composition.webp";
 import testingLabImg from "./assets/testing-lab.webp";
@@ -2140,8 +2140,8 @@ function ResourcesPage({ t, lang, openArticle }: { t: Strings; lang: LangCode; o
    in every language; only the labels localize. Editable in admin settings. */
 function businessContacts() {
   return [
-    { name: cmsSetting("contact1Name", "李经理"), wechat: cmsSetting("contact1Wechat", "song_414"), mobile: cmsSetting("contact1Mobile", "18168798052") },
-    { name: cmsSetting("contact2Name", "孙经理"), wechat: cmsSetting("contact2Wechat", "Hanghang-S"), mobile: cmsSetting("contact2Mobile", "15055355327") },
+    { name: cmsSetting("contact1Name", "李经理"), wechat: cmsSetting("contact1Wechat", "song_414"), mobile: cmsSetting("contact1Mobile", "+86 18168798052") },
+    { name: cmsSetting("contact2Name", "孙经理"), wechat: cmsSetting("contact2Wechat", "Hanghang-S"), mobile: cmsSetting("contact2Mobile", "+86 15055355327") },
   ];
 }
 function BusinessContacts({ lang }: { lang: LangCode }) {
@@ -2159,9 +2159,9 @@ function BusinessContacts({ lang }: { lang: LangCode }) {
             </span>
             <span className="ms-auto flex items-baseline gap-2">
               <span className={label}>{tr(lang, "Mobile", "手机")}</span>
-              <a href={`tel:+86${c.mobile}`}
+              <a href={cnPhoneHref(c.mobile)}
                 className="tnum py-0.5 font-bold text-[#1b4b96] hover:text-[var(--ink)]">
-                {c.mobile}
+                {formatCnPhone(c.mobile)}
               </a>
             </span>
           </li>
@@ -2228,7 +2228,7 @@ function QuoteForm({ t, lang, copy, prefill, clearPrefill }: {
                 </div>
                 <div>
                   <dt className="text-sm font-bold uppercase tracking-[0.06em] text-[var(--dim)]">{copy.phoneLabel}</dt>
-                  <dd className="tnum mt-1"><a className="font-semibold text-[var(--text)] hover:text-[#1b4b96]" href="tel:+865527158818">{cmsSetting("phone", CONTACT_PHONE)}</a></dd>
+                  <dd className="tnum mt-1"><a className="font-semibold text-[var(--text)] hover:text-[#1b4b96]" href={cnPhoneHref(cmsSetting("phone", CONTACT_PHONE))}>{formatCnPhone(cmsSetting("phone", CONTACT_PHONE))}</a></dd>
                 </div>
                 <div>
                   <dt className="text-sm font-bold uppercase tracking-[0.06em] text-[var(--dim)]">{copy.addressLabel}</dt>
@@ -2366,7 +2366,7 @@ function Footer({ t, lang, go, goAdmin, openScenario }: {
           <div className="space-y-4 text-sm">
             <p className="font-semibold text-white/85">{companyName(lang)}</p>
             <p><a href={`mailto:${cmsSetting("email", CONTACT_EMAIL)}`} className="font-semibold text-white/75 hover:text-white">{cmsSetting("email", CONTACT_EMAIL)}</a></p>
-            <p className="tnum"><a href="tel:+865527158818" className="text-white/75 hover:text-white">{cmsSetting("phone", CONTACT_PHONE)}</a></p>
+            <p className="tnum"><a href={cnPhoneHref(cmsSetting("phone", CONTACT_PHONE))} className="text-white/75 hover:text-white">{formatCnPhone(cmsSetting("phone", CONTACT_PHONE))}</a></p>
             <p className="max-w-xs leading-relaxed text-white/50">{addressLine(lang)}</p>
           </div>
         </div>

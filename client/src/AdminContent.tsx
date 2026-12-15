@@ -9,7 +9,7 @@ import {
 import { IMAGE_SLOTS, INLINE_TEXTS } from "./cms-catalog";
 import { IMAGE_PREVIEWS } from "./image-previews";
 import {
-  HOME_MODULES, cmsSourceKey, homeModuleLayout, parseCmsDoc,
+  HOME_MODULES, cmsSourceKey, formatCnPhone, homeModuleLayout, parseCmsDoc,
   type CmsCustomArea, type CmsCustomCase, type CmsCustomMarket,
   type CmsCustomModule, type CmsCustomProduct, type CmsDoc,
 } from "./cms";
@@ -338,7 +338,9 @@ export function AdminContent({ lang, module, onModuleChange }: {
   const settingField = (key: string, label: string, fallback: string) => (
     <label key={key} className="block">
       <span className="mb-1.5 block text-sm font-bold text-slate-700">{label}</span>
-      <input className={inputCls} value={doc.settings?.[key] ?? fallback}
+      <input className={inputCls} value={["phone", "contact1Mobile", "contact2Mobile"].includes(key)
+        ? formatCnPhone(doc.settings?.[key] ?? fallback)
+        : doc.settings?.[key] ?? fallback}
         aria-label={label}
         onChange={(e) => {
           const next = clone();
@@ -435,10 +437,10 @@ export function AdminContent({ lang, module, onModuleChange }: {
           {settingField("slogan", A("Footer slogan", "页脚标语"), "Driving the energy revolution, Create a Better Life.")}
           {settingField("contact1Name", A("Business contact 1 · name", "业务联系人1 · 姓名"), "李经理")}
           {settingField("contact1Wechat", A("Business contact 1 · WeChat", "业务联系人1 · 微信"), "song_414")}
-          {settingField("contact1Mobile", A("Business contact 1 · mobile", "业务联系人1 · 手机"), "18168798052")}
+          {settingField("contact1Mobile", A("Business contact 1 · mobile", "业务联系人1 · 手机"), "+86 18168798052")}
           {settingField("contact2Name", A("Business contact 2 · name", "业务联系人2 · 姓名"), "孙经理")}
           {settingField("contact2Wechat", A("Business contact 2 · WeChat", "业务联系人2 · 微信"), "Hanghang-S")}
-          {settingField("contact2Mobile", A("Business contact 2 · mobile", "业务联系人2 · 手机"), "15055355327")}
+          {settingField("contact2Mobile", A("Business contact 2 · mobile", "业务联系人2 · 手机"), "+86 15055355327")}
         </div>
       )}
 

@@ -133,6 +133,25 @@ export function cmsSetting(key: string, fallback: string): string {
   return typeof value === "string" && value.trim().length > 0 ? value : fallback;
 }
 
+/** Display form for a China phone/mobile number: always carries the +86
+ *  country code ("+86 18168798052", "+86 552-7158818"), whether the stored
+ *  admin value was saved bare, with a trunk 0, or already prefixed. */
+export function formatCnPhone(value: string): string {
+  const v = value.trim();
+  if (!v) return v;
+  if (v.startsWith("+")) return v.replace(/^\+86(?=\d)/, "+86 ");
+  const rest = v.replace(/^86(?=1[3-9]\d{9}$)/, "").replace(/^0/, "");
+  return `+86 ${rest}`;
+}
+
+/** tel: href matching formatCnPhone, derived from the same stored value. */
+export function cnPhoneHref(value: string): string {
+  let digits = value.replace(/\D/g, "");
+  if (digits.startsWith("86") && digits.length > 11) digits = digits.slice(2);
+  digits = digits.replace(/^0/, "");
+  return `tel:+86${digits}`;
+}
+
 /** Asset file stem from a bundled URL: ".../vehicle-pack-a1b2c3d4.jpg" ->
  *  "vehicle-pack". Data/remote URLs pass through untouched. */
 export function imageSlot(src: string): string {
