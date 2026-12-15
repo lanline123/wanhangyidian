@@ -474,3 +474,17 @@ main > section.page-head:first-child::after { display: none; }
 @media (min-width: 640px) { .process-photo { height: 200px; } }
 @media (min-width: 1024px) { .process-photo { height: 180px; } }
 @media (min-width: 1280px) { .process-photo { height: 220px; } }
+
+/* Local-empowerment page: same elevated card treatment as Solutions. */
+.page-empowerment > section { scroll-margin-top: 6rem; }
+.page-empowerment .empowerment-card {
+  box-shadow: var(--shadow-soft);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.page-empowerment .empowerment-card:hover {
+  transform: translateY(-4px); border-color: rgba(36, 86, 166, .25);
+  box-shadow: var(--shadow-hover);
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-empowerment * { transition-duration: .01ms !important; }
+}

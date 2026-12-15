@@ -53,6 +53,8 @@ import headerProductsImg from "./assets/headers/header-products-new.jpg";
 import headerSolutionsImg from "./assets/headers/header-solutions-new.jpg";
 import headerManufacturingImg from "./assets/headers/header-manufacturing-new.jpg";
 import headerCasesImg from "./assets/headers/header-cases-new.jpg";
+import headerEmpowermentImg from "./assets/headers/header-empowerment.jpg";
+import empowermentLocalImg from "./assets/home/empowerment-local.jpg";
 import cellsCloseupImg from "./assets/cells-closeup.jpg";
 import factoryFloorImg from "./assets/factory.jpg";
 import rdTestLabImg from "./assets/rd-test-equipment.jpg";
@@ -61,10 +63,10 @@ const FIELDS = actionFields<typeof Actions>();
 
 type Article = ApiResponse<typeof api, "listArticles">["articles"][number];
 type Inquiry = ApiResponse<typeof api, "listInquiries">["inquiries"][number];
-type Page = "home" | "about" | "products" | "solutions" | "manufacturing" | "cases" | "resources" | "contact";
+type Page = "home" | "about" | "products" | "solutions" | "manufacturing" | "empowerment" | "cases" | "resources" | "contact";
 type View = { kind: Page } | { kind: "product"; id: string } | { kind: "article"; id: number } | { kind: "admin" };
 
-const PAGE_ROUTES: Page[] = ["home", "about", "products", "solutions", "manufacturing", "cases", "resources", "contact"];
+const PAGE_ROUTES: Page[] = ["home", "about", "products", "solutions", "manufacturing", "empowerment", "cases", "resources", "contact"];
 
 /* Standalone deployment serves this same bundle from the site's own server
    (standalone/server.ts), which injects this marker into index.html. There
@@ -283,7 +285,8 @@ function Header({ t, lang, setLang, page, go }: {
   }, []);
   const nav: [string, Page][] = [
     [t.about, "about"], [t.products, "products"], [t.solutions, "solutions"],
-    [t.manufacturing, "manufacturing"], [t.cases, "cases"], [t.resources, "resources"], [t.contact, "contact"],
+    [t.manufacturing, "manufacturing"], [tr(lang, "Local Empowerment", "本地赋能"), "empowerment"],
+    [t.cases, "cases"], [t.resources, "resources"], [t.contact, "contact"],
   ];
   const goPage = (p: Page) => { setMenuOpen(false); go(p); };
   return (
@@ -292,7 +295,7 @@ function Header({ t, lang, setLang, page, go }: {
         <button type="button" onClick={() => goPage("home")} aria-label={`${BRAND} ${BRAND_CN} — ${t.home}`} className="shrink-0">
           <img src={logoImg} alt="" aria-hidden="true" className="h-10 w-auto sm:h-11" />
         </button>
-        <nav className="ms-6 hidden flex-1 items-center gap-5 xl:flex" aria-label={tr(lang, "Primary", "主导航")}>
+        <nav className="ms-4 hidden flex-1 items-center gap-4 xl:flex" aria-label={tr(lang, "Primary", "主导航")}>
           {nav.map(([label, p]) => (
             <button key={p} type="button" onClick={() => goPage(p)} aria-current={page === p ? "page" : undefined}
               className={`relative py-1 text-sm font-semibold transition hover:text-[#1b4b96] ${page === p ? "text-[#1b4b96]" : "text-[var(--text)]/80"}`}>
@@ -633,6 +636,23 @@ function HomePage({ t, lang, copy, go, openProduct }: { t: Strings; lang: LangCo
               );
             })}
           </div>
+          {/* Local-empowerment program module: a wide card closing the
+              Main Products section, opening the empowerment page. */}
+          <Reveal>
+            <button type="button" onClick={() => go("empowerment")} aria-label={copy.empowerment.homeCardTitle}
+              className="home-image-card group mt-12 grid w-full text-start md:grid-cols-2">
+              <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
+                <img src={empowermentLocalImg} loading="lazy"
+                  alt={tr(lang, "Local battery factory with solar panels, e-scooters, a battery-swap station and storage cabinets", "本地电池工厂：光伏、电动车、换电站与储能柜")}
+                  className="aspect-[16/10] h-full w-full object-cover object-[62%_50%] transition duration-700 group-hover:scale-[1.03] md:aspect-auto md:min-h-[300px]" />
+              </span>
+              <span className="block pt-5 md:self-center md:py-8">
+                <span className="block font-display text-xl font-bold tracking-tight text-[var(--ink)] transition group-hover:text-[#1b4b96] sm:text-2xl">{copy.empowerment.homeCardTitle}</span>
+                <span className="mt-2 block font-display text-base font-bold text-[#1b4b96]">{copy.empowerment.homeCardLine}</span>
+                <span className="mt-2 block max-w-md text-sm leading-6 text-[var(--dim)]">{copy.empowerment.homeCardText}</span>
+              </span>
+            </button>
+          </Reveal>
         </div>
       </section>
 
@@ -1362,6 +1382,216 @@ function ManufacturingPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy
   );
 }
 
+/* ---------- local empowerment: turnkey PACK factory + own local brand.
+   Customer-facing distillation of the program document — positioning,
+   partners & markets, advantages, cooperation models & line tiers,
+   delivery milestones, partnership roadmap, safeguards and channels. ---------- */
+function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; copy: PageCopy; go: (p: Page) => void }) {
+  const e = copy.empowerment;
+  const card = "empowerment-card flex h-full flex-col rounded-[14px] border border-[var(--border)] bg-white p-6 sm:p-7";
+  return (
+    <main className="page-empowerment">
+      <PageHead title={e.title} sub={e.sub}
+        image={{ src: headerEmpowermentImg, focal: "object-[72%_50%]",
+          alt: tr(lang, "Robotic arms laser-welding battery modules while engineers supervise the PACK line", "机械臂激光焊接电池模组，工程师在 PACK 产线旁监督") }} />
+
+      {/* positioning: lead + three commitments beside the local-factory scene */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+          <Reveal>
+            <SectionHead title={e.positioningTitle} />
+            <p className="mt-5 text-[17px] leading-[1.85] text-[var(--dim)]">{e.positioningLead}</p>
+            <div className="mt-9 space-y-7">
+              {e.positioningPoints.map((point) => (
+                <div key={point.title}>
+                  <h3 className="font-display text-lg font-bold tracking-tight">{point.title}</h3>
+                  <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[var(--dim)]">{point.text}</p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+          <Reveal delay={80}>
+            <div className="overflow-hidden rounded-[14px]">
+              <img src={empowermentLocalImg} loading="lazy"
+                alt={tr(lang, "Local battery factory with solar panels, e-scooters, a battery-swap station and storage cabinets", "本地电池工厂：光伏、电动车、换电站与储能柜")}
+                className="aspect-[4/3] w-full object-cover object-[62%_50%] lg:aspect-[5/4]" />
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* who it is for + priority markets */}
+      <section className="bg-white py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHead title={e.partnersTitle} />
+          <Reveal delay={40}>
+            <p className="mt-4 max-w-3xl text-[17px] leading-[1.8] text-[var(--dim)]">{e.partnersLead}</p>
+          </Reveal>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {e.partners.map((partner, i) => (
+              <Reveal key={partner.title} delay={i * 70} className="h-full">
+                <article className={card}>
+                  <h3 className="font-display text-xl font-bold leading-snug">{partner.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">{partner.text}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal delay={60}>
+            <div className="mt-12 grid gap-8 rounded-[14px] bg-[var(--ink)] p-7 text-white sm:p-9 lg:grid-cols-[1.1fr_1fr_1fr] lg:gap-10">
+              <div>
+                <h3 className="font-display text-xl font-bold tracking-tight">{e.marketsTitle}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-white/70">{e.marketsText}</p>
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#7fd4e3]">{e.marketsPrimaryLabel}</p>
+                <p className="font-display mt-3 text-lg font-bold leading-relaxed">{e.marketsPrimary}</p>
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#7fd4e3]">{e.marketsSecondaryLabel}</p>
+                <p className="font-display mt-3 text-lg font-bold leading-relaxed">{e.marketsSecondary}</p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* core advantages */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+        <SectionHead title={e.advantagesTitle} />
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {e.advantages.map((item, i) => (
+            <Reveal key={item.title} delay={(i % 3) * 70} className="h-full">
+              <article className={card}>
+                <span className="h-1.5 w-8 rounded-full bg-[var(--volt)]" aria-hidden="true" />
+                <h3 className="font-display mt-4 text-xl font-bold leading-snug">{item.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">{item.text}</p>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* cooperation models + line tiers */}
+      <section className="bg-[var(--ink)] py-14 text-white sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHead dark title={e.modelsTitle} />
+          <Reveal delay={40}>
+            <p className="mt-4 max-w-3xl text-[17px] leading-[1.8] text-white/70">{e.modelsLead}</p>
+          </Reveal>
+          <div className="mt-10 grid gap-x-10 gap-y-9 md:grid-cols-2 xl:grid-cols-3">
+            {e.models.map((model, i) => (
+              <Reveal key={model.title} delay={(i % 3) * 70}>
+                <div className="home-process-step h-full rounded-md bg-white/[0.05] p-6">
+                  <h3 className="font-display text-lg font-bold tracking-tight">{model.title}</h3>
+                  <p className="mt-2.5 text-sm leading-6 text-white/65">{model.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <h3 className="font-display mt-14 text-2xl font-bold tracking-tight">{e.tiersTitle}</h3>
+          <div className="mt-7 grid gap-6 md:grid-cols-3">
+            {e.tiers.map((tier, i) => (
+              <Reveal key={tier.title} delay={i * 70} className="h-full">
+                <article className="h-full rounded-[14px] bg-white p-6 text-[var(--ink)] sm:p-7">
+                  <h4 className="font-display text-lg font-bold leading-snug">{tier.title}</h4>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--dim)]">{tier.text}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* delivery milestones */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+        <SectionHead title={e.milestonesTitle} />
+        <ol className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          {e.milestones.map((stage, i) => (
+            <Reveal key={stage.title} delay={i * 70} className="h-full">
+              <li className={card}>
+                <h3 className="font-display text-lg font-bold leading-snug">{stage.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">{stage.text}</p>
+              </li>
+            </Reveal>
+          ))}
+        </ol>
+      </section>
+
+      {/* partnership roadmap */}
+      <section className="bg-white py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHead title={e.roadmapTitle} />
+          <div className="mt-10 grid gap-x-10 gap-y-10 md:grid-cols-3">
+            {e.roadmap.map((phase, i) => (
+              <Reveal key={phase.title} delay={i * 70}>
+                <div>
+                  <span className="block h-1.5 w-8 rounded-full bg-[var(--volt)]" aria-hidden="true" />
+                  <h3 className="font-display mt-4 text-xl font-bold leading-snug">{phase.title}</h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--dim)]">{phase.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* safeguards */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+        <SectionHead title={e.safeguardsTitle} />
+        <Reveal delay={40}>
+          <p className="mt-4 max-w-3xl text-[17px] leading-[1.8] text-[var(--dim)]">{e.safeguardsLead}</p>
+        </Reveal>
+        <div className="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
+          {e.safeguards.map((item, i) => (
+            <Reveal key={item.title} delay={(i % 3) * 60}>
+              <div>
+                <h3 className="font-display text-lg font-bold tracking-tight">{item.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">{item.text}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* channels to meet us */}
+      <section className="bg-white py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+            <Reveal>
+              <SectionHead title={e.connectTitle} />
+              <p className="mt-5 max-w-xl text-[17px] leading-[1.85] text-[var(--dim)]">{e.connectText}</p>
+            </Reveal>
+            <Reveal delay={80}>
+              <ul className="grid gap-x-10 sm:grid-cols-2">
+                {e.connectItems.map((item) => (
+                  <li key={item} className="flex items-baseline gap-3 border-b border-[var(--border)] py-4 text-[15px] font-semibold">
+                    <span className="h-1.5 w-1.5 shrink-0 translate-y-[-2px] rounded-full bg-[var(--volt)]" aria-hidden="true" />{item}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* quote CTA: light band above the dark footer, like Home/About */}
+      <section className="bg-[#e8eef6] py-14 text-[var(--ink)] sm:py-16">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-10 gap-y-7 px-4 sm:px-6">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[32px]">{e.ctaTitle}</h2>
+            <p className="mt-3 text-base leading-relaxed text-[#3d4f6b]">{e.ctaText}</p>
+          </div>
+          <button type="button" onClick={() => go("contact")}
+            className="inline-flex shrink-0 items-center gap-2 rounded-[6px] bg-[var(--ink)] px-8 py-4 text-base font-bold text-white transition hover:bg-[#1b4b96]">
+            {t.getQuote}
+          </button>
+        </div>
+      </section>
+    </main>
+  );
+}
+
 /* ---------- cases: every project with its site photo from the profile;
    partner / group projects keep their label above the title ---------- */
 function CasesPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCopy }) {
@@ -1645,7 +1875,8 @@ function Footer({ t, lang, go, goAdmin }: {
           </div>
           <nav aria-label={tr(lang, "Footer", "页脚导航")} className="space-y-2.5 text-sm font-semibold">
             {([[t.home, "home"], [t.about, "about"], [t.products, "products"], [t.solutions, "solutions"],
-               [t.manufacturing, "manufacturing"], [t.cases, "cases"], [t.resources, "resources"], [t.contact, "contact"]] as [string, Page][]).map(([label, p]) => (
+               [t.manufacturing, "manufacturing"], [tr(lang, "Local Empowerment", "本地赋能"), "empowerment"],
+               [t.cases, "cases"], [t.resources, "resources"], [t.contact, "contact"]] as [string, Page][]).map(([label, p]) => (
               <p key={p}><button type="button" onClick={() => go(p)} className="text-white/75 transition hover:text-white">{label}</button></p>
             ))}
           </nav>
@@ -2197,7 +2428,8 @@ export function App() {
     : view.kind;
   const pageLabel: Record<Page, string> = {
     home: t.home, about: t.about, products: t.products, solutions: t.solutions,
-    manufacturing: t.manufacturing, cases: t.cases, resources: t.resources, contact: t.contact,
+    manufacturing: t.manufacturing, empowerment: copy.empowerment.navLabel,
+    cases: t.cases, resources: t.resources, contact: t.contact,
   };
   useEffect(() => {
     if (view.kind === "article") return; // ArticleView syncs its own title/meta
@@ -2213,6 +2445,7 @@ export function App() {
       products: tr(lang, "Explore custom lithium battery packs, energy storage cabinets and battery solutions from Universal Aerial Power.", "浏览万航益电定制锂电池 PACK、储能柜与电池解决方案。"),
       solutions: tr(lang, "Discover battery and energy storage solutions for commercial and industrial storage, solar charging, vehicle and off-grid applications.", "了解面向工商业储能、光储充、车辆与离网应用的电池与储能解决方案。"),
       manufacturing: tr(lang, "Explore Universal Aerial Power manufacturing processes, testing capabilities, quality control and battery production facilities.", "了解万航益电制造工艺、测试能力、质量控制与电池生产设施。"),
+      empowerment: tr(lang, "Build your own local lithium battery brand: turnkey PACK factory EPC, localized R&D and supply-chain support from Universal Aerial Power.", "打造本土锂电品牌：万航益电提供产线 EPC 交付、本地化研发与供应链支持，赋能当地企业自建工厂。"),
       cases: tr(lang, "Review energy storage and battery application projects delivered by Universal Aerial Power.", "查看万航益电已交付的储能与电池应用项目。"),
       resources: tr(lang, "Read company news and technical insights from Universal Aerial Power.", "阅读万航益电公司新闻与技术动态。"),
       contact: tr(lang, "Contact Universal Aerial Power for custom battery pack engineering, energy storage solutions and project quotations.", "联系万航益电，获取定制电池 PACK 工程、储能方案与项目报价。"),
@@ -2253,6 +2486,8 @@ export function App() {
         <SolutionsPage t={t} lang={lang} copy={copy} />
       ) : view.kind === "manufacturing" ? (
         <ManufacturingPage t={t} lang={lang} copy={copy} />
+      ) : view.kind === "empowerment" ? (
+        <EmpowermentPage t={t} lang={lang} copy={copy} go={go} />
       ) : view.kind === "cases" ? (
         <CasesPage t={t} lang={lang} copy={copy} />
       ) : view.kind === "resources" ? (

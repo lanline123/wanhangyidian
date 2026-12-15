@@ -616,6 +616,47 @@ export interface PageCopy {
   faq: { q: string; a: string }[];
   relatedTitle: string;
   featuresTitle: string;
+  /* Local-empowerment program (turnkey PACK factory + own local brand),
+     distilled from the program document into customer-facing copy. */
+  empowerment: {
+    navLabel: string;
+    title: string;
+    sub: string;
+    homeCardTitle: string;
+    homeCardLine: string;
+    homeCardText: string;
+    positioningTitle: string;
+    positioningLead: string;
+    positioningPoints: { title: string; text: string }[];
+    partnersTitle: string;
+    partnersLead: string;
+    partners: { title: string; text: string }[];
+    marketsTitle: string;
+    marketsText: string;
+    marketsPrimaryLabel: string;
+    marketsPrimary: string;
+    marketsSecondaryLabel: string;
+    marketsSecondary: string;
+    advantagesTitle: string;
+    advantages: { title: string; text: string }[];
+    modelsTitle: string;
+    modelsLead: string;
+    models: { title: string; text: string }[];
+    tiersTitle: string;
+    tiers: { title: string; text: string }[];
+    milestonesTitle: string;
+    milestones: { title: string; text: string }[];
+    roadmapTitle: string;
+    roadmap: { title: string; text: string }[];
+    safeguardsTitle: string;
+    safeguardsLead: string;
+    safeguards: { title: string; text: string }[];
+    connectTitle: string;
+    connectText: string;
+    connectItems: string[];
+    ctaTitle: string;
+    ctaText: string;
+  };
 }
 
 export const COPY: Record<"en" | "zh", PageCopy> = {
@@ -784,6 +825,92 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
     ],
     relatedTitle: "More in this category",
     featuresTitle: "Product features",
+    empowerment: {
+      navLabel: "Local Empowerment",
+      title: "Build Your Own Local Lithium Battery Brand",
+      sub: "Turnkey PACK factory, localized R&D and supply-chain support for overseas partners",
+      homeCardTitle: "Local Empowerment: Build Your Own Battery Brand",
+      homeCardLine: "Turnkey PACK line · Localized R&D · Supply-chain service",
+      homeCardText: "We help overseas partners set up their own PACK factory and launch a local lithium battery brand — your brand, your market, our engineering behind it.",
+      positioningTitle: "Your factory, your brand — our engineering behind it",
+      positioningLead: "We transfer a complete industrialization capability for small-power lithium batteries, portable storage and residential storage PACKs, so local partners can build their own factory and their own brand. We act as your dedicated technology institute and supply-chain hub: we do not sell our own terminal brand in your market, and we do not compete with you locally.",
+      positioningPoints: [
+        { title: "From line delivery to brand growth", text: "Production-line EPC is the entry point, localized product R&D is the core, and ongoing supply-chain service carries the partnership from factory build to mass production and brand growth." },
+        { title: "Products made for local conditions", text: "BMS strategy, thermal design, enclosure protection and electrical architecture are developed around your climate, roads, grid, inverter protocols and regulations — not imported as a generic design." },
+        { title: "A long-term technology partnership", text: "Remote support, on-site engineers at key stages, firmware iteration and new-model development continue after the line is accepted." },
+      ],
+      partnersTitle: "Who this is for",
+      partnersLead: "Partners who already know their market — and want to manufacture locally instead of importing finished batteries. Smaller distributors can start with a semi-automatic line and scale with demand.",
+      partners: [
+        { title: "E-mobility operators & battery-swap platforms", text: "Two- and three-wheeler operators, fleets and swap networks that want to produce batteries for their own system and distribute beyond it, without import tariffs, long lead times and slow after-sales." },
+        { title: "Solar integrators & storage distributors", text: "PV integrators, off-grid EPCs and storage traders building a local PACK plant and their own residential or portable storage brand, supported by local-manufacturing policies and tender requirements." },
+        { title: "Energy project companies & local groups", text: "Companies delivering rural electrification, public-energy and government projects where local manufacturing capacity is part of the bid." },
+      ],
+      marketsTitle: "Priority markets",
+      marketsText: "We focus first where local manufacturing answers an urgent need — high import dependence, demanding operating conditions and policies that reward local production. Partners in other markets are welcome to talk to us.",
+      marketsPrimaryLabel: "Priority markets",
+      marketsPrimary: "Tanzania · Zambia · Ghana · Nigeria · Kenya · Bangladesh",
+      marketsSecondaryLabel: "High tariff-barrier markets",
+      marketsSecondary: "Indonesia · Vietnam · Mexico",
+      advantagesTitle: "Why partners build with us",
+      advantages: [
+        { title: "A PACK manufacturer, not just a designer", text: "We run our own PACK production, so every line design is proven in mass production — with SOPs, yield control and failure-analysis systems that deliver a factory producing good packs, not just a set of equipment." },
+        { title: "Localized R&D as the core advantage", text: "Heat, humidity, dust, rough roads, grid fluctuation, local inverter protocols, voltage systems and certification rules are designed in from the start, with UN38.3 and IEC 62619 documentation support." },
+        { title: "One supply-chain hub", text: "Cells, BMS, structures, connectors, tooling and test equipment are integrated and quality-controlled through one channel — full SKD kits, or a gradual shift to local secondary supply to raise local content. No forced exclusive purchasing." },
+        { title: "The brand is entirely yours", text: "Trademarks, product appearance, nameplates, apps and back-end systems carry your logo. Local-manufacturer status also helps with government projects, financing, channel trust and tariff benefits." },
+        { title: "Delivery scaled to your budget", text: "Start light with a semi-automatic line, or go straight to automated module + PACK production with MES — capacity grows in stages with your market." },
+        { title: "Support across the whole life cycle", text: "Research and planning, product definition, line integration, installation, ramp-up, tiered training for operators, QC, process and BMS service staff, then ongoing production and upgrade support." },
+      ],
+      modelsTitle: "Cooperation models",
+      modelsLead: "Each model can be taken on its own or combined into one package, so you only buy what your project needs.",
+      models: [
+        { title: "Turnkey production-line EPC", text: "Site survey, plant layout, line design, equipment integration, tooling, test systems, drawings, shipping, on-site installation and commissioning, trial-production support and basic training — with clear deliverables and acceptance criteria at every milestone." },
+        { title: "Localized product R&D package", text: "Cell selection, BMS hardware and software, structural design, thermal simulation, reliability testing, prototypes and certification documentation, per model or under an annual R&D framework." },
+        { title: "Supply-chain consolidation service", text: "SKD kit sourcing, incoming inspection and consolidated logistics with a transparent BOM — and the freedom to qualify your own suppliers over time." },
+        { title: "Annual technical advisory", text: "A subscription after mass production: remote support, BMS firmware upgrades, failure analysis, new-model reviews, line upgrades and certification updates, with on-site service on request." },
+        { title: "Strategic partnership options", text: "For flagship partners with strong local channels, deeper arrangements — including technology-based equity participation — can be discussed case by case." },
+      ],
+      tiersTitle: "Line options for every stage",
+      tiers: [
+        { title: "Entry semi-automatic line", text: "500–2,000 packs per month. Low investment to validate your market with standardized residential-storage and two-wheeler batteries." },
+        { title: "Standard semi-automatic PACK line", text: "Ultrasonic / laser welding, insulation and voltage-resistance testing and EOL comprehensive testing for mainstream residential-storage and two-wheeler production." },
+        { title: "Advanced automated line + MES", text: "Automated module + PACK production with MES traceability for large-scale battery-swap and storage orders." },
+      ],
+      milestonesTitle: "From first survey to mass production",
+      milestones: [
+        { title: "Stage 1 · Weeks 1–4 — Survey & plan", text: "Market, climate, grid, regulations, certification, tariffs, plant and power conditions, competitors, target capacity and budget. You receive a feasibility brief, plant layout, line proposal, investment estimate, product definition and first samples." },
+        { title: "Stage 2 · Weeks 4–16 — Product & line build", text: "BMS and structural development, prototype reliability testing, certification groundwork, equipment build, tooling, SOP and QC documentation and training materials — accepted against signed drawings and test reports." },
+        { title: "Stage 3 · Weeks 2–8 on site — Installation & ramp-up", text: "Equipment installation, utility connection, joint commissioning, pilot production, yield issue closure and role-based training, until agreed capacity and yield are reached consistently." },
+        { title: "Stage 4 · Ongoing — Mass production & brand growth", text: "Local QC lab support, new-model iteration, local testing-body liaison, and support for market promotion and government project applications, with regular technical reporting." },
+      ],
+      roadmapTitle: "How the partnership grows",
+      roadmap: [
+        { title: "First 18 months — Prove the model", text: "Benchmark factories in priority markets, focused on residential storage and two-wheeler swap batteries, backed by standardized line modules, BMS platforms and local-condition databases." },
+        { title: "Months 18–36 — Regional replication", text: "Proven models extend to neighbouring markets with regional service points, resident engineers, deeper local supply and optional battery-testing lab and PV-storage integration." },
+        { title: "Years 3–5 — A local empowerment platform", text: "A reusable localization system for emerging markets, extending over time to second-life and recycling lines and joint work on local industry standards — while we remain a technology and supply-chain partner, never a competing terminal brand." },
+      ],
+      safeguardsTitle: "Safeguards built into every project",
+      safeguardsLead: "Local manufacturing is a long-term investment. The project is structured so risks are surfaced early and capacity only grows with proven demand.",
+      safeguards: [
+        { title: "Market first, capacity in stages", text: "Channel and demand are assessed up front, and expansion follows staged capacity targets rather than one oversized line." },
+        { title: "Samples before shipment", text: "Prototypes must pass reliability testing before major line equipment ships, with capacity and yield acceptance criteria agreed in advance." },
+        { title: "Certification planned from day one", text: "Local mandatory certifications, timelines and estimated costs are mapped during the survey, with full design and test documentation support through the process." },
+        { title: "Policy flexibility", text: "Equipment tariffs, cell access, local-content rules and foreign-exchange conditions are checked early, and the supply structure can adjust as policies change." },
+        { title: "Clear brand and IP ownership", text: "Your brand, trademarks and channels are yours. Technology is licensed for your own factory and brand, with confidentiality and scope defined in the agreement." },
+        { title: "Milestone-based delivery", text: "Every stage has defined deliverables and acceptance standards, so progress, quality and responsibilities stay transparent for both sides." },
+      ],
+      connectTitle: "Meet us, or start with a conversation",
+      connectText: "We introduce the program at solar, storage and e-mobility exhibitions across East and West Africa and South Asia, through chambers of commerce and industry associations, and in technical content showing real factory builds, battery testing and line training. Referrals from existing partners are welcome.",
+      connectItems: [
+        "Exhibitions in East & West Africa and South Asia",
+        "Connect with us on LinkedIn",
+        "Chambers of commerce & industry associations",
+        "Factory-build and testing videos on YouTube & TikTok",
+        "Partner referrals",
+      ],
+      ctaTitle: "Planning a local battery factory?",
+      ctaText: "Tell us your country, target products, expected capacity and channel strengths. Our engineers will reply with a first assessment and a cooperation proposal.",
+    },
   },
   zh: {
     valuesLine: "专注 · 品质 · 诚信",
@@ -948,6 +1075,92 @@ export const COPY: Record<"en" | "zh", PageCopy> = {
     ],
     relatedTitle: "同类产品",
     featuresTitle: "产品特点",
+    empowerment: {
+      navLabel: "本地赋能",
+      title: "赋能当地企业，打造本土锂电品牌",
+      sub: "为海外合作伙伴交付整套 PACK 工厂、本地化研发与供应链支持",
+      homeCardTitle: "本地赋能：打造本土锂电品牌",
+      homeCardLine: "产线 EPC 交付 · 本地化研发 · 供应链服务",
+      homeCardText: "帮助海外合作伙伴自建 PACK 工厂、打造自有锂电池品牌——品牌归您、市场归您，我们做您背后的工程与供应链伙伴。",
+      positioningTitle: "您的工厂、您的品牌，我们做背后的工程伙伴",
+      positioningLead: "我们输出整套小动力锂电、便携储能与户储 PACK 产业化能力，赋能海外本土合作伙伴自建工厂、打造自有锂电池品牌。我们是客户专属的技术总院与供应链中台：不做终端自有品牌，不与客户在本地市场竞争。",
+      positioningPoints: [
+        { title: "从建厂到品牌成长", text: "以产线 EPC 交付为入口、本地化产品研发为核心、供应链持续服务为长期纽带，陪伴客户从建厂、量产到品牌成长。" },
+        { title: "为本地工况而设计", text: "BMS 策略、热管理、壳体防护与电气方案，围绕当地气候、道路、电网、逆变器协议与法规认证开发，而不是把通用设计直接搬过来。" },
+        { title: "长期技术陪伴", text: "远程支持、关键阶段现场工程师、固件迭代与新品开发，在产线验收之后持续进行。" },
+      ],
+      partnersTitle: "适合哪些合作伙伴",
+      partnersLead: "已经熟悉本地市场、希望从进口成品电池转向本地制造的伙伴。中小经销商可先从半自动产线起步，随销量扩产。",
+      partners: [
+        { title: "电动车运营商与换电平台", text: "两轮/三轮电动车运营商、车队与换电网络：自产电池配套自身换电体系并对外分销，摆脱进口关税、长货期与售后滞后。" },
+        { title: "光伏集成商与储能经销商", text: "光伏集成商、离网储能 EPC 与储能贸易商：自建 PACK 厂打造自有户储/便携储能品牌，顺应本地制造扶持政策与招投标本地化要求。" },
+        { title: "能源项目公司与本土集团", text: "承接乡村电气化、公益能源与政府招标项目的企业——本地制造产能正是投标文件的一部分。" },
+      ],
+      marketsTitle: "重点市场",
+      marketsText: "我们优先进入本地制造需求最迫切的市场：进口依赖高、使用工况严苛、政策鼓励本地生产。其他市场的伙伴同样欢迎与我们联系。",
+      marketsPrimaryLabel: "第一层级（刚需）",
+      marketsPrimary: "坦桑尼亚 · 赞比亚 · 加纳 · 尼日利亚 · 肯尼亚 · 孟加拉国",
+      marketsSecondaryLabel: "第二层级（关税壁垒高）",
+      marketsSecondary: "印尼 · 越南 · 墨西哥",
+      advantagesTitle: "为什么与我们一起建厂",
+      advantages: [
+        { title: "我们本身就是 PACK 生产企业", text: "不是纯设计或装备公司：产线方案全部经过自有工厂量产验证，配套可落地的 SOP、良率管控与失效分析体系，交付一条能稳定出良品的工厂，而不是一堆设备。" },
+        { title: "本地化定制研发是核心壁垒", text: "高温高湿、沙尘、道路颠簸、电网波动、当地逆变器协议、电压制式与法规认证，从设计之初就纳入方案，并配套 UN38.3、IEC 62619 等认证资料支持。" },
+        { title: "一站式供应链中台", text: "电芯、BMS、结构件、连接器、工装辅料与检测设备统一整合、统一质控：可全套 SKD 散件集采交付，也可逐步培育本地二级配套提升本地含量。不强制绑定独家采购。" },
+        { title: "品牌完全归客户", text: "商标、产品外观、铭牌、APP 与后台系统均可定制客户自有 LOGO。拿到本地制造商身份，更容易获得政府项目、银行融资与渠道信任，并享受本地制造关税红利。" },
+        { title: "投入可轻可重", text: "可从半自动线轻量起步，也可直接上全自动模组 + PACK 线与 MES 系统，产能随市场分阶段成长。" },
+        { title: "全周期陪伴式服务", text: "前期调研规划、产品定义与样品开发、产线设计集成、发运安装调试、试产爬坡与良率优化、分层人员培训（操作工、质检、工艺、BMS 维修），以及量产后的持续支持与技改扩容。" },
+      ],
+      modelsTitle: "合作模式",
+      modelsLead: "所有模式可以单独采购，也可以打包组合，客户按需选择，降低决策压力。",
+      models: [
+        { title: "产线 EPC 总包服务", text: "现场调研、厂房布局规划、产线方案设计、设备选型集成、工装治具、测试系统、图纸、发运、现场安装调试、试产陪跑与基础培训；每个节点都有明确交付物与验收标准。" },
+        { title: "产品研发定制服务包", text: "电芯选型、BMS 软硬件开发、结构设计、热仿真、可靠性测试、样品制作与认证资料支持；可按单个型号项目合作，也可签订年度研发框架协议。" },
+        { title: "供应链集采服务", text: "SKD 散件代采、来料检验与集货物流，BOM 清单透明；客户后期可自主验证引入其他供应商，不强制锁死采购。" },
+        { title: "年度技术顾问服务", text: "量产后的订阅制服务：远程技术支持、BMS 固件升级、故障分析、新品方案评审、产线技改方案与认证更新支持，现场服务按需预约。" },
+        { title: "战略合作选项", text: "面向渠道实力强的标杆伙伴，可个案探讨更深度的合作安排，包括以技术与产线服务作价的技术入股。" },
+      ],
+      tiersTitle: "适配不同阶段的产线方案",
+      tiers: [
+        { title: "入门半自动线", text: "月产 500–2,000 套，投入低，快速跑通市场，优先做标准化户储与两轮电池。" },
+        { title: "标准半自动化 PACK 线", text: "超声/激光焊接、绝缘耐压与 EOL 综合测试，面向户储、两轮主力量产。" },
+        { title: "高阶全自动线 + MES", text: "全自动模组 + PACK 线与 MES 追溯系统，面向规模化换电与大型储能订单。" },
+      ],
+      milestonesTitle: "从调研到量产的落地路径",
+      milestones: [
+        { title: "阶段 1 · 1–4 周 — 前期调研与方案锁定", text: "本地市场、气候、电网、法规、认证、关税、厂房电力、竞品、目标产能与预算调研；输出项目可研简报、厂房平面布局图、产线方案、投资测算表、产品规格定义书与首版样品。" },
+        { title: "阶段 2 · 4–16 周 — 产品开发与产线筹备", text: "BMS 开发、结构设计、样品可靠性测试、认证摸底、设备生产、工装治具制作、SOP/质检文件与培训手册编制；以样品测试通过与图纸签批为验收。" },
+        { title: "阶段 3 · 现场 2–8 周 — 安装调试与试产爬坡", text: "设备就位、管线对接、联调、小批量试产、良率问题闭环与分岗位培训；以连续稳定达成约定产能与良率指标为终验收。" },
+        { title: "阶段 4 · 长期 — 量产赋能与品牌孵化", text: "协助搭建本地质检实验室、持续新品迭代、对接当地检测机构，支持市场推广与政府项目申报，并提供技术月报。" },
+      ],
+      roadmapTitle: "合作如何一步步成长",
+      roadmap: [
+        { title: "0–18 个月 — 跑通样板", text: "在重点市场落地标杆工厂，聚焦户储与两轮换电两大刚需赛道，沉淀标准化产线模块库、BMS 平台库与各地工况数据库。" },
+        { title: "18–36 个月 — 区域复制", text: "向同区域邻国复制成熟模式，设立区域技术服务站点与常驻工程师，深化本地配套，并可配套电池检测实验室与光储一体化方案。" },
+        { title: "3–5 年 — 本土赋能生态平台", text: "形成可快速复用的 PACK 本土化赋能体系，逐步延伸到梯次利用与回收产线，并与本土伙伴共同参与当地行业规范建设；我们始终定位技术与供应链服务商，不进入终端品牌赛道。" },
+      ],
+      safeguardsTitle: "每个项目内置的风险管控",
+      safeguardsLead: "本地建厂是长期投入。项目结构让风险在前期就被识别，产能只随已验证的需求成长。",
+      safeguards: [
+        { title: "市场先行、分阶段扩产", text: "前期重点核查渠道与需求，合同约定分阶段产能目标，不一次性上超大产能。" },
+        { title: "样品先行验证", text: "样品未通过可靠性测试，不启动产线大批量发货；良率与产能验收指标提前约定。" },
+        { title: "认证从第一天规划", text: "前期调研列明当地强制认证清单、周期与预估费用，全程提供设计与测试资料支持。" },
+        { title: "政策弹性预留", text: "前期核查设备进口关税、电芯准入、本地含量与外汇管制，方案预留弹性，政策变动时可快速调整供应链结构。" },
+        { title: "品牌与知识产权清晰", text: "品牌、商标与市场渠道全部归客户；技术授权限于客户自身工厂生产自有品牌产品，保密与范围在协议中明确。" },
+        { title: "里程碑式交付", text: "每个阶段都有明确交付物与验收标准，进度、质量与责任对双方都透明。" },
+      ],
+      connectTitle: "在哪里遇见我们，或直接开始对话",
+      connectText: "我们在东非、西非与南亚的光伏储能展、电动车展上介绍这一计划，也通过商会与行业协会、以及展示样板工厂投产、电池测试与产线培训实拍的技术内容与伙伴相识。现有伙伴的转介绍同样欢迎。",
+      connectItems: [
+        "东非、西非与南亚行业展会",
+        "在 LinkedIn 与我们联系",
+        "商会与行业协会资源",
+        "YouTube 与 TikTok 工厂实拍内容",
+        "合作伙伴转介绍",
+      ],
+      ctaTitle: "正在规划本地电池工厂？",
+      ctaText: "告诉我们您的国家、目标产品、预期产能与渠道优势，工程师将回复初步评估与合作方案。",
+    },
   },
 };
 
