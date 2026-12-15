@@ -881,6 +881,10 @@ export const IMAGE_SLOTS: ImageSlot[] = [
   "path": "home/empowerment-local.jpg"
  },
  {
+  "slot": "empowerment-modern-factory",
+  "path": "home/empowerment-modern-factory.jpg"
+ },
+ {
   "slot": "product-ci-storage",
   "path": "home/product-ci-storage.jpg"
  },

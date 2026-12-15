@@ -67,6 +67,7 @@ import headerManufacturingImg from "./assets/headers/header-manufacturing-new.jp
 import headerCasesImg from "./assets/headers/header-cases-new.jpg";
 import headerEmpowermentImg from "./assets/headers/header-empowerment.jpg";
 import empowermentLocalImg from "./assets/home/empowerment-local.jpg";
+import empowermentModernFactoryImg from "./assets/home/empowerment-modern-factory.jpg";
 import marketTanzaniaImg from "./assets/markets/tanzania.jpg";
 import marketZambiaImg from "./assets/markets/zambia.jpg";
 import marketGhanaImg from "./assets/markets/ghana.jpg";
@@ -757,16 +758,18 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <Reveal>
           <button type="button" onClick={() => go("empowerment")} aria-label={copy.empowerment.homeCardTitle}
-            className="home-image-card group grid w-full text-start md:grid-cols-2">
-            <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
-              <img src={cmsImg(factoryFloorImg)} loading="lazy" alt={copy.empowerment.homeCardTitle}
-                className="aspect-[16/10] h-full w-full object-cover object-[50%_62%] transition duration-700 group-hover:scale-[1.03] md:aspect-auto md:min-h-[300px]" />
+            className="group grid w-full overflow-hidden rounded-[14px] border border-[var(--border)] bg-white text-start shadow-[var(--shadow-soft)] transition duration-300 hover:-translate-y-1 hover:border-[rgba(36,86,166,0.25)] hover:shadow-[var(--shadow-hover)] lg:min-h-[440px] lg:grid-cols-[1.08fr_1fr]">
+            <span className="relative block overflow-hidden bg-[#dbe7f4]">
+              <img src={cmsImg(empowermentModernFactoryImg)} loading="lazy"
+                alt={tr(lang, "Modern automated lithium battery factory with robotic arms on the PACK production line", "现代化锂电池工厂：机械臂 PACK 自动化产线")}
+                className="aspect-[16/9] h-full w-full object-cover transition duration-700 group-hover:scale-[1.03] lg:absolute lg:inset-0 lg:aspect-auto" />
             </span>
-            <span className="block pt-5 md:self-center md:py-8">
-              <span className="block font-display text-xl font-bold tracking-tight text-[var(--ink)] transition group-hover:text-[#1b4b96] sm:text-2xl">{copy.empowerment.homeCardTitle}</span>
-              <span className="mt-2 block font-display text-base font-bold text-[#1b4b96]">{copy.empowerment.homeCardLine}</span>
-              <span className="mt-2 block max-w-md text-sm leading-6 text-[var(--dim)]">{copy.empowerment.homeCardText}</span>
-              <span className="mt-4 block text-sm font-bold text-[#1b4b96]">{tr(lang, "Explore technology empowerment", "了解技术赋能")} <span aria-hidden="true">↗</span></span>
+            <span className="flex flex-col justify-center px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-16 xl:px-16">
+              <span className="mb-7 block h-1 w-12 rounded-full bg-[var(--volt)]" aria-hidden="true" />
+              <span className="block font-display text-2xl font-bold leading-[1.4] tracking-tight text-[var(--ink)] transition group-hover:text-[#1b4b96] sm:text-[28px] lg:text-[32px]">{copy.empowerment.homeCardTitle}</span>
+              <span className="mt-6 block font-display text-base font-bold leading-relaxed text-[#1b4b96] sm:text-lg">{copy.empowerment.homeCardLine}</span>
+              <span className="mt-5 block max-w-lg text-[15px] leading-8 text-[var(--dim)]">{copy.empowerment.homeCardText}</span>
+              <span className="mt-10 block text-[15px] font-bold text-[#1b4b96]">{tr(lang, "Explore technology empowerment", "了解技术赋能")} <span aria-hidden="true">↗</span></span>
             </span>
           </button>
         </Reveal>
