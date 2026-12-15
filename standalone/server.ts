@@ -7,8 +7,9 @@
  *   - the inquiry / article API the front end calls (POST /actions)
  *   - /robots.txt as plain text (allow crawling, keep /admin and
  *     /actions out of search indexes, point at the sitemap),
- *     /sitemap.xml (home + the eight hash-routed pages), and
- *     /favicon.png + /favicon.ico (the logo bird)
+ *     /sitemap.xml (home + the eight hash-routed pages),
+ *     /favicon.png + /favicon.ico (the logo bird), and
+ *     /og-image.jpg (the og:image / twitter:image share preview)
  *
  * Admin access is protected by a username + password taken from the
  * environment and a signed HttpOnly session cookie. Every admin action
@@ -38,7 +39,7 @@
  */
 import { Database } from "bun:sqlite";
 import { createHmac, createHash, timingSafeEqual } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -465,11 +466,12 @@ const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
 </urlset>
 `;
 
-/** Root files (favicon) from client/public, used only as a fallback when
- *  the built copy in client/dist is missing. Whitelisted names only. */
+/** Root files (favicon, og-image) from client/public, used only as a
+ *  fallback when the built copy in client/dist is missing. Whitelisted
+ *  names only. */
 function publicFileResponse(pathname: string): Response | null {
   const name = pathname.slice(1);
-  if (name !== "favicon.png" && name !== "favicon.ico") return null;
+  if (name !== "favicon.png" && name !== "favicon.ico" && name !== "og-image.jpg") return null;
   const filePath = join(ROOT, "client", "public", name);
   if (!existsSync(filePath)) return null;
   const type = MIME[extname(filePath).toLowerCase()];
@@ -553,15 +555,29 @@ const server = Bun.serve({
     }
     if (
       (req.method === "GET" || req.method === "HEAD") &&
-      (pathname === "/favicon.png" || pathname === "/favicon.ico")
+      (pathname === "/favicon.png" || pathname === "/favicon.ico" || pathname === "/og-image.jpg")
     ) {
       // Prefer the built copy in client/dist; fall back to the source
-      // file in client/public so the icon survives a dist rebuild that
-      // skipped the root-file copy step.
+      // file in client/public so the icon / share image survives a dist
+      // rebuild that skipped the root-file copy step. /og-image.jpg is
+      // the absolute og:image target (https://whyd.recy.cc/og-image.jpg)
+      // that WeChat/LinkedIn/Twitter crawlers fetch directly.
       const file = staticResponse(pathname) ?? publicFileResponse(pathname);
       if (!file) return new Response("Not found", { status: 404 });
       if (req.method === "HEAD") {
-        return new Response(null, { headers: file.headers });
+        // Bun.file responses carry no content-length; report the real
+        // size so HEAD probes (share crawlers) see a non-empty image.
+        const headers = new Headers(file.headers);
+        for (const candidate of [
+          join(STATIC_DIR, pathname.slice(1)),
+          join(ROOT, "client", "public", pathname.slice(1)),
+        ]) {
+          if (existsSync(candidate)) {
+            headers.set("content-length", String(statSync(candidate).size));
+            break;
+          }
+        }
+        return new Response(null, { headers });
       }
       return file;
     }
