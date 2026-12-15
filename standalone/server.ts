@@ -5,9 +5,15 @@
  *   - the prebuilt front end (client/dist) at http://your-site/
  *   - the admin area at the real path http://your-site/admin
  *   - the inquiry / article API the front end calls (POST /actions)
+ *   - real crawlable page paths (/about, /products, /product/<id>,
+ *     /scenario/<key>, /article/<id>, ...) with per-page title,
+ *     description, canonical, hreflang and JSON-LD injected into the
+ *     HTML server-side, so Google and share crawlers see the right
+ *     page without executing JavaScript (legacy #/ hash links are
+ *     upgraded to real paths by the client),
  *   - /robots.txt as plain text (allow crawling, keep /admin and
  *     /actions out of search indexes, point at the sitemap),
- *     /sitemap.xml (home + the eight hash-routed pages),
+ *     /sitemap.xml (all pages + products + published articles),
  *     /favicon.png + /favicon.ico (the logo bird), and
  *     /og-image.jpg (the og:image / twitter:image share preview)
  *
@@ -522,8 +528,235 @@ const MIME: Record<string, string> = {
   ".txt": "text/plain; charset=utf-8", ".xml": "application/xml",
 };
 
-/** index.html with the standalone marker the client checks for /admin. */
-function indexResponse(): Response {
+/* ------------------------------------------------------------------ */
+/* SEO: per-route meta injection + dynamic sitemap                     */
+/*                                                                     */
+/* Google indexes real paths, not hash fragments, so every page is     */
+/* served at its own URL with its own title / description / canonical  */
+/* / hreflang alternates / JSON-LD written into the HTML here. The     */
+/* client (client/src/seo.ts) applies the same data after navigation   */
+/* and for the 23 languages beyond English/Chinese. Product names and  */
+/* taglines below mirror client/src/content.ts — update both together. */
+/* ------------------------------------------------------------------ */
+const SITE_ORIGIN = "https://universalah.com";
+const SEO_LANGS = [
+  "en", "zh-Hans", "zh-Hant", "es", "hi", "ar", "fr", "pt", "ru", "ja",
+  "de", "ko", "it", "tr", "id", "vi", "th", "pl", "nl", "ur", "bn", "fa",
+  "uk", "ms", "fil",
+];
+type SeoMeta = { title: string; titleZh: string; description: string; descriptionZh: string; ogType?: string };
+const PAGE_SEO: Record<string, SeoMeta> = {
+  "/": {
+    title: "Lithium Battery PACK & Energy Storage Manufacturer | Universal Aerial Power",
+    titleZh: "万航益电｜锂电池 PACK 与储能系统制造商",
+    description: "Universal Aerial Power manufactures custom lithium battery packs and energy storage systems for vehicle, industrial and renewable energy applications. IATF 16949 certified, 400 packs/day.",
+    descriptionZh: "万航益电专注定制锂电池 PACK 与储能系统，服务车辆、工业与可再生能源应用。",
+  },
+  "/about": {
+    title: "About Us – Battery PACK Manufacturer in Anhui, China | Universal Aerial Power",
+    titleZh: "关于万航益电｜安徽锂电池 PACK 制造商",
+    description: "Learn about Universal Aerial Power, our battery engineering capabilities, manufacturing facilities, quality systems and certifications.",
+    descriptionZh: "了解万航益电的电池工程能力、制造设施、质量体系与资质认证。",
+  },
+  "/products": {
+    title: "Custom Lithium Battery Packs & Energy Storage Products | Universal Aerial Power",
+    titleZh: "锂电池 PACK 与储能产品中心｜万航益电",
+    description: "Explore custom lithium battery packs, energy storage cabinets and battery solutions from Universal Aerial Power.",
+    descriptionZh: "浏览万航益电定制锂电池 PACK、储能柜与电池解决方案。",
+  },
+  "/solutions": {
+    title: "Battery & Energy Storage Solutions by Application | Universal Aerial Power",
+    titleZh: "电池与储能解决方案｜万航益电",
+    description: "Discover battery and energy storage solutions for commercial and industrial storage, solar charging, vehicle and off-grid applications.",
+    descriptionZh: "了解面向工商业储能、光储充、车辆与离网应用的电池与储能解决方案。",
+  },
+  "/manufacturing": {
+    title: "Battery PACK Manufacturing, Testing & Quality | Universal Aerial Power",
+    titleZh: "制造能力与质量｜万航益电电池 PACK 工厂",
+    description: "Explore Universal Aerial Power manufacturing processes, testing capabilities, quality control and battery production facilities.",
+    descriptionZh: "了解万航益电制造工艺、测试能力、质量控制与电池生产设施。",
+  },
+  "/empowerment": {
+    title: "Build Your Own Lithium Battery Factory & Local Brand | Universal Aerial Power",
+    titleZh: "技术赋能｜自建锂电池工厂与本土品牌｜万航益电",
+    description: "Technology empowerment — build your own local lithium battery brand: turnkey PACK factory EPC, localized R&D and supply-chain support from Universal Aerial Power.",
+    descriptionZh: "技术赋能：打造本土锂电品牌，万航益电提供产线 EPC 交付、本地化研发与供应链支持，赋能当地企业自建工厂。",
+  },
+  "/cases": {
+    title: "Energy Storage Project Cases & Deployments | Universal Aerial Power",
+    titleZh: "储能项目案例｜万航益电",
+    description: "Review energy storage and battery application projects delivered by Universal Aerial Power.",
+    descriptionZh: "查看万航益电已交付的储能与电池应用项目。",
+  },
+  "/resources": {
+    title: "Battery News & Technical Resources | Universal Aerial Power",
+    titleZh: "资源中心｜万航益电新闻与技术动态",
+    description: "Read company news and technical insights from Universal Aerial Power.",
+    descriptionZh: "阅读万航益电公司新闻与技术动态。",
+  },
+  "/contact": {
+    title: "Contact Us – Get a Battery Pack Quote | Universal Aerial Power",
+    titleZh: "联系我们｜获取电池 PACK 报价｜万航益电",
+    description: "Contact Universal Aerial Power for custom battery pack engineering, energy storage solutions and project quotations.",
+    descriptionZh: "联系万航益电，获取定制电池 PACK 工程、储能方案与项目报价。",
+  },
+  "/scenario/vehicle": {
+    title: "Vehicle Power Battery Systems | Universal Aerial Power",
+    titleZh: "车用动力电池系统 | Universal Aerial Power",
+    description: "Vehicle LFP battery packs designed around your platform, operating conditions and integration requirements.",
+    descriptionZh: "围绕整车平台、运行工况与集成要求，提供车用磷酸铁锂电池 PACK 方案。",
+  },
+  "/scenario/commercial": {
+    title: "Storage solutions built for demanding sites | Universal Aerial Power",
+    titleZh: "面向复杂工商业场景的储能方案 | Universal Aerial Power",
+    description: "Liquid-cooled storage systems and integrated battery solutions for commercial and industrial projects.",
+    descriptionZh: "液冷储能系统及面向工商业项目的电池系统方案。",
+  },
+  "/scenario/residential": {
+    title: "Reliable energy storage for the home | Universal Aerial Power",
+    titleZh: "为家庭能源提供可靠储备 | Universal Aerial Power",
+    description: "Wall-mounted and floor-standing battery systems for residential solar and backup power.",
+    descriptionZh: "壁挂与落地户用储能产品，适配户用光伏与家庭备电场景。",
+  },
+  "/scenario/portable": {
+    title: "Portable Energy Storage, Power Anywhere | Universal Aerial Power",
+    titleZh: "便携式储能，电力随行 | Universal Aerial Power",
+    description: "1 / 2 / 4.5 kWh all-in-one portable power stations — grab the handle or pull the trolley, plug in and go.",
+    descriptionZh: "1 / 2 / 4.5 度电户外移动电源一体机——拎起把手或拉起拉杆，插上电就出发。",
+  },
+};
+/** id -> [name, nameZh, tagline, taglineZh, headline]; mirrors content.ts PRODUCTS. */
+const PRODUCT_SEO: Record<string, [string, string, string, string, string]> = {
+  "vehicle-lfp-pack": ["Passenger & Commercial Vehicle LFP PACK", "乘用/商用车 LFP PACK", "LFP power packs for passenger and commercial vehicles, with heating film and IP67 sealing across the range.", "乘用与商用车磷酸铁锂动力 PACK，全系带加热膜、IP67 防护。", "76.8–332.8 V · 8–34.6 kWh"],
+  "parking-start-battery": ["Parking & Starting Battery", "顶流器 / 驻启电池", "24 V and 36 V parking and starting batteries for trucks and special vehicles.", "货车与特种车辆用 24 V、36 V 驻启电池系列。", "25.6–38.4 V · 3.6–7.168 kWh"],
+  "laser-mower-battery": ["Laser Mower Battery", "激光割草机电池", "High-voltage prismatic LFP pack for laser-guided mowing equipment.", "激光割草机用高压方形磷酸铁锂电池包。", "320 V · 9.81 kWh"],
+  "autonomous-tractor-battery": ["Autonomous Electric Tractor Battery", "无人电动拖拉机电池", "537.6 V prismatic LFP system for autonomous electric tractors, scalable from 123 kWh to 369 kWh.", "无人电动拖拉机 537.6 V 方形磷酸铁锂系统，电量 123–369 kWh 可扩展。", "537.6 V · 123–369 kWh"],
+  "ess-261-liquid-cooled": ["261 kWh Liquid-Cooled C&I Storage System", "261 kWh 工商储分布式液冷储能系统", "Distributed liquid-cooled storage cabinet for commercial and industrial peak shaving, demand response and backup.", "工商储分布式液冷储能柜，用于削峰填谷、需求响应与应急供电。", "261 kWh · 125 kW AC"],
+  "pv-storage-charging-unit": ["206 / 209 kWh PV-Storage-Charging Unit", "206 / 209 kWh 光储充一体机", "Integrated photovoltaic, storage and charging unit for charging stations and microgrids.", "光伏、储能与充电一体化设备，适用于充电站与微电网。", "665.6 V · 314 Ah · 209 kWh"],
+  "diesel-storage-system": ["76.8 / 153.6 kWh Diesel-Storage System", "76.8 / 153.6 kWh 柴储系统", "Air-cooled storage paired with diesel generation for resilient site power.", "与柴油发电配套的风冷储能系统，保障站点供电可靠性。", "768 V · 200 Ah · 153.6 kWh"],
+  "residential-storage": ["Residential Storage 5 / 10 / 16 kWh", "户用储能 5 / 10 / 16 kWh", "Wall-mount and floor-standing home storage for rooftop PV, backup power and peak-valley arbitrage.", "壁挂与落地式户用储能，配户用光伏、家庭备电与峰谷套利。", "51.2 V · 5.12–16.076 kWh"],
+  "home-5kwh-all-in-one": ["WH-5 kWh · 3 kW All-in-One Home Storage", "WH-5 kWh · 3 kW 家储一体机", "Battery and PCS inverter in one unit — no separate inverter to wire up, and packs stack up to 16 high as your home needs more.", "电池与 PCS 逆变器合为一体，无需另配逆变器接线；电池包最多堆叠 16 个，容量随需扩展。", "51.2 V · 5.12 kWh · 3 kW"],
+  "mobile-construction-storage": ["6 kW Construction-Site Mobile Storage", "6 kW 工地移动储能", "Mobile site power with PV input, AC sockets and grid charging for construction and field work.", "工地移动电源，支持光伏接入、交流插座输出与市电直充。", "51.2 V · 206 Ah · 11.776 kWh"],
+  "base-station-backup": ["Base-Station Backup Power", "基站应急电源", "51.2 V backup battery for telecom base stations, with RS485 communication and parallel operation.", "通信基站 51.2 V 应急备电，RS485 通讯、支持并机。", "51.2 V · 100 Ah · 5.12 kWh"],
+  "portable-1kwh": ["1 kWh Portable Power Station", "1 kWh 户外移动电源一体机", "Grab the handle and go: 1 kWh of AC and USB power for camping, fishing, livestreaming and backup at home.", "拎起把手就出发：1 度电，交流与 USB 供电，露营、钓鱼、直播与家庭备电都方便。", "1.0048 kWh · 550 W AC"],
+  "portable-2kwh": ["2 kWh Portable Power Station", "2 kWh 户外移动电源一体机", "Double the energy, same grab-and-go ease: 2 kWh and 1000 W AC for market stalls, photo shoots, sites and weekend trips.", "电量翻倍，依然拎起就走：2 度电、1000 W 交流输出，摆摊、拍摄、工地与周末出游都够用。", "2.0096 kWh · 1000 W AC"],
+  "portable-45kwh": ["4.5 kWh Trolley Portable Power Station", "4.5 kWh 拉杆户外移动电源一体机", "4.5 kWh on wheels: pull it like a suitcase, then power a whole camp, stall or work crew for hours.", "4.5 度电装上轮子：像拉杆箱一样拖着走，一台带起整个营地、摊位或施工班组。", "4.5 kWh · 1000 W AC"],
+  "ess-522-liquid-cooled": ["522 kWh Liquid-Cooled C&I Storage System", "522 kWh 工商储液冷储能系统", "522.496 kWh and 250 kW in one liquid-cooled cabinet, with two-level BMS, fire protection and grid-connected / islanded switching for peak shaving.", "522.496 kWh、250 kW 液冷一体柜，二级 BMS、消防防护与并离网切换，削峰填谷。", "832 V · 522.496 kWh · 250 kW"],
+};
+const escHtml = (v: string) =>
+  v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const canonicalFor = (path: string, lang: string) =>
+  `${SITE_ORIGIN}${path}${lang === "en" ? "" : `?lang=${lang}`}`;
+
+/** Resolve a request path to its SEO meta; null = unknown route (404). */
+function seoForPath(pathname: string): { meta: SeoMeta; jsonLd: Record<string, unknown>[] } | null {
+  const page = PAGE_SEO[pathname];
+  if (page) {
+    const crumbs = pathname === "/"
+      ? [{ name: "Home", path: "/" }]
+      : [{ name: "Home", path: "/" }, { name: page.title.split("|")[0]?.trim() ?? pathname, path: pathname }];
+    const jsonLd: Record<string, unknown>[] = [
+      {
+        "@context": "https://schema.org", "@type": "WebPage",
+        name: page.title, description: page.description,
+        url: canonicalFor(pathname, "en"), inLanguage: "en",
+        isPartOf: { "@type": "WebSite", name: "Universal Aerial Power 万航益电", url: `${SITE_ORIGIN}/` },
+      },
+      {
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        itemListElement: crumbs.map((c, i) => ({
+          "@type": "ListItem", position: i + 1, name: c.name, item: canonicalFor(c.path, "en"),
+        })),
+      },
+    ];
+    if (pathname === "/products") {
+      jsonLd.push({
+        "@context": "https://schema.org", "@type": "ItemList", name: "Products",
+        numberOfItems: Object.keys(PRODUCT_SEO).length,
+        itemListElement: Object.entries(PRODUCT_SEO).map(([id, p], i) => ({
+          "@type": "ListItem", position: i + 1, name: p[0], url: `${SITE_ORIGIN}/product/${id}`,
+        })),
+      });
+    }
+    return { meta: page, jsonLd };
+  }
+  const productMatch = pathname.match(/^\/product\/([a-z0-9-]+)$/);
+  if (productMatch) {
+    const product = PRODUCT_SEO[productMatch[1] ?? ""];
+    if (!product) return null;
+    const [name, nameZh, tagline, taglineZh, headline] = product;
+    return {
+      meta: {
+        title: `${name} | Universal Aerial Power`,
+        titleZh: `${nameZh} | Universal Aerial Power`,
+        description: `${tagline} ${headline}`,
+        descriptionZh: `${taglineZh} ${headline}`,
+        ogType: "product",
+      },
+      jsonLd: [
+        {
+          "@context": "https://schema.org", "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_ORIGIN}/` },
+            { "@type": "ListItem", position: 2, name: "Products", item: `${SITE_ORIGIN}/products` },
+            { "@type": "ListItem", position: 3, name, item: `${SITE_ORIGIN}${pathname}` },
+          ],
+        },
+        {
+          "@context": "https://schema.org", "@type": "Product",
+          name, description: `${tagline} ${headline}`,
+          brand: { "@type": "Brand", name: "Universal Aerial Power" },
+          manufacturer: { "@type": "Organization", name: "Anhui Universal Aerial Power Co., Ltd." },
+          url: `${SITE_ORIGIN}${pathname}`,
+          image: `${SITE_ORIGIN}/og-image.jpg`,
+        },
+      ],
+    };
+  }
+  const articleMatch = pathname.match(/^\/article\/(\d+)$/);
+  if (articleMatch) {
+    const row = db.query<ArticleRow, [number]>(
+      "SELECT * FROM articles WHERE id = ? AND published = 1",
+    ).get(Number(articleMatch[1]));
+    if (!row) return null;
+    const description = row.excerpt || row.title;
+    return {
+      meta: {
+        title: `${row.title} | Universal Aerial Power`,
+        titleZh: `${row.title} | Universal Aerial Power`,
+        description, descriptionZh: description, ogType: "article",
+      },
+      jsonLd: [
+        {
+          "@context": "https://schema.org", "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_ORIGIN}/` },
+            { "@type": "ListItem", position: 2, name: "Resources", item: `${SITE_ORIGIN}/resources` },
+            { "@type": "ListItem", position: 3, name: row.title, item: `${SITE_ORIGIN}${pathname}` },
+          ],
+        },
+        {
+          "@context": "https://schema.org", "@type": "Article",
+          headline: row.title, description, articleSection: row.category,
+          inLanguage: row.language,
+          datePublished: new Date(row.created_at).toISOString(),
+          dateModified: new Date(row.updated_at).toISOString(),
+          mainEntityOfPage: `${SITE_ORIGIN}${pathname}`,
+          author: { "@type": "Organization", name: "Anhui Universal Aerial Power Co., Ltd." },
+          publisher: {
+            "@type": "Organization", name: "Anhui Universal Aerial Power Co., Ltd.",
+            logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/favicon.png` },
+          },
+          image: `${SITE_ORIGIN}/og-image.jpg`,
+        },
+      ],
+    };
+  }
+  return null;
+}
+
+/** index.html with the standalone marker plus this route's SEO meta. */
+function indexResponse(pathname = "/", langParam = "en"): Response {
   const indexPath = join(STATIC_DIR, "index.html");
   if (!existsSync(indexPath)) {
     return new Response(
@@ -532,11 +765,54 @@ function indexResponse(): Response {
       { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } },
     );
   }
-  const html = readFileSync(indexPath, "utf8").replace(
+  const lang = SEO_LANGS.includes(langParam) ? langParam : "en";
+  const zh = lang === "zh-Hans" || lang === "zh-Hant";
+  const isAdmin = pathname === "/admin";
+  const seo = isAdmin ? null : seoForPath(pathname);
+  const status = isAdmin || seo ? 200 : 404; // unknown path: real 404, no soft-404
+  const meta: SeoMeta = seo?.meta ?? PAGE_SEO["/"]!;
+  const title = zh ? meta.titleZh : meta.title;
+  const description = zh ? meta.descriptionZh : meta.description;
+  const canonical = canonicalFor(seo ? pathname : "/", lang);
+  const noindex = isAdmin || !seo;
+  let html = readFileSync(indexPath, "utf8");
+  html = html
+    .replace(/<html lang="[^"]*">/, `<html lang="${escHtml(lang)}">`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${escHtml(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*" \/>/,
+      `<meta name="description" content="${escHtml(description)}" />`)
+    .replace(/<meta name="robots" content="[^"]*" \/>/,
+      `<meta name="robots" content="${noindex ? "noindex,nofollow" : "index,follow,max-image-preview:large,max-snippet:-1"}" />`)
+    .replace(/<link rel="canonical" href="[^"]*" \/>/,
+      `<link rel="canonical" href="${escHtml(canonical)}" />`)
+    .replace(/\s*<link rel="alternate" hreflang="[^"]*" href="[^"]*" \/>/g, "")
+    .replace(/<meta property="og:type" content="[^"]*" \/>/,
+      `<meta property="og:type" content="${meta.ogType ?? "website"}" />`)
+    .replace(/<meta property="og:url" content="[^"]*" \/>/,
+      `<meta property="og:url" content="${escHtml(canonical)}" />`)
+    .replace(/<meta property="og:title" content="[^"]*" \/>/,
+      `<meta property="og:title" content="${escHtml(title)}" />`)
+    .replace(/<meta property="og:description" content="[^"]*" \/>/,
+      `<meta property="og:description" content="${escHtml(description)}" />`)
+    .replace(/<meta name="twitter:title" content="[^"]*" \/>/,
+      `<meta name="twitter:title" content="${escHtml(title)}" />`)
+    .replace(/<meta name="twitter:description" content="[^"]*" \/>/,
+      `<meta name="twitter:description" content="${escHtml(description)}" />`);
+  const alternates = noindex ? "" : [
+    ...SEO_LANGS.map((code) =>
+      `    <link rel="alternate" hreflang="${code}" href="${escHtml(canonicalFor(pathname, code))}" />`),
+    `    <link rel="alternate" hreflang="x-default" href="${escHtml(canonicalFor(pathname, "en"))}" />`,
+  ].join("\n");
+  const jsonLd = (seo?.jsonLd ?? []).map((data) =>
+    `    <script type="application/ld+json" data-seo-page>${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`,
+  ).join("\n");
+  html = html.replace(
     "</head>",
-    "<script>window.__UAP_STANDALONE__=true;</script></head>",
+    `${alternates ? `${alternates}\n` : ""}${jsonLd ? `${jsonLd}\n` : ""}` +
+    "    <script>window.__UAP_STANDALONE__=true;</script></head>",
   );
   return new Response(html, {
+    status,
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-cache",
@@ -546,26 +822,44 @@ function indexResponse(): Response {
   });
 }
 
-/** Sitemap fallback, identical to client/public/sitemap.xml: the home
- *  page plus the twelve hash-routed pages (about / products / scenario×4 /
- *  solutions / manufacturing / empowerment / cases / resources / contact). */
-const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://universalah.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://universalah.com/#/about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://universalah.com/#/products</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://universalah.com/#/scenario/vehicle</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://universalah.com/#/scenario/commercial</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://universalah.com/#/scenario/residential</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://universalah.com/#/scenario/portable</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://universalah.com/#/solutions</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://universalah.com/#/manufacturing</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://universalah.com/#/empowerment</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://universalah.com/#/cases</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://universalah.com/#/resources</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://universalah.com/#/contact</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-</urlset>
-`;
+/** Dynamic sitemap: pages + products + published articles (lastmod). */
+function sitemapXml(): string {
+  const entries: { loc: string; changefreq: string; priority: string; lastmod?: string }[] = [
+    { loc: "/", changefreq: "weekly", priority: "1.0" },
+    { loc: "/about", changefreq: "monthly", priority: "0.8" },
+    { loc: "/products", changefreq: "weekly", priority: "0.9" },
+    { loc: "/scenario/vehicle", changefreq: "monthly", priority: "0.8" },
+    { loc: "/scenario/commercial", changefreq: "monthly", priority: "0.8" },
+    { loc: "/scenario/residential", changefreq: "monthly", priority: "0.8" },
+    { loc: "/scenario/portable", changefreq: "monthly", priority: "0.8" },
+    { loc: "/solutions", changefreq: "monthly", priority: "0.8" },
+    { loc: "/manufacturing", changefreq: "monthly", priority: "0.8" },
+    { loc: "/empowerment", changefreq: "monthly", priority: "0.9" },
+    { loc: "/cases", changefreq: "monthly", priority: "0.7" },
+    { loc: "/resources", changefreq: "weekly", priority: "0.7" },
+    { loc: "/contact", changefreq: "monthly", priority: "0.8" },
+    ...Object.keys(PRODUCT_SEO).map((id) => ({
+      loc: `/product/${id}`, changefreq: "monthly", priority: "0.8",
+    })),
+  ];
+  try {
+    const articles = db.query<{ id: number; updated_at: number }, []>(
+      "SELECT id, updated_at FROM articles WHERE published = 1 ORDER BY id DESC",
+    ).all();
+    for (const a of articles) {
+      entries.push({
+        loc: `/article/${a.id}`, changefreq: "monthly", priority: "0.6",
+        lastmod: new Date(a.updated_at).toISOString().slice(0, 10),
+      });
+    }
+  } catch { /* articles table unreadable: static entries still serve */ }
+  const urls = entries.map((e) =>
+    `  <url><loc>${SITE_ORIGIN}${e.loc}</loc>` +
+    (e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : "") +
+    `<changefreq>${e.changefreq}</changefreq><priority>${e.priority}</priority></url>`,
+  ).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
 
 /** Root files (favicon, og-image) from client/public, used only as a
  *  fallback when the built copy in client/dist is missing. Whitelisted
@@ -644,9 +938,7 @@ const server = Bun.serve({
       );
     }
     if ((req.method === "GET" || req.method === "HEAD") && pathname === "/sitemap.xml") {
-      const file = staticResponse(pathname);
-      if (file && req.method === "GET") return file;
-      return new Response(req.method === "HEAD" ? null : SITEMAP_XML, {
+      return new Response(req.method === "HEAD" ? null : sitemapXml(), {
         headers: {
           "content-type": "application/xml; charset=utf-8",
           "cache-control": "public, max-age=3600",
@@ -683,12 +975,17 @@ const server = Bun.serve({
       return file;
     }
 
-    // Canonical admin address: http://your-site/admin
-    if (pathname === "/admin/") {
-      return new Response(null, { status: 302, headers: { location: "/admin" } });
+    // One canonical URL per page: /about/ permanently redirects to
+    // /about (query string, e.g. ?lang=es, preserved).
+    if ((req.method === "GET" || req.method === "HEAD") && pathname.length > 1 && pathname.endsWith("/")) {
+      return new Response(null, {
+        status: 301,
+        headers: { location: `${pathname.replace(/\/+$/, "")}${url.search}` },
+      });
     }
-    if (req.method === "GET" && (pathname === "/" || pathname === "/admin")) {
-      return indexResponse();
+    if ((req.method === "GET" || req.method === "HEAD") && (pathname === "/" || pathname === "/admin")) {
+      const res = indexResponse(pathname, url.searchParams.get("lang") ?? "en");
+      return req.method === "HEAD" ? new Response(null, { status: res.status, headers: res.headers }) : res;
     }
 
     if (req.method === "POST" && (pathname === "/actions" || pathname === "/admin/actions")) {
@@ -732,11 +1029,16 @@ const server = Bun.serve({
       }
     }
 
-    if (req.method === "GET") {
-      const file = staticResponse(pathname);
+    if (req.method === "GET" || req.method === "HEAD") {
+      const file = req.method === "GET" ? staticResponse(pathname) : null;
       if (file) return file;
-      // SPA fallback for extensionless paths (hash routing does the rest).
-      if (!extname(pathname)) return indexResponse();
+      // Page routes (/products, /product/<id>, ...) serve the app with
+      // that route's SEO meta; unknown extensionless paths serve the
+      // app with a real 404 + noindex instead of a soft-404.
+      if (!extname(pathname)) {
+        const res = indexResponse(pathname, url.searchParams.get("lang") ?? "en");
+        return req.method === "HEAD" ? new Response(null, { status: res.status, headers: res.headers }) : res;
+      }
     }
     return new Response("Not found", { status: 404 });
   },

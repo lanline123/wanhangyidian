@@ -1,16 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Real crawlable paths (the standalone server generates this same
+     sitemap dynamically, adding published articles with lastmod).
+     Language versions are declared via hreflang in each page head. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://universalah.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://universalah.com/#/about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://universalah.com/#/products</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://universalah.com/#/scenario/vehicle</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://universalah.com/#/scenario/commercial</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://universalah.com/#/scenario/residential</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://universalah.com/#/scenario/portable</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://universalah.com/#/solutions</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://universalah.com/#/manufacturing</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://universalah.com/#/empowerment</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://universalah.com/#/cases</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://universalah.com/#/resources</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://universalah.com/#/contact</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/products</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://universalah.com/scenario/vehicle</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/scenario/commercial</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/scenario/residential</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/scenario/portable</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/solutions</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/manufacturing</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/empowerment</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://universalah.com/cases</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://universalah.com/resources</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://universalah.com/contact</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/vehicle-lfp-pack</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/parking-start-battery</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/laser-mower-battery</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/autonomous-tractor-battery</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/ess-261-liquid-cooled</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/pv-storage-charging-unit</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/diesel-storage-system</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/residential-storage</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/home-5kwh-all-in-one</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/mobile-construction-storage</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/base-station-backup</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/portable-1kwh</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/portable-2kwh</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/portable-45kwh</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/product/ess-522-liquid-cooled</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>

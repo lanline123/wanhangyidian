@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiResponse } from "./api";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
@@ -12,6 +12,7 @@ AREAS, BRAND, BRAND_CN, CASES, CATEGORIES, addressLine, companyName,
 CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, SLOGAN, bi, pageCopy, tr,
 type Area, type BiText, type CaseStudy, type CatKey, type PageCopy, type Product, type SpecTable,
 } from "./content";
+import { applySeo, articleLd, breadcrumbLd, faqLd, itemListLd, productLd, webPageLd } from "./seo";
 import { cmsCollection, cmsCustom, cmsHidden, cmsImg, cmsPlain, cmsSetting, cmsText, cnPhoneHref, formatCnPhone, homeModuleLayout, parseCmsDoc, setCmsDoc, type CmsCustomModule } from "./cms";
 import { AdminContent, ADMIN_CONTENT_MODULES, type AdminModuleKey } from "./AdminContent";
 import solutionCompositionImg from "./assets/solutions/solution-composition.webp";
@@ -161,27 +162,69 @@ declare global {
 const IS_STANDALONE = typeof window !== "undefined" && window.__UAP_STANDALONE__ === true;
 const isAdminPath = () => /(?:^|\/)admin\/?$/.test(window.location.pathname);
 
-function viewFromUrl(): View {
-  if (isAdminPath()) return { kind: "admin" };
-  let route = window.location.hash.replace(/^#\/?/, "");
-  try { route = decodeURIComponent(route); } catch { return { kind: "home" }; }
-  if (!route || route === "home") return { kind: "home" };
-  if (route === "admin") return { kind: "admin" };
-  const [kind, rawId] = route.split("/");
+/* Real crawlable paths (/products, /product/<id>, ...) are the public
+   URLs Google indexes: the standalone deployment serves them directly
+   and the client routes on the pathname there. Muse hosting embeds the
+   app under a subpath it does not own, so it keeps hash routing; the
+   canonical/hreflang URLs still point at the production paths.
+   Legacy hash links (#/products) keep working on the standalone site:
+   they are read once on load and replaced with the real path. */
+function viewFromRoute(route: string): View {
+  let decoded = route;
+  try { decoded = decodeURIComponent(route); } catch { return { kind: "home" }; }
+  const clean = decoded.replace(/^\/+|\/+$/g, "");
+  if (!clean || clean === "home") return { kind: "home" };
+  if (clean === "admin") return { kind: "admin" };
+  const [kind, rawId] = clean.split("/");
   if (kind === "scenario" && (rawId === "vehicle" || rawId === "commercial" || rawId === "residential" || rawId === "portable")) {
     return { kind: "scenario", id: rawId };
   }
   if (kind === "product" && rawId) return { kind: "product", id: rawId };
   if (kind === "article" && rawId && /^\d+$/.test(rawId)) return { kind: "article", id: Number(rawId) };
-  if (PAGE_ROUTES.includes(route as Page)) return { kind: route as Page };
+  if (PAGE_ROUTES.includes(clean as Page)) return { kind: clean as Page };
   return { kind: "home" };
 }
+function viewFromUrl(): View {
+  if (isAdminPath()) return { kind: "admin" };
+  const hashRoute = window.location.hash.replace(/^#\/?/, "");
+  if (IS_STANDALONE) {
+    const pathRoute = window.location.pathname.replace(/^\/+/, "");
+    if (pathRoute) return viewFromRoute(pathRoute);
+    if (hashRoute) return viewFromRoute(hashRoute); // legacy shared hash link
+    return { kind: "home" };
+  }
+  return viewFromRoute(hashRoute);
+}
+/** Production path for a view — also the canonical URL path. */
+function pathFromView(view: View): string {
+  if (view.kind === "home") return "/";
+  if (view.kind === "scenario") return `/scenario/${view.id}`;
+  if (view.kind === "product") return `/product/${encodeURIComponent(view.id)}`;
+  if (view.kind === "article") return `/article/${view.id}`;
+  return `/${view.kind}`;
+}
 function hashFromView(view: View): string {
-  if (view.kind === "home") return "#/";
-  if (view.kind === "scenario") return `#/scenario/${view.id}`;
-  if (view.kind === "product") return `#/product/${encodeURIComponent(view.id)}`;
-  if (view.kind === "article") return `#/article/${view.id}`;
-  return `#/${view.kind}`;
+  return `#${pathFromView(view)}`;
+}
+/* Language of the page being rendered, for building internal hrefs that
+   keep a non-English visitor (and a crawler following hreflang) in the
+   same language version. Set by useLanguage on every change. */
+let hrefLang: LangCode = "en";
+function hrefForView(view: View): string {
+  if (!IS_STANDALONE) return hashFromView(view);
+  const path = pathFromView(view);
+  return hrefLang === "en" ? path : `${path}?lang=${hrefLang}`;
+}
+const pageHref = (p: Page) => hrefForView({ kind: p });
+const productHref = (id: string) => hrefForView({ kind: "product", id });
+const scenarioHref = (id: ScenarioKey) => hrefForView({ kind: "scenario", id });
+const articleHref = (id: number) => hrefForView({ kind: "article", id });
+/* Internal links are real <a href> (crawlable, open-in-new-tab works);
+   a plain left click is intercepted for SPA navigation. */
+function spaNav(e: ReactMouseEvent, go: () => void) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  go();
 }
 
 const LANG_STORAGE_KEY = "uap-lang";
@@ -195,6 +238,14 @@ const LEGACY_LANG_STORAGE_KEY = "voltpack-lang"; // pre-brand-rename key, read o
    remains the fallback if the lookup fails or the country is unmapped. */
 function useLanguage() {
   const [lang, setLangState] = useState<LangCode>(() => {
+    // ?lang=<code> is the crawlable language URL (hreflang alternates,
+    // shared links): it wins over saved preference and IP detection so
+    // the rendered language always matches the URL. It is not persisted
+    // as the visitor's own preference.
+    try {
+      const fromUrl = new URLSearchParams(window.location.search).get("lang");
+      if (isLangCode(fromUrl)) return fromUrl;
+    } catch { /* ignore */ }
     try {
       const saved = localStorage.getItem(LANG_STORAGE_KEY) ?? localStorage.getItem(LEGACY_LANG_STORAGE_KEY);
       if (isLangCode(saved)) return saved;
@@ -203,6 +254,9 @@ function useLanguage() {
   });
   const manualRef = useRef(false);
   useEffect(() => {
+    try {
+      if (isLangCode(new URLSearchParams(window.location.search).get("lang"))) { manualRef.current = true; return; }
+    } catch { /* ignore */ }
     try {
       if (isLangCode(localStorage.getItem(LANG_STORAGE_KEY)) || isLangCode(localStorage.getItem(LEGACY_LANG_STORAGE_KEY))) { manualRef.current = true; return; }
     } catch { /* ignore */ }
@@ -228,6 +282,7 @@ function useLanguage() {
     setLangState(code);
     try { localStorage.setItem(LANG_STORAGE_KEY, code); } catch { /* ignore */ }
   };
+  hrefLang = lang;
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = langMeta(lang).dir;
@@ -287,7 +342,7 @@ function PageHead({ title, sub, image }: {
   return (
     <section className="page-head relative isolate flex h-[300px] items-center overflow-hidden bg-[var(--ink)] text-white sm:h-[360px] lg:h-[400px]">
       {image ? (
-        <img src={cmsImg(image.src)} alt={image.alt} loading="eager"
+        <img src={cmsImg(image.src)} alt={image.alt} loading="eager" fetchPriority="high" decoding="async"
           className={`absolute inset-0 h-full w-full object-cover ${image.focal}`} />
       ) : (
         <div className="absolute inset-0 bg-gradient-to-br from-[#081630] via-[#0d2650] to-[#17457f]" aria-hidden="true" />
@@ -309,6 +364,30 @@ function PageHead({ title, sub, image }: {
           style={{ fontSize: `clamp(13px, min(17px, ${(900 / subEm).toFixed(1)}px, calc((100vw - 32px) / ${subEm.toFixed(1)})), 17px)` }}>{sub ?? ""}</p>
       </div>
     </section>
+  );
+}
+
+/* Visible breadcrumb trail; mirrors the BreadcrumbList JSON-LD. */
+function Breadcrumb({ lang, items }: {
+  lang: LangCode;
+  items: { label: string; href?: string; onClick?: () => void }[];
+}) {
+  return (
+    <nav aria-label={tr(lang, "Breadcrumb", "面包屑导航")}>
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-[var(--dim)]">
+        {items.map((item, i) => (
+          <li key={`${item.label}-${i}`} className="flex items-center gap-2">
+            {i > 0 && <span aria-hidden="true" className="text-[var(--border)]">/</span>}
+            {item.href && item.onClick ? (
+              <a href={item.href} onClick={(e) => spaNav(e, item.onClick as () => void)}
+                className="transition hover:text-[#1b4b96]">{item.label}</a>
+            ) : (
+              <span aria-current="page" className="text-[#1b4b96]">{item.label}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 
@@ -377,24 +456,24 @@ function Header({ t, lang, setLang, page, go }: {
   return (
     <header className={`sticky top-0 z-40 border-b bg-white pt-safe transition ${scrolled ? "border-[var(--border)]" : "border-transparent"}`}>
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
-        <button type="button" onClick={() => goPage("home")} aria-label={`${BRAND} ${BRAND_CN} — ${t.home}`} className="shrink-0">
-          <img src={cmsImg(logoImg)} alt="" aria-hidden="true" className="h-10 w-auto sm:h-11" />
-        </button>
+        <a href={pageHref("home")} onClick={(e) => spaNav(e, () => goPage("home"))}  aria-label={`${BRAND} ${BRAND_CN} — ${t.home}`} className="shrink-0">
+          <img src={cmsImg(logoImg)} alt={`${BRAND} ${BRAND_CN} logo`} className="h-10 w-auto sm:h-11" />
+        </a>
         <nav className="ms-4 hidden flex-1 items-center gap-4 xl:flex" aria-label={tr(lang, "Primary", "主导航")}>
           {nav.map(([label, p]) => (
-            <button key={p} type="button" onClick={() => goPage(p)} aria-current={page === p ? "page" : undefined}
-              className={`relative py-1 text-sm font-semibold transition hover:text-[#1b4b96] ${page === p ? "text-[#1b4b96]" : "text-[var(--text)]/80"}`}>
+            <a href={pageHref(p)} onClick={(e) => spaNav(e, () => goPage(p))} key={p}  aria-current={page === p ? "page" : undefined}
+              className={`relative inline-block py-1 text-sm font-semibold transition hover:text-[#1b4b96] ${page === p ? "text-[#1b4b96]" : "text-[var(--text)]/80"}`}>
               {label}
               {page === p && <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-[6px] bg-[var(--volt)]" aria-hidden="true" />}
-            </button>
+            </a>
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-2 xl:ms-0">
           <LanguagePicker lang={lang} setLang={setLang} t={t} />
-          <button type="button" onClick={() => goPage("contact")}
+          <a href={pageHref("contact")} onClick={(e) => spaNav(e, () => goPage("contact"))} 
             className="hidden rounded-[6px] bg-[var(--ink)] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1b4b96] sm:block">
             {t.getQuote}
-          </button>
+          </a>
           <button type="button" aria-label={menuOpen ? t.close : t.menu} aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
             className="grid h-10 w-10 place-items-center rounded-[6px] border border-[var(--border)] bg-white xl:hidden">
@@ -405,15 +484,15 @@ function Header({ t, lang, setLang, page, go }: {
       {menuOpen && (
         <nav className="bg-white px-4 pb-5 pt-2 xl:hidden" aria-label={tr(lang, "Mobile", "移动端导航")}>
           {([[t.home, "home"], ...nav] as [string, Page][]).map(([label, p]) => (
-            <button key={p} type="button" onClick={() => goPage(p)} aria-current={page === p ? "page" : undefined}
+            <a href={pageHref(p)} onClick={(e) => spaNav(e, () => goPage(p))} key={p}  aria-current={page === p ? "page" : undefined}
               className={`flex w-full items-center justify-between py-3.5 text-start text-base font-semibold ${page === p ? "text-[#1b4b96]" : ""}`}>
               {label}
-            </button>
+            </a>
           ))}
-          <button type="button" onClick={() => goPage("contact")}
+          <a href={pageHref("contact")} onClick={(e) => spaNav(e, () => goPage("contact"))} 
             className="mt-4 w-full rounded-[6px] bg-[var(--ink)] py-3.5 text-base font-bold text-white">
             {t.getQuote}
-          </button>
+          </a>
         </nav>
       )}
     </header>
@@ -427,10 +506,10 @@ function ProductCard({ lang, product, open, compact = false }: {
 }) {
   const name = bi(product.name, lang);
   return (
-    <button type="button" onClick={() => open(product.id)} aria-label={name}
+    <a href={productHref(product.id)} onClick={(e) => spaNav(e, () => open(product.id))}  aria-label={name}
       className="product-card group flex h-full w-full flex-col text-start">
       <span className="relative block h-64 w-full shrink-0 overflow-hidden rounded-[6px] bg-white sm:h-72">
-        <img src={cmsImg(product.image.src)} alt={bi(product.image.alt, lang)} loading="eager" decoding="async"
+        <img src={cmsImg(product.image.src)} alt={bi(product.image.alt, lang)} loading="lazy" decoding="async"
           className="absolute inset-0 h-full w-full object-contain p-3" />
       </span>
       <span className="block px-1 pt-5">
@@ -438,7 +517,7 @@ function ProductCard({ lang, product, open, compact = false }: {
         <span className="tnum font-display mt-2 block text-base font-bold text-[#1b4b96]">{cmsPlain(lang, product.headline)}</span>
         {!compact && <span className="mt-2.5 block text-sm leading-relaxed text-[var(--dim)]">{bi(product.tagline, lang)}</span>}
       </span>
-    </button>
+    </a>
   );
 }
 
@@ -492,10 +571,10 @@ function QuoteCta({ t, copy, go }: { t: Strings; copy: PageCopy; go: (p: Page) =
           <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[32px]">{copy.homeCtaTitle}</h2>
           <p className="mt-3 text-base leading-relaxed text-[#3d4f6b]">{copy.homeCtaText}</p>
         </div>
-        <button type="button" onClick={() => go("contact")}
+        <a href={pageHref("contact")} onClick={(e) => spaNav(e, () => go("contact"))} 
           className="inline-flex shrink-0 items-center gap-2 rounded-[6px] bg-[var(--ink)] px-8 py-4 text-base font-bold text-white transition hover:bg-[#1b4b96]">
           {t.getQuote}
-        </button>
+        </a>
       </div>
     </section>
   );
@@ -599,7 +678,7 @@ function HomeHero({ t, lang, go, openScenario }: { t: Strings; lang: LangCode; g
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}>
       {HOME_HERO_SLIDES.map((item, i) => (
         <img key={item.scenario} src={cmsImg(item.image)} alt={i === index ? bi(item.alt, lang) : ""} aria-hidden={i !== index}
-          fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "eager"}
+          fetchPriority={i === 0 ? "high" : "low"} loading={i === 0 ? "eager" : "lazy"} decoding="async"
           className="hero-slide-img pointer-events-none absolute inset-0 h-full w-full object-cover"
           style={{
             "--focal-desktop": item.focalDesktop, "--focal-mobile": item.focalMobile,
@@ -615,8 +694,8 @@ function HomeHero({ t, lang, go, openScenario }: { t: Strings; lang: LangCode; g
           <h1 ref={(el) => { titleFit.ref.current = el; }} style={titleFit.style} className="hero-text-in font-display font-bold leading-[1.15] tracking-tight [text-shadow:0_2px_24px_rgba(6,20,40,0.45)]">{bi(slide.title, lang)}</h1>
           <p ref={(el) => { subtitleFit.ref.current = el; }} style={{ ...subtitleFit.style, animationDelay: "120ms" }} className="hero-text-in mt-5 leading-8 text-white/85 [text-shadow:0_1px_16px_rgba(6,20,40,0.5)]">{bi(slide.subtitle, lang)}</p>
           <div className="hero-text-in mt-8 flex flex-wrap gap-3" style={{ animationDelay: "240ms" }}>
-            <button type="button" onClick={() => go("contact")} className="rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] shadow-lg shadow-black/20 transition hover:bg-[#b8edf2]">{t.getQuote}</button>
-            <button type="button" onClick={() => openScenario(slide.scenario)} className="rounded-md border border-white/50 bg-[#061428]/25 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-[2px] transition hover:border-white hover:bg-white/10">{tr(lang, "Explore by scenario", "按场景选产品")}</button>
+            <a href={pageHref("contact")} onClick={(e) => spaNav(e, () => go("contact"))}  className="rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] shadow-lg shadow-black/20 transition hover:bg-[#b8edf2]">{t.getQuote}</a>
+            <a href={scenarioHref(slide.scenario)} onClick={(e) => spaNav(e, () => openScenario(slide.scenario))}  className="rounded-md border border-white/50 bg-[#061428]/25 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-[2px] transition hover:border-white hover:bg-white/10">{tr(lang, "Explore by scenario", "按场景选产品")}</a>
           </div>
         </div>
       </div>
@@ -666,8 +745,8 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
     { areaIndex: 1, productId: "laser-mower-battery", image: applicationMowerImg, focal: "object-[50%_50%]", alt: tr(lang, "Laser-guided mower vehicle on a manicured lawn", "草坪上的激光割草设备") },
     { areaIndex: 5, productId: "parking-start-battery", image: applicationSpecialImg, focal: "object-[50%_50%]", alt: tr(lang, "Golf cart on a landscaped grounds path", "园区道路上的高尔夫球车") },
   ];
-  const sectionLink = (label: string, onClick: () => void) => (
-    <button type="button" onClick={onClick} className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">{label}</button>
+  const sectionLink = (label: string, page: Page) => (
+    <a href={pageHref(page)} onClick={(e) => spaNav(e, () => go(page))} className="inline-block shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">{label}</a>
   );
   /* Home modules: built-in sections keyed for admin reorder / hide /
      custom-module insertion (see cms homeModuleLayout). */
@@ -686,7 +765,7 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
             { image: sectionStorageImg, focal: "object-[72%_50%] md:object-[68%_50%]", alt: tr(lang, "Commercial and industrial energy storage cabinets beside a solar plant", "光伏电站旁的工商业储能柜"), title: tr(lang, "Energy Storage Systems", "储能电池系统"), desc: tr(lang, "Residential storage, C&I liquid-cooled systems, PV-storage-charging and mobile backup power.", "户用储能、工商业液冷储能、光储充及移动应急电源。"), tags: [tr(lang, "Residential", "户用储能"), tr(lang, "Commercial & industrial", "工商业储能"), tr(lang, "Mobile storage", "移动储能")] },
           ].map((line, i) => (
             <Reveal key={line.title} delay={i * 80}>
-              <button type="button" onClick={() => go("products")} aria-label={line.title} className="home-image-card group flex h-full w-full flex-col text-start">
+              <a href={pageHref("products")} onClick={(e) => spaNav(e, () => go("products"))}  aria-label={line.title} className="home-image-card group flex h-full w-full flex-col text-start">
                 <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
                   <img src={cmsImg(line.image)} alt={line.alt} loading="lazy" className={`aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03] md:aspect-[2/1] ${line.focal}`} />
                 </span>
@@ -695,7 +774,7 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
                   <span className="mt-2 block max-w-md text-sm leading-6 text-[var(--dim)]">{line.desc}</span>
                   <span className="mt-4 block text-[13px] font-semibold text-[#1b4b96]">{line.tags.join("  ·  ")}</span>
                 </span>
-              </button>
+              </a>
             </Reveal>
           ))}
         </div>
@@ -704,14 +783,14 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
     products: (
       <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={tr(lang, "Main Products", "主要产品")} /></div>{sectionLink(copy.viewAllProducts, () => go("products"))}</div>
+          <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={tr(lang, "Main Products", "主要产品")} /></div>{sectionLink(copy.viewAllProducts, "products")}</div>
           <div className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2">
             {featured.map((product, i) => {
               const scene = featuredScenes[product.id];
               const name = bi(product.name, lang);
               return (
                 <Reveal key={product.id} delay={(i % 2) * 80}>
-                  <button type="button" onClick={() => openProduct(product.id)} aria-label={name} className="home-image-card group flex h-full w-full flex-col text-start">
+                  <a href={productHref(product.id)} onClick={(e) => spaNav(e, () => openProduct(product.id))}  aria-label={name} className="home-image-card group flex h-full w-full flex-col text-start">
                     <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
                       <img src={cmsImg(scene?.image ?? product.image.src)} alt={scene?.alt ?? bi(product.image.alt, lang)} loading="lazy"
                         className={`aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03] ${scene?.focal ?? ""}`} />
@@ -721,7 +800,7 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
                       <span className="tnum mt-2 block font-display text-base font-bold text-[#1b4b96]">{cmsPlain(lang, scene?.spec ?? product.headline)}</span>
                       <span className="mt-2 block max-w-md text-sm leading-6 text-[var(--dim)]">{bi(product.tagline, lang)}</span>
                     </span>
-                  </button>
+                  </a>
                 </Reveal>
               );
             })}
@@ -731,14 +810,14 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
     ),
     applications: (
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={tr(lang, "Professional Battery Solutions Matched to Your Application", "根据应用场景，匹配专业电池解决方案")} /></div>{sectionLink(copy.viewAllApplications, () => go("solutions"))}</div>
+        <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={tr(lang, "Professional Battery Solutions Matched to Your Application", "根据应用场景，匹配专业电池解决方案")} /></div>{sectionLink(copy.viewAllApplications, "solutions")}</div>
         <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
           {homeAreaLinks.map(({ areaIndex, productId, image, focal, alt }, i) => {
             const area = AREAS[areaIndex]; const product = PRODUCTS.find((p) => p.id === productId);
             if (!area || !product) return null;
             return (
               <Reveal key={productId} delay={(i % 3) * 60}>
-                <button type="button" onClick={() => openProduct(product.id)} aria-label={bi(area.title, lang)} className="home-image-card group flex h-full w-full flex-col text-start">
+                <a href={productHref(product.id)} onClick={(e) => spaNav(e, () => openProduct(product.id))}  aria-label={bi(area.title, lang)} className="home-image-card group flex h-full w-full flex-col text-start">
                   <span className="block overflow-hidden rounded-md bg-[#dbe7f4]">
                     <img src={cmsImg(image)} alt={alt} loading="lazy" className={`aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03] ${focal}`} />
                   </span>
@@ -747,7 +826,7 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
                     <span className="mt-2 block text-sm leading-6 text-[var(--dim)]">{bi(area.text, lang)}</span>
                     <span className="mt-3 block text-sm font-semibold text-[#1b4b96] sm:text-[15px]">{tr(lang, "Matched product: {name}", "匹配产品：{name}").replace("{name}", bi(product.name, lang))}</span>
                   </span>
-                </button>
+                </a>
               </Reveal>
             );
           })}
@@ -757,12 +836,12 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
     empowerment: (
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <Reveal>
-          <button type="button" onClick={() => go("empowerment")} aria-label={copy.empowerment.homeCardTitle}
+          <a href={pageHref("empowerment")} onClick={(e) => spaNav(e, () => go("empowerment"))}  aria-label={copy.empowerment.homeCardTitle}
             className="group grid w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-white text-start shadow-[var(--shadow-soft)] transition duration-300 hover:-translate-y-1 hover:border-[rgba(36,86,166,0.28)] hover:shadow-[var(--shadow-hover)] lg:grid-cols-[1.15fr_1fr]">
             <span className="relative block overflow-hidden bg-[#dbe7f4]">
               <img src={cmsImg(empowermentModernFactoryImg)} loading="lazy" decoding="async"
                 onError={(e) => { const t = e.currentTarget; if (!t.src.endsWith(factoryFloorImg)) t.src = factoryFloorImg; }}
-                alt="" aria-hidden="true"
+                alt={tr(lang, "Modern lithium battery PACK factory exterior", "现代化锂电池 PACK 工厂外观")}
                 className="block h-60 w-full object-cover object-[68%_50%] transition duration-700 group-hover:scale-[1.03] sm:h-80 lg:h-full lg:min-h-[460px]" />
               <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[rgba(10,28,56,0.18)] via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[rgba(10,28,56,0.10)]" aria-hidden="true" />
             </span>
@@ -781,7 +860,7 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
                 </span>
               </span>
             </span>
-          </button>
+          </a>
         </Reveal>
       </section>
     ),
@@ -790,7 +869,7 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
             <SectionHead dark title={tr(lang, "Custom battery PACKs, built around your equipment", "按设备需求定制电池 PACK")} />
-            <button type="button" onClick={() => go("contact")} className="shrink-0 rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] transition hover:bg-[#b8edf2]">{tr(lang, "Submit your requirements", "提交定制需求")}</button>
+            <a href={pageHref("contact")} onClick={(e) => spaNav(e, () => go("contact"))}  className="shrink-0 rounded-md bg-white px-6 py-3.5 text-sm font-bold text-[var(--ink)] transition hover:bg-[#b8edf2]">{tr(lang, "Submit your requirements", "提交定制需求")}</a>
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {copy.homeProcess.map((step, i) => (
@@ -807,16 +886,16 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
     ),
     cases: (
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead index="06" kicker={t.cases} title={copy.homeCasesTitle} /></div>{sectionLink(copy.viewAllCases, () => go("cases"))}</div>
-        <div className="mt-9 grid gap-5 md:grid-cols-2">{homeCases.map((item, i) => <Reveal key={item.title.en} delay={i * 70}><button type="button" onClick={() => go("cases")} className="home-image-card group flex h-full w-full flex-col text-start">
+        <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead index="06" kicker={t.cases} title={copy.homeCasesTitle} /></div>{sectionLink(copy.viewAllCases, "cases")}</div>
+        <div className="mt-9 grid gap-5 md:grid-cols-2">{homeCases.map((item, i) => <Reveal key={item.title.en} delay={i * 70}><a href={pageHref("cases")} onClick={(e) => spaNav(e, () => go("cases"))}  className="home-image-card group flex h-full w-full flex-col text-start">
           <span className="block aspect-[16/10] overflow-hidden bg-[#edf2f8]"><img src={cmsImg(item.image.src)} alt={bi(item.image.alt, lang)} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" /></span>
           <span className="block p-5"><span className="block font-display text-xl font-bold text-[var(--ink)]">{bi(item.title, lang)}</span><span className="mt-2 block font-display text-lg font-bold text-[#1b4b96]">{cmsPlain(lang, item.scale)}</span><span className="mt-2 block text-sm leading-6 text-[var(--dim)]">{bi(item.config, lang)}</span></span>
-        </button></Reveal>)}</div>
+        </a></Reveal>)}</div>
       </section>
     ),
     faq: (
       <section className="bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="flex flex-wrap items-end justify-between gap-5"><div><SectionHead index="07" kicker={t.resources} title={tr(lang, "Questions from battery buyers and engineers", "采购与工程评估常见问题")} /></div>{sectionLink(tr(lang, "More news", "更多新闻"), () => go("resources"))}</div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="flex flex-wrap items-end justify-between gap-5"><div><SectionHead index="07" kicker={t.resources} title={tr(lang, "Questions from battery buyers and engineers", "采购与工程评估常见问题")} /></div>{sectionLink(tr(lang, "More news", "更多新闻"), "resources")}</div>
           <div className="mt-8 grid gap-3 md:grid-cols-2">{copy.faq.slice(0, 4).map((item) => <details key={item.q} className="rounded-lg border border-[var(--border)] bg-white p-5"><summary className="cursor-pointer font-semibold text-[var(--ink)]">{item.q}</summary><p className="mt-3 text-sm leading-7 text-[var(--dim)]">{item.a}</p></details>)}</div>
         </div>
       </section>
@@ -839,10 +918,10 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
           <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-[var(--ink)] sm:text-4xl">{m.title}</h2>
           {m.body && <p className="mt-5 max-w-xl whitespace-pre-line text-base leading-8 text-[var(--dim)]">{m.body}</p>}
           {m.linkLabel && m.linkPage && (
-            <button type="button" onClick={() => go(m.linkPage as Page)}
+            <a href={pageHref(m.linkPage as Page)} onClick={(e) => spaNav(e, () => go(m.linkPage as Page))} 
               className="mt-8 rounded-md bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#1b4b96]">
               {m.linkLabel}
-            </button>
+            </a>
           )}
         </div>
       </div>
@@ -977,10 +1056,10 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
                     )}
                     <h3 className="font-display mt-8 text-[28px] font-bold leading-tight tracking-tight">{b.title}</h3>
                     <p className="mt-3 max-w-md leading-[1.8] text-[var(--dim)]">{b.text}</p>
-                    <button type="button" onClick={() => goProducts(b.category)}
+                    <a href={pageHref("products")} onClick={(e) => spaNav(e, () => goProducts(b.category))} 
                       className="mt-8 self-start rounded-[6px] bg-[var(--ink)] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1b4b96]">
                       {t.exploreProducts}
-                    </button>
+                    </a>
                   </article>
                 </Reveal>
               );
@@ -1004,10 +1083,10 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
               </Reveal>
             </div>
             <Reveal delay={80}>
-              <button type="button" onClick={() => go("manufacturing")}
+              <a href={pageHref("manufacturing")} onClick={(e) => spaNav(e, () => go("manufacturing"))} 
                 className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">
                 {copy.viewManufacturing}
-              </button>
+              </a>
             </Reveal>
           </div>
 
@@ -1324,15 +1403,19 @@ function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduc
 
       {/* scenario switcher + intro */}
       <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-12">
-        <div className="flex flex-wrap gap-2" role="group" aria-label={tr(lang, "Application scenarios", "应用场景")}>
+        <Breadcrumb lang={lang} items={[
+          { label: t.home, href: pageHref("home"), onClick: () => go("home") },
+          { label: bi(slide.tab, lang) },
+        ]} />
+        <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label={tr(lang, "Application scenarios", "应用场景")}>
           {HOME_HERO_SLIDES.map((s) => (
-            <button key={s.scenario} type="button" onClick={() => openScenario(s.scenario)}
+            <a href={scenarioHref(s.scenario)} onClick={(e) => spaNav(e, () => openScenario(s.scenario))} key={s.scenario} 
               aria-current={s.scenario === scenarioKey ? "page" : undefined}
               className={`rounded-full border px-5 py-2.5 text-sm font-bold transition ${s.scenario === scenarioKey
                 ? "border-[var(--ink)] bg-[var(--ink)] text-white"
                 : "border-[var(--border)] bg-white text-[var(--text)] hover:border-[#2456a6]/50 hover:text-[#1b4b96]"}`}>
               {bi(s.tab, lang)}
-            </button>
+            </a>
           ))}
         </div>
         <p className="mt-8 max-w-3xl text-lg leading-relaxed text-[#34445c] sm:text-xl sm:leading-relaxed">
@@ -1349,7 +1432,7 @@ function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduc
         </p>
         <div className={`mt-9 grid gap-5 sm:grid-cols-2 ${scenario.scenes.length > 6 ? "lg:grid-cols-3 xl:grid-cols-5" : "xl:grid-cols-4"}`}>
           {scenario.scenes.map((s) => (
-            <button key={s.title.en} type="button" onClick={() => openProduct(s.productId)}
+            <a href={productHref(s.productId)} onClick={(e) => spaNav(e, () => openProduct(s.productId))} key={s.title.en} 
               aria-label={bi(s.title, lang)}
               className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-[var(--border)] bg-white text-start shadow-[var(--shadow-soft)] transition hover:-translate-y-1 hover:border-[#2456a6]/30 hover:shadow-[var(--shadow-hover)]">
               <span className="relative block overflow-hidden">
@@ -1359,7 +1442,7 @@ function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduc
               <span className="block p-5">
                 <span className="font-display block text-lg font-bold leading-snug tracking-tight">{bi(s.title, lang)}</span>
               </span>
-            </button>
+            </a>
           ))}
         </div>
 
@@ -1383,10 +1466,10 @@ function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduc
             <div className="min-w-64 flex-1">
               <SectionHead title={tr(lang, "Product line overview", "产品线一览")} />
             </div>
-            <button type="button" onClick={() => go("products")}
+            <a href={pageHref("products")} onClick={(e) => spaNav(e, () => go("products"))} 
               className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">
               {copy.viewAllProducts}
-            </button>
+            </a>
           </div>
           <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
             {lineProducts.map((p) => (
@@ -1403,7 +1486,7 @@ function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduc
         <SectionHead title={tr(lang, "Explore other scenarios", "看看其他应用场景")} />
         <div className="mt-9 grid gap-5 sm:grid-cols-3">
           {others.map((s) => (
-            <button key={s.scenario} type="button" onClick={() => openScenario(s.scenario)}
+            <a href={scenarioHref(s.scenario)} onClick={(e) => spaNav(e, () => openScenario(s.scenario))} key={s.scenario} 
               aria-label={bi(s.tab, lang)}
               className="group relative block overflow-hidden rounded-[14px] text-start shadow-[var(--shadow-soft)] transition hover:-translate-y-1 hover:shadow-[var(--shadow-hover)]">
               <img src={cmsImg(s.image)} alt={bi(s.alt, lang)} loading="lazy"
@@ -1412,7 +1495,7 @@ function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduc
               <span className="absolute inset-x-0 bottom-0 flex items-center p-5 text-white">
                 <span className="font-display text-lg font-bold tracking-tight">{bi(s.tab, lang)}</span>
               </span>
-            </button>
+            </a>
           ))}
         </div>
       </section>
@@ -1486,18 +1569,18 @@ function ProductsPage({ t, lang, initialCategory, openProduct }: {
   );
 }
 
-function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
+function ProductDetailPage({ t, lang, copy, id, back, go, openProduct, quote }: {
   t: Strings; lang: LangCode; copy: PageCopy; id: string;
-  back: () => void; openProduct: (id: string) => void; quote: (prefill: string) => void;
+  back: () => void; go: (p: Page) => void; openProduct: (id: string) => void; quote: (prefill: string) => void;
 }) {
   const product = productsList().find((p) => p.id === id);
   const [imgIdx, setImgIdx] = useState(0);
   if (!product) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 page-product-detail">
-        <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
+        <a href={pageHref("products")} onClick={(e) => spaNav(e, back)}  className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
           <span className="rotate-180 rtl:rotate-0">{I.arrow}</span>{t.backToProducts}
-        </button>
+        </a>
         <h1 className="mt-10 text-[var(--dim)]">{t.noProducts}</h1>
       </main>
     );
@@ -1510,19 +1593,21 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
     <main className="page-product-detail">
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-          <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
-            <span className="rotate-180 rtl:rotate-0">{I.arrow}</span>{t.backToProducts}
-          </button>
+          <Breadcrumb lang={lang} items={[
+            { label: t.home, href: pageHref("home"), onClick: () => go("home") },
+            { label: t.products, href: pageHref("products"), onClick: back },
+            { label: name },
+          ]} />
           <div className="mt-7 grid items-center gap-10 lg:grid-cols-2">
             <div>
               <p className="text-base font-bold uppercase tracking-[0.1em] text-[#1b4b96] sm:text-lg">{t[product.category]}</p>
               <h1 className="font-display mt-3 max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{name}</h1>
               <span className="tnum font-display mt-5 block text-2xl font-bold text-[#1b4b96]">{cmsPlain(lang, product.headline)}</span>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--dim)]">{bi(product.tagline, lang)}</p>
-              <button type="button" onClick={() => quote(`${name} · ${product.headline}`)}
+              <a href={pageHref("contact")} onClick={(e) => spaNav(e, () => quote(`${name} · ${product.headline}`))}
                 className="mt-8 inline-flex items-center gap-2 rounded-[6px] bg-[var(--ink)] px-7 py-3.5 font-bold text-white transition hover:bg-[#1b4b96]">
                 {t.requestQuote}
-              </button>
+              </a>
             </div>
             <div>
               <div className="relative h-80 overflow-hidden rounded-[6px] border border-[var(--border)] bg-white sm:h-[28rem]">
@@ -1535,7 +1620,7 @@ function ProductDetailPage({ t, lang, copy, id, back, openProduct, quote }: {
                     <button key={im.src} type="button" onClick={() => setImgIdx(i)}
                       aria-label={`${name} ${i + 1}`} aria-pressed={i === imgIdx}
                       className={`relative h-16 w-20 overflow-hidden rounded-[6px] border bg-white transition ${i === imgIdx ? "border-[#2456a6] ring-2 ring-[#2456a6]/30" : "border-[var(--border)] hover:border-[var(--ink)]/40"}`}>
-                      <img src={cmsImg(im.src)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-contain p-1.5" />
+                      <img src={cmsImg(im.src)} alt={bi(im.alt, lang)} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-1.5" />
                     </button>
                   ))}
                 </div>
@@ -2016,10 +2101,10 @@ function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; co
             <h2 className="font-display text-2xl font-bold tracking-tight sm:text-[32px]">{e.ctaTitle}</h2>
             <p className="mt-3 text-base leading-relaxed text-[#3d4f6b]">{e.ctaText}</p>
           </div>
-          <button type="button" onClick={() => go("contact")}
+          <a href={pageHref("contact")} onClick={(e) => spaNav(e, () => go("contact"))} 
             className="inline-flex shrink-0 items-center gap-2 rounded-[6px] bg-[var(--ink)] px-8 py-4 text-base font-bold text-white transition hover:bg-[#1b4b96]">
             {t.getQuote}
-          </button>
+          </a>
         </div>
       </section>
     </main>
@@ -2121,10 +2206,10 @@ function ResourcesPage({ t, lang, openArticle }: { t: Strings; lang: LangCode; o
                   </div>
                   <h2 className="font-display mt-3 text-xl font-bold leading-snug">{a.title}</h2>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--dim)]">{a.excerpt}</p>
-                  <button type="button" onClick={() => openArticle(a.id)}
+                  <a href={articleHref(a.id)} onClick={(e) => spaNav(e, () => openArticle(a.id))} 
                     className="mt-5 inline-flex items-center gap-2 self-start text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">
                     {t.readMore}
-                  </button>
+                  </a>
                 </article>
               </Reveal>
             ))}
@@ -2350,16 +2435,16 @@ function Footer({ t, lang, go, goAdmin, openScenario }: {
             {([[t.home, "home"], [t.about, "about"], [t.products, "products"], [t.solutions, "solutions"],
                [t.manufacturing, "manufacturing"], [tr(lang, "Technology Empowerment", "技术赋能"), "empowerment"],
                [t.cases, "cases"], [t.resources, "resources"], [t.contact, "contact"]] as [string, Page][]).map(([label, p]) => (
-              <p key={p}><button type="button" onClick={() => go(p)} className="text-white/75 transition hover:text-white">{label}</button></p>
+              <p key={p}><a href={pageHref(p)} onClick={(e) => spaNav(e, () => go(p))}  className="text-white/75 transition hover:text-white">{label}</a></p>
             ))}
           </nav>
           <nav aria-label={tr(lang, "Application scenarios", "应用场景")} className="space-y-2.5 text-sm font-semibold">
             <p className="text-[15px] font-bold uppercase tracking-[0.06em] text-white/60">{tr(lang, "Application scenarios", "应用场景")}</p>
             {HOME_HERO_SLIDES.map((slide) => (
               <p key={slide.scenario}>
-                <button type="button" onClick={() => openScenario(slide.scenario)} className="text-white/75 transition hover:text-white">
+                <a href={scenarioHref(slide.scenario)} onClick={(e) => spaNav(e, () => openScenario(slide.scenario))}  className="text-white/75 transition hover:text-white">
                   {bi(slide.tab, lang)}
-                </button>
+                </a>
               </p>
             ))}
           </nav>
@@ -2391,30 +2476,56 @@ function Footer({ t, lang, go, goAdmin, openScenario }: {
   );
 }
 
-function ArticleView({ t, lang, id, back, goContact }: {
-  t: Strings; lang: LangCode; id: number; back: () => void; goContact: () => void;
+function ArticleView({ t, lang, id, back, go, goContact }: {
+  t: Strings; lang: LangCode; id: number; back: () => void; go: (p: Page) => void; goContact: () => void;
 }) {
   const articles = useQuery({ queryKey: ["articles"], queryFn: () => api.listArticles({ limit: 60 }) });
   const article = articles.data?.articles.find((a) => a.id === id);
   useEffect(() => {
     if (!article) return;
-    const title = `${article.title} · ${BRAND}`;
+    const title = `${article.title} | ${BRAND}`;
     const descriptionText = article.excerpt || article.title;
-    document.title = title;
-    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (description) description.content = descriptionText;
-    const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
-    if (ogTitle) ogTitle.content = title;
-    const ogDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
-    if (ogDescription) ogDescription.content = descriptionText;
-  }, [article]);
+    const path = `/article/${article.id}`;
+    applySeo({
+      title,
+      description: descriptionText,
+      path,
+      lang,
+      ogType: "article",
+      jsonLd: [
+        webPageLd(title, descriptionText, path, lang),
+        breadcrumbLd([
+          { name: t.home, path: "/" },
+          { name: t.resources, path: "/resources" },
+          { name: article.title, path },
+        ], lang),
+        articleLd({
+          title: article.title,
+          description: descriptionText,
+          path,
+          lang: article.language,
+          category: article.category,
+          datePublished: article.createdAt,
+          dateModified: article.updatedAt,
+        }),
+      ],
+    });
+  }, [article, lang, t.home, t.resources]);
   const fmt = (iso: string) =>
     new Intl.DateTimeFormat(lang, { year: "numeric", month: "long", day: "numeric" }).format(new Date(iso));
   return (
     <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16 page-article">
-      <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
-        <span className="rotate-180 rtl:rotate-0">{I.arrow}</span>{t.backResources}
-      </button>
+      {article ? (
+        <Breadcrumb lang={lang} items={[
+          { label: t.home, href: pageHref("home"), onClick: () => go("home") },
+          { label: t.resources, href: pageHref("resources"), onClick: back },
+          { label: article.title },
+        ]} />
+      ) : (
+        <a href={pageHref("resources")} onClick={(e) => spaNav(e, back)} className="inline-flex items-center gap-2 text-sm font-bold text-[#1b4b96]">
+          <span className="rotate-180 rtl:rotate-0">{I.arrow}</span>{t.backResources}
+        </a>
+      )}
       {articles.isPending ? <h1 className="mt-10 text-[var(--dim)]">{t.resourcesTitle}</h1> : !article ? (
         <h1 className="mt-10 text-[var(--dim)]">{t.noArticles}</h1>
       ) : (
@@ -2427,10 +2538,10 @@ function ArticleView({ t, lang, id, back, goContact }: {
           <div className="mt-8 space-y-5 text-base leading-[1.85]">
             {article.body.split(/\n{2,}/).filter(Boolean).map((para, i) => <p key={i}>{para}</p>)}
           </div>
-          <button type="button" onClick={goContact}
+          <a href={pageHref("contact")} onClick={(e) => spaNav(e, goContact)} 
             className="mt-12 inline-flex items-center gap-2 rounded-[6px] bg-[var(--ink)] px-7 py-3.5 font-bold text-white transition hover:bg-[#1b4b96]">
             {t.getQuote}
-          </button>
+          </a>
         </article>
       )}
     </main>
@@ -3113,6 +3224,17 @@ export function App() {
       }
       return;
     }
+    if (IS_STANDALONE) {
+      // Real crawlable path; non-English versions carry ?lang=<code> so
+      // the URL, canonical and hreflang alternates all agree. A legacy
+      // hash link is replaced (not pushed) with its real path.
+      const next = hrefForView(view);
+      const current = `${window.location.pathname}${window.location.search}`;
+      if (current === next && !window.location.hash) return;
+      if (window.location.hash || isAdminPath()) window.history.replaceState(null, "", next);
+      else window.history.pushState(null, "", next);
+      return;
+    }
     const nextHash = hashFromView(view);
     if (isAdminPath()) {
       // Leaving /admin for a front-end page: back to the site root + hash.
@@ -3122,7 +3244,7 @@ export function App() {
     if (window.location.hash === nextHash) return;
     if (!window.location.hash) window.history.replaceState(null, "", nextHash);
     else window.history.pushState(null, "", nextHash);
-  }, [view]);
+  }, [view, lang]);
   useEffect(() => {
     const onScroll = () => setShowStickyCta(window.scrollY > 700);
     onScroll();
@@ -3155,13 +3277,29 @@ export function App() {
     if (view.kind === "article") return; // ArticleView syncs its own title/meta
     const activeProduct = view.kind === "product" ? productsList().find((p) => p.id === view.id) : undefined;
     const activeSlide = view.kind === "scenario" ? HOME_HERO_SLIDES.find((s) => s.scenario === view.id) : undefined;
+    /* Keyword-led titles for the two authored languages; the other 23
+       keep their localized page label (their body copy is translated in
+       translations.ts, but a new English title string would not be). */
+    const seoTitles: Record<Page, string> = {
+      home: tr(lang, "Lithium Battery PACK & Energy Storage Manufacturer | Universal Aerial Power", "万航益电｜锂电池 PACK 与储能系统制造商"),
+      about: tr(lang, "About Us – Battery PACK Manufacturer in Anhui, China | Universal Aerial Power", "关于万航益电｜安徽锂电池 PACK 制造商"),
+      products: tr(lang, "Custom Lithium Battery Packs & Energy Storage Products | Universal Aerial Power", "锂电池 PACK 与储能产品中心｜万航益电"),
+      solutions: tr(lang, "Battery & Energy Storage Solutions by Application | Universal Aerial Power", "电池与储能解决方案｜万航益电"),
+      manufacturing: tr(lang, "Battery PACK Manufacturing, Testing & Quality | Universal Aerial Power", "制造能力与质量｜万航益电电池 PACK 工厂"),
+      empowerment: tr(lang, "Build Your Own Lithium Battery Factory & Local Brand | Universal Aerial Power", "技术赋能｜自建锂电池工厂与本土品牌｜万航益电"),
+      cases: tr(lang, "Energy Storage Project Cases & Deployments | Universal Aerial Power", "储能项目案例｜万航益电"),
+      resources: tr(lang, "Battery News & Technical Resources | Universal Aerial Power", "资源中心｜万航益电新闻与技术动态"),
+      contact: tr(lang, "Contact Us – Get a Battery Pack Quote | Universal Aerial Power", "联系我们｜获取电池 PACK 报价｜万航益电"),
+    };
     const title = activeProduct
-      ? `${bi(activeProduct.name, lang)} · ${BRAND}`
+      ? `${bi(activeProduct.name, lang)} | ${BRAND}`
       : activeSlide
-        ? `${bi(activeSlide.tab, lang)} · ${BRAND}`
-      : page === "home" || page === "other"
-        ? `${BRAND} ${BRAND_CN} — ${tr(lang, "Power Batteries & Energy Storage", "动力电池与储能")}`
-        : `${pageLabel[page]} · ${BRAND}`;
+        ? `${bi(activeSlide.title, lang)} | ${BRAND}`
+        : view.kind === "admin"
+          ? `${tr(lang, "Admin", "后台")} · ${BRAND}`
+          : lang === "en" || lang === "zh-Hans" || lang === "zh-Hant"
+            ? seoTitles[page === "other" ? "home" : page]
+            : `${pageLabel[page === "other" ? "home" : page]} | ${BRAND}`;
     const descriptions: Record<Page, string> = {
       home: tr(lang, "Universal Aerial Power manufactures custom lithium battery packs and energy storage systems for vehicle, industrial and renewable energy applications.", "万航益电专注定制锂电池 PACK 与储能系统，服务车辆、工业与可再生能源应用。"),
       about: tr(lang, "Learn about Universal Aerial Power, our battery engineering capabilities, manufacturing facilities, quality systems and certifications.", "了解万航益电的电池工程能力、制造设施、质量体系与资质认证。"),
@@ -3174,23 +3312,49 @@ export function App() {
       contact: tr(lang, "Contact Universal Aerial Power for custom battery pack engineering, energy storage solutions and project quotations.", "联系万航益电，获取定制电池 PACK 工程、储能方案与项目报价。"),
     };
     const descriptionText = activeProduct
-      ? bi(activeProduct.tagline, lang)
+      ? `${bi(activeProduct.tagline, lang)} ${cmsPlain(lang, activeProduct.headline)}`
       : activeSlide
         ? bi(activeSlide.subtitle, lang)
         : descriptions[page === "other" ? "home" : page];
-    document.title = title;
-    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (description) description.content = descriptionText;
-    const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
-    if (ogTitle) ogTitle.content = title;
-    const ogDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
-    if (ogDescription) ogDescription.content = descriptionText;
-    const twitterTitle = document.querySelector<HTMLMetaElement>('meta[name="twitter:title"]');
-    if (twitterTitle) twitterTitle.content = title;
-    const twitterDescription = document.querySelector<HTMLMetaElement>('meta[name="twitter:description"]');
-    if (twitterDescription) twitterDescription.content = descriptionText;
+    const path = pathFromView(view);
+    const crumbs = activeProduct
+      ? [{ name: t.home, path: "/" }, { name: t.products, path: "/products" }, { name: bi(activeProduct.name, lang), path }]
+      : activeSlide
+        ? [{ name: t.home, path: "/" }, { name: bi(activeSlide.tab, lang), path }]
+        : page === "home" || page === "other"
+          ? [{ name: t.home, path: "/" }]
+          : [{ name: t.home, path: "/" }, { name: pageLabel[page], path }];
+    const jsonLd: Record<string, unknown>[] = [
+      webPageLd(title, descriptionText, path, lang),
+      breadcrumbLd(crumbs, lang),
+    ];
+    if (activeProduct) {
+      jsonLd.push(productLd({
+        name: bi(activeProduct.name, lang),
+        description: bi(activeProduct.tagline, lang),
+        headline: cmsPlain(lang, activeProduct.headline),
+        category: t[activeProduct.category],
+        path, lang,
+      }));
+    }
+    if (view.kind === "products") {
+      jsonLd.push(itemListLd(t.products,
+        productsList().map((p) => ({ name: bi(p.name, lang), path: `/product/${p.id}` })), lang));
+    }
+    if (view.kind === "contact" || view.kind === "home") {
+      jsonLd.push(faqLd(view.kind === "home" ? copy.faq.slice(0, 4) : copy.faq));
+    }
+    applySeo({
+      title,
+      description: descriptionText,
+      path,
+      lang,
+      ogType: activeProduct ? "product" : "website",
+      noindex: view.kind === "admin",
+      jsonLd: view.kind === "admin" ? [] : jsonLd,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, lang, view]);
+  }, [page, lang, view, copy]);
   const dir = langMeta(lang).dir;
 
   if (view.kind === "admin") {
@@ -3204,10 +3368,10 @@ export function App() {
     <div ref={rootRef} dir={dir} lang={lang} className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <Header t={t} lang={lang} setLang={setLang} page={page} go={go} />
       {view.kind === "article" ? (
-        <ArticleView t={t} lang={lang} id={view.id} back={() => go("resources")} goContact={() => go("contact")} />
+        <ArticleView t={t} lang={lang} id={view.id} back={() => go("resources")} go={go} goContact={() => go("contact")} />
       ) : view.kind === "product" ? (
         <ProductDetailPage key={view.id} t={t} lang={lang} copy={copy} id={view.id}
-          back={() => go("products")} openProduct={openProduct} quote={quote} />
+          back={() => go("products")} go={go} openProduct={openProduct} quote={quote} />
       ) : view.kind === "scenario" ? (
         <ScenarioPage key={view.id} t={t} lang={lang} copy={copy} scenarioKey={view.id}
           go={go} openScenario={openScenario} openProduct={openProduct} />
@@ -3233,10 +3397,10 @@ export function App() {
       <Footer t={t} lang={lang} go={go} goAdmin={() => setView({ kind: "admin" })} openScenario={openScenario} />
       {(view.kind === "home" || view.kind === "products" || view.kind === "product" || view.kind === "scenario") && showStickyCta && (
         <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-safe sm:hidden">
-          <button type="button" onClick={() => go("contact")}
+          <a href={pageHref("contact")} onClick={(e) => spaNav(e, () => go("contact"))} 
             className="mb-3 flex w-full items-center justify-center gap-2 rounded-[6px] bg-[var(--ink)] py-3.5 text-base font-bold text-white">
             {t.getQuote}
-          </button>
+          </a>
         </div>
       )}
     </div>
