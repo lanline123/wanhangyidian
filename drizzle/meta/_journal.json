@@ -22,6 +22,13 @@
       "when": 1797306083059,
       "tag": "0003_site_content_cms",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797313339450,
+      "tag": "0004_oss_config",
+      "breakpoints": true
     }
   ]
 }

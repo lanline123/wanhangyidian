@@ -29,6 +29,12 @@ export interface CmsCustomCase {
 export interface CmsCustomArea { title: string; text: string; image: string }
 export interface CmsCustomMarket { name: string; region: string; image: string }
 
+/** Admin-added home page module (title/body/image/optional page link). */
+export interface CmsCustomModule {
+  id: string; title: string; body: string; image: string;
+  linkLabel: string; linkPage: string;
+}
+
 export interface CmsDoc {
   texts?: Record<string, Record<string, string>>;
   images?: Record<string, string>;
@@ -40,6 +46,49 @@ export interface CmsDoc {
     areas?: CmsCustomArea[];
     markets?: CmsCustomMarket[];
   };
+  /** Home page module arrangement: `order` lists module keys (built-in
+   *  keys below plus `custom:<id>`), `hidden` removes built-ins from the
+   *  page (restorable), `custom` holds admin-added modules. */
+  homeModules?: {
+    order?: string[];
+    hidden?: string[];
+    custom?: CmsCustomModule[];
+  };
+}
+
+/** Built-in home page modules, in default order. */
+export const HOME_MODULES: { key: string; zh: string; en: string }[] = [
+  { key: "hero", zh: "顶部轮播", en: "Hero slides" },
+  { key: "business", zh: "业务方向", en: "Business lines" },
+  { key: "products", zh: "主要产品", en: "Main products" },
+  { key: "applications", zh: "应用场景", en: "Applications" },
+  { key: "empowerment", zh: "技术赋能宽卡", en: "Technology empowerment card" },
+  { key: "process", zh: "定制流程（深色板块）", en: "Custom process (dark band)" },
+  { key: "cases", zh: "案例", en: "Cases" },
+  { key: "faq", zh: "常见问题", en: "FAQ" },
+  { key: "cta", zh: "询价引导", en: "Quote call-to-action" },
+];
+
+/** Effective home module order + hidden set + custom modules from a doc
+ *  (defaults to the built-in order with nothing hidden). Unknown keys are
+ *  dropped; built-ins missing from `order` keep their relative place at
+ *  the end so a stale doc can never lose a section. */
+export function homeModuleLayout(source?: CmsDoc): {
+  order: string[]; hidden: Set<string>; custom: CmsCustomModule[];
+} {
+  const layout = (source ?? doc).homeModules ?? {};
+  const custom = Array.isArray(layout.custom) ? layout.custom : [];
+  const valid = new Set([
+    ...HOME_MODULES.map((m) => m.key),
+    ...custom.map((m) => `custom:${m.id}`),
+  ]);
+  const order = (layout.order ?? []).filter((k) => valid.has(k));
+  for (const m of HOME_MODULES) if (!order.includes(m.key)) order.push(m.key);
+  for (const m of custom) {
+    const key = `custom:${m.id}`;
+    if (!order.includes(key)) order.push(key);
+  }
+  return { order, hidden: new Set(layout.hidden ?? []), custom };
 }
 
 let doc: CmsDoc = {};

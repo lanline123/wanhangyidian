@@ -29,6 +29,22 @@ export const siteContent = sqliteTable("site_content", {
     .$defaultFn(() => new Date()),
 });
 
+/** Singleton row (id = 1): Aliyun OSS settings for admin image uploads.
+ *  The access key secret is stored server-side only and never returned to
+ *  the client (getOssConfig reports only whether one is set). */
+export const ossConfig = sqliteTable("oss_config", {
+  id: integer("id").primaryKey(),
+  endpoint: text("endpoint").notNull().default(""),
+  bucket: text("bucket").notNull().default(""),
+  accessKeyId: text("access_key_id").notNull().default(""),
+  accessKeySecret: text("access_key_secret").notNull().default(""),
+  publicDomain: text("public_domain").notNull().default(""),
+  prefix: text("prefix").notNull().default("site-images"),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
 export const articles = sqliteTable("articles", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   title: text("title").notNull(),

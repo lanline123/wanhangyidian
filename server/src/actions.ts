@@ -182,6 +182,122 @@ export const Actions = {
     },
   }),
 
+  getOssConfig: defineAction({
+    description: "Returns the admin OSS (object storage) settings for image uploads; the access key secret is never returned, only whether one is saved.",
+    request: z.object({}),
+    response: z.object({
+      configured: z.boolean(),
+      endpoint: z.string(),
+      bucket: z.string(),
+      accessKeyId: z.string(),
+      hasSecret: z.boolean(),
+      publicDomain: z.string(),
+      prefix: z.string(),
+      updatedAt: z.string().nullable(),
+    }),
+    async handler(ctx) {
+      requireOwner(ctx);
+      const rows = await ctx.db<typeof schema>().select().from(schema.ossConfig).limit(1);
+      const row = rows[0];
+      return {
+        configured: Boolean(row?.endpoint && row?.bucket && row?.accessKeyId && row?.accessKeySecret),
+        endpoint: row?.endpoint ?? "",
+        bucket: row?.bucket ?? "",
+        accessKeyId: row?.accessKeyId ?? "",
+        hasSecret: Boolean(row?.accessKeySecret),
+        publicDomain: row?.publicDomain ?? "",
+        prefix: row?.prefix ?? "site-images",
+        updatedAt: row ? row.updatedAt.toISOString() : null,
+      };
+    },
+  }),
+
+  saveOssConfig: defineAction({
+    description: "Saves the admin OSS settings (endpoint, bucket, access keys, public domain, key prefix); an empty secret keeps the previously saved one.",
+    request: z.object({
+      endpoint: z.string().trim().max(200).default(""),
+      bucket: z.string().trim().max(120).default(""),
+      accessKeyId: z.string().trim().max(200).default(""),
+      accessKeySecret: z.string().max(200).default(""),
+      publicDomain: z.string().trim().max(300).default(""),
+      prefix: z.string().trim().max(120).default("site-images"),
+    }),
+    response: z.object({ ok: z.boolean(), configured: z.boolean() }),
+    async handler(ctx, args) {
+      requireOwner(ctx);
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.ossConfig).limit(1);
+      const secret = args.accessKeySecret.trim() || rows[0]?.accessKeySecret || "";
+      const values = {
+        id: 1,
+        endpoint: args.endpoint.replace(/^https?:\/\//i, "").replace(/\/+$/, ""),
+        bucket: args.bucket,
+        accessKeyId: args.accessKeyId,
+        accessKeySecret: secret,
+        publicDomain: args.publicDomain.replace(/\/+$/, ""),
+        prefix: args.prefix.replace(/^\/+|\/+$/g, "") || "site-images",
+        updatedAt: new Date(),
+      };
+      await db.insert(schema.ossConfig).values(values)
+        .onConflictDoUpdate({ target: schema.ossConfig.id, set: values });
+      ctx.invalidateQueries();
+      return {
+        ok: true,
+        configured: Boolean(values.endpoint && values.bucket && values.accessKeyId && secret),
+      };
+    },
+  }),
+
+  uploadImageToOss: defineAction({
+    description: "Uploads one admin image (data URL) to the configured OSS bucket and returns its public URL for use as a site image replacement.",
+    request: z.object({
+      slot: z.string().trim().min(1).max(120),
+      dataUrl: z.string().min(1).max(12000000),
+    }),
+    response: z.object({ url: z.string(), key: z.string() }),
+    async handler(ctx, args) {
+      requireOwner(ctx);
+      const rows = await ctx.db<typeof schema>().select().from(schema.ossConfig).limit(1);
+      const cfg = rows[0];
+      if (!cfg?.endpoint || !cfg.bucket || !cfg.accessKeyId || !cfg.accessKeySecret) {
+        throw new Error("OSS 尚未配置完整，请先在后台「图片存储 OSS」里填写 endpoint、bucket 与密钥。");
+      }
+      const match = args.dataUrl.match(/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/);
+      if (!match) throw new Error("图片格式不支持，请上传 JPG / PNG / WebP / GIF。");
+      const contentType = match[1] ?? "image/jpeg";
+      const ext = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : contentType === "image/gif" ? "gif" : "jpg";
+      const bytes = Uint8Array.from(atob(match[2] ?? ""), (c) => c.charCodeAt(0));
+      if (bytes.length === 0 || bytes.length > 8_000_000) {
+        throw new Error("图片大小不合适（需小于 8 MB）。");
+      }
+      const safeSlot = args.slot.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "image";
+      const key = `${cfg.prefix}/${safeSlot}-${Date.now()}.${ext}`;
+      const date = new Date().toUTCString();
+      // Aliyun OSS signature V1: base64(HMAC-SHA1(secret, stringToSign)).
+      const stringToSign = `PUT\n\n${contentType}\n${date}\n/${cfg.bucket}/${key}`;
+      const cryptoKey = await crypto.subtle.importKey(
+        "raw", new TextEncoder().encode(cfg.accessKeySecret),
+        { name: "HMAC", hash: "SHA-1" }, false, ["sign"],
+      );
+      const signature = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(stringToSign));
+      const authorization = `OSS ${cfg.accessKeyId}:${btoa(String.fromCharCode(...new Uint8Array(signature)))}`;
+      const host = `${cfg.bucket}.${cfg.endpoint}`;
+      const res = await fetch(`https://${host}/${key.split("/").map(encodeURIComponent).join("/")}`, {
+        method: "PUT",
+        headers: { Authorization: authorization, Date: date, "Content-Type": contentType },
+        body: bytes,
+      });
+      if (!res.ok) {
+        const detail = (await res.text()).slice(0, 300);
+        throw new Error(`OSS 上传失败（HTTP ${res.status}）。请检查 endpoint、bucket 与密钥权限。${detail ? ` ${detail}` : ""}`);
+      }
+      const base = cfg.publicDomain
+        ? (/^https?:\/\//i.test(cfg.publicDomain) ? cfg.publicDomain : `https://${cfg.publicDomain}`)
+        : `https://${host}`;
+      return { url: `${base}/${key}`, key };
+    },
+  }),
+
   listInquiries: defineAction({
     description: "Lists visitor inquiries for the admin area, newest first.",
     request: z.object({ limit: z.number().int().positive().max(500).default(200) }),

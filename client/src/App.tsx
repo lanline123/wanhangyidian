@@ -12,7 +12,7 @@ AREAS, BRAND, BRAND_CN, CASES, CATEGORIES, addressLine, companyName,
 CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, SLOGAN, bi, pageCopy, tr,
 type Area, type BiText, type CaseStudy, type CatKey, type PageCopy, type Product, type SpecTable,
 } from "./content";
-import { cmsCollection, cmsCustom, cmsHidden, cmsImg, cmsPlain, cmsSetting, cmsText, parseCmsDoc, setCmsDoc } from "./cms";
+import { cmsCollection, cmsCustom, cmsHidden, cmsImg, cmsPlain, cmsSetting, cmsText, homeModuleLayout, parseCmsDoc, setCmsDoc, type CmsCustomModule } from "./cms";
 import { AdminContent, ADMIN_CONTENT_MODULES, type AdminModuleKey } from "./AdminContent";
 import solutionCompositionImg from "./assets/solutions/solution-composition.jpg";
 import testingLabImg from "./assets/testing-lab.jpg";
@@ -672,10 +672,13 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
   const plainSectionLink = (label: string, onClick: () => void) => (
     <button type="button" onClick={onClick} className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">{label}</button>
   );
-  return (
-    <main className="page-home">
+  /* Home modules: built-in sections keyed for admin reorder / hide /
+     custom-module insertion (see cms homeModuleLayout). */
+  const sections: Record<string, ReactNode> = {
+    hero: (
       <HomeHero t={t} lang={lang} go={go} openScenario={openScenario} />
-
+    ),
+    business: (
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="max-w-2xl">
           <SectionHead index="01" kicker={tr(lang, "WHAT WE BUILD", "业务方向")} title={tr(lang, "Covering Power and Energy Storage with Integrated Solutions", "覆盖动力与储能，提供一体化解决方案")} />
@@ -700,7 +703,8 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
           ))}
         </div>
       </section>
-
+    ),
+    products: (
       <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={tr(lang, "Main Products", "主要产品")} /></div>{plainSectionLink(copy.viewAllProducts, () => go("products"))}</div>
@@ -727,7 +731,8 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
           </div>
         </div>
       </section>
-
+    ),
+    applications: (
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={tr(lang, "Professional Battery Solutions Matched to Your Application", "根据应用场景，匹配专业电池解决方案")} /></div>{plainSectionLink(copy.viewAllApplications, () => go("solutions"))}</div>
         <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
@@ -751,16 +756,15 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
           })}
         </div>
       </section>
-
-      {/* technology empowerment: the single merged home module — the wide
-          entry-card style from Main Products, moved to this position with
-          the combined title; whole card opens the empowerment page */}
+    ),
+    empowerment: (
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <Reveal>
           <button type="button" onClick={() => go("empowerment")} aria-label={copy.empowerment.homeCardTitle}
             className="group grid w-full overflow-hidden rounded-[14px] border border-[var(--border)] bg-white text-start shadow-[var(--shadow-soft)] transition duration-300 hover:-translate-y-1 hover:border-[rgba(36,86,166,0.25)] hover:shadow-[var(--shadow-hover)] lg:min-h-[440px] lg:grid-cols-[1.08fr_1fr]">
             <span className="relative block overflow-hidden bg-[#dbe7f4]">
               <img src={cmsImg(empowermentModernFactoryImg)} loading="lazy"
+                onError={(e) => { const t = e.currentTarget; if (!t.src.endsWith(factoryFloorImg)) t.src = factoryFloorImg; }}
                 alt={tr(lang, "Modern automated lithium battery factory with robotic arms on the PACK production line", "现代化锂电池工厂：机械臂 PACK 自动化产线")}
                 className="aspect-[16/9] h-full w-full object-cover transition duration-700 group-hover:scale-[1.03] lg:absolute lg:inset-0 lg:aspect-auto" />
             </span>
@@ -774,7 +778,8 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
           </button>
         </Reveal>
       </section>
-
+    ),
+    process: (
       <section className="bg-[var(--ink)] py-16 text-white sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
@@ -793,7 +798,8 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
           </div>
         </div>
       </section>
-
+    ),
+    cases: (
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead index="06" kicker={t.cases} title={copy.homeCasesTitle} /></div>{sectionLink(copy.viewAllCases, () => go("cases"))}</div>
         <div className="mt-9 grid gap-5 md:grid-cols-2">{homeCases.map((item, i) => <Reveal key={item.title.en} delay={i * 70}><button type="button" onClick={() => go("cases")} className="home-image-card group flex h-full w-full flex-col text-start">
@@ -801,13 +807,50 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
           <span className="block p-5"><span className="block font-display text-xl font-bold text-[var(--ink)]">{bi(item.title, lang)}</span><span className="mt-2 block font-display text-lg font-bold text-[#1b4b96]">{cmsPlain(lang, item.scale)}</span><span className="mt-2 block text-sm leading-6 text-[var(--dim)]">{bi(item.config, lang)}</span></span>
         </button></Reveal>)}</div>
       </section>
-
+    ),
+    faq: (
       <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="flex flex-wrap items-end justify-between gap-5"><div><SectionHead index="07" kicker={t.resources} title={tr(lang, "Questions from battery buyers and engineers", "采购与工程评估常见问题")} /></div>{sectionLink(tr(lang, "More news", "更多新闻"), () => go("resources"))}</div>
           <div className="mt-8 grid gap-3 md:grid-cols-2">{copy.faq.slice(0, 4).map((item) => <details key={item.q} className="rounded-lg border border-[var(--border)] bg-white p-5"><summary className="cursor-pointer font-semibold text-[var(--ink)]">{item.q}</summary><p className="mt-3 text-sm leading-7 text-[var(--dim)]">{item.a}</p></details>)}</div>
         </div>
       </section>
+    ),
+    cta: (
       <QuoteCta t={t} copy={copy} go={go} />
+    ),
+  };
+  const layout = homeModuleLayout();
+  const customSection = (m: CmsCustomModule) => (
+    <section key={m.id} className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className={`grid items-center gap-10 ${m.image ? "lg:grid-cols-2" : ""}`}>
+        {m.image && (
+          <div className="overflow-hidden rounded-[14px] bg-[#dbe7f4]">
+            <img src={m.image} alt={m.title} loading="lazy" className="aspect-[16/10] w-full object-cover" />
+          </div>
+        )}
+        <div>
+          <span className="mb-6 block h-1 w-12 rounded-full bg-[var(--volt)]" aria-hidden="true" />
+          <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-[var(--ink)] sm:text-4xl">{m.title}</h2>
+          {m.body && <p className="mt-5 max-w-xl whitespace-pre-line text-base leading-8 text-[var(--dim)]">{m.body}</p>}
+          {m.linkLabel && m.linkPage && (
+            <button type="button" onClick={() => go(m.linkPage as Page)}
+              className="mt-8 rounded-md bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#1b4b96]">
+              {m.linkLabel}
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+  return (
+    <main className="page-home">
+      {layout.order.filter((key) => !layout.hidden.has(key)).map((key) => {
+        if (key.startsWith("custom:")) {
+          const m = layout.custom.find((c) => `custom:${c.id}` === key);
+          return m ? customSection(m) : null;
+        }
+        return <div key={key} className="contents">{sections[key]}</div>;
+      })}
     </main>
   );
 }
@@ -1792,6 +1835,7 @@ function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; co
           <Reveal delay={80}>
             <div className="overflow-hidden rounded-[14px]">
               <img src={cmsImg(empowermentLocalImg)} loading="lazy"
+                onError={(e) => { const t = e.currentTarget; if (!t.src.endsWith(factoryFloorImg)) t.src = factoryFloorImg; }}
                 alt={tr(lang, "Local battery factory with solar panels, e-scooters, a battery-swap station and storage cabinets", "本地电池工厂：光伏、电动车、换电站与储能柜")}
                 className="aspect-[4/3] w-full object-cover object-[62%_50%] lg:aspect-[5/4]" />
             </div>

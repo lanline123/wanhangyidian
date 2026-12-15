@@ -7,10 +7,11 @@ import {
   COPY, PRODUCTS, bi, pageCopy, type BiText,
 } from "./content";
 import { IMAGE_SLOTS, INLINE_TEXTS } from "./cms-catalog";
+import { IMAGE_PREVIEWS } from "./image-previews";
 import {
-  cmsSourceKey, parseCmsDoc,
+  HOME_MODULES, cmsSourceKey, homeModuleLayout, parseCmsDoc,
   type CmsCustomArea, type CmsCustomCase, type CmsCustomMarket,
-  type CmsCustomProduct, type CmsDoc,
+  type CmsCustomModule, type CmsCustomProduct, type CmsDoc,
 } from "./cms";
 
 /* Admin "全站内容编辑": every public module's copy (25 languages), images,
@@ -21,11 +22,11 @@ import {
 export type AdminModuleKey =
   | "settings" | "strings" | "home" | "about" | "products" | "solutions"
   | "manufacturing" | "empowerment" | "cases" | "resources" | "contact"
-  | "images" | "collections";
+  | "images" | "oss" | "modules" | "collections";
 type ModuleKey =
   | "settings" | "strings" | "home" | "about" | "products" | "solutions"
   | "manufacturing" | "empowerment" | "cases" | "resources" | "contact"
-  | "images" | "collections";
+  | "images" | "oss" | "modules" | "collections";
 
 export const ADMIN_CONTENT_MODULES: { key: AdminModuleKey; zh: string; en: string }[] = [
   { key: "settings", zh: "站点设置", en: "Site settings" },
@@ -40,6 +41,8 @@ export const ADMIN_CONTENT_MODULES: { key: AdminModuleKey; zh: string; en: strin
   { key: "resources", zh: "资源中心", en: "Resources" },
   { key: "contact", zh: "联系我们与询价表单", en: "Contact & quote form" },
   { key: "images", zh: "图片（全站）", en: "Images (site-wide)" },
+  { key: "oss", zh: "图片存储 OSS", en: "Image storage (OSS)" },
+  { key: "modules", zh: "页面模块（首页）", en: "Page modules (home)" },
   { key: "collections", zh: "列表管理（显隐/排序/新增）", en: "Lists (show/hide, order, add)" },
 ];
 
@@ -55,7 +58,9 @@ export const ADMIN_MODULE_DESC: Record<AdminModuleKey, { zh: string; en: string 
   cases: { zh: "案例标题、规模、配置与运行逻辑", en: "Case titles, scale, configuration and operating logic" },
   resources: { zh: "资源中心页面文案", en: "Resources page copy" },
   contact: { zh: "联系我们页面与询价表单文案", en: "Contact page and quote-form copy" },
-  images: { zh: "全站图片槽位，上传替换或恢复原图", en: "Every image slot site-wide — upload a replacement or restore the original" },
+  images: { zh: "全站图片按页面分组，显示位置与当前图，上传替换或恢复原图", en: "Site images grouped by page with position names and current previews — upload a replacement or restore the original" },
+  oss: { zh: "阿里云 OSS 配置：endpoint、bucket、密钥与访问域名；配置后后台换图自动上传到 OSS", en: "Aliyun OSS settings: endpoint, bucket, access keys and public domain; once set, image replacements upload to OSS" },
+  modules: { zh: "首页模块排序、隐藏/恢复，新增图文模块或删除自定义模块", en: "Reorder or hide home modules, add image/text modules, delete custom ones" },
   collections: { zh: "产品/案例/应用/重点市场的显隐、排序与新增", en: "Show/hide, reorder and add products, cases, areas and markets" },
 };
 
@@ -437,7 +442,11 @@ export function AdminContent({ lang, module, onModuleChange }: {
         </div>
       )}
 
-      {module === "images" ? (
+      {module === "oss" ? (
+        <OssSettings zh={zh} />
+      ) : module === "modules" ? (
+        <ModuleEditor doc={doc} zh={zh} onChange={update} clone={clone} />
+      ) : module === "images" ? (
         <ImageEditor doc={doc} search={q} zh={zh} onChange={update} clone={clone} />
       ) : module === "collections" ? (
         <CollectionEditor doc={doc} zh={zh} onChange={update} clone={clone} />
@@ -495,6 +504,7 @@ export function AdminContent({ lang, module, onModuleChange }: {
         </>
       )}
 
+      {module !== "oss" && (
       <div className="sticky bottom-3 z-10 mt-8 flex flex-wrap items-center gap-3 rounded-xl bg-slate-900 px-4 py-3 shadow-lg">
         <button type="button" className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-500 disabled:opacity-40" disabled={!dirty || save.isPending}
           onClick={() => save.mutate(doc)}>
@@ -509,8 +519,166 @@ export function AdminContent({ lang, module, onModuleChange }: {
               : A("No customizations yet — the site shows its original content.", "尚未自定义，前台为原始内容。")}
         </span>
       </div>
+      )}
     </section>
   );
+}
+
+/* ---- OSS image storage -------------------------------------------------
+ * When OSS is configured in the admin, replacement images upload to the
+ * bucket and the CMS doc stores the public URL; otherwise the compressed
+ * data URL is stored in the doc as before. */
+
+function useOssConfigured(): boolean {
+  const query = useQuery({ queryKey: ["oss-config"], queryFn: () => api.getOssConfig({}) });
+  return query.data?.configured === true;
+}
+
+/** Compress, then upload to OSS when configured; returns the value to store
+ *  in the CMS doc (public URL or data URL). */
+async function uploadSiteImage(file: File, slot: string, ossConfigured: boolean): Promise<string> {
+  const dataUrl = await fileToDataUrl(file);
+  if (!ossConfigured) return dataUrl;
+  const { url } = await api.uploadImageToOss({ slot, dataUrl });
+  return url;
+}
+
+function OssSettings({ zh }: { zh: boolean }) {
+  const A = (en: string, cn: string) => (zh ? cn : en);
+  const qc = useQueryClient();
+  const query = useQuery({ queryKey: ["oss-config"], queryFn: () => api.getOssConfig({}) });
+  const [form, setForm] = useState<{
+    endpoint: string; bucket: string; accessKeyId: string;
+    accessKeySecret: string; publicDomain: string; prefix: string;
+  } | null>(null);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  if (form === null && query.data) {
+    setForm({
+      endpoint: query.data.endpoint, bucket: query.data.bucket,
+      accessKeyId: query.data.accessKeyId, accessKeySecret: "",
+      publicDomain: query.data.publicDomain, prefix: query.data.prefix,
+    });
+  }
+  const save = useMutation({
+    mutationFn: () => api.saveOssConfig(form ?? {
+      endpoint: "", bucket: "", accessKeyId: "", accessKeySecret: "", publicDomain: "", prefix: "site-images",
+    }),
+    onSuccess: (result) => {
+      setError("");
+      setNotice(result.configured
+        ? A("OSS settings saved. Image replacements in the admin now upload to OSS.",
+            "OSS 配置已保存。后台换图将自动上传到 OSS，前台使用 OSS 图片地址。")
+        : A("Saved, but OSS is not fully configured yet — fill in endpoint, bucket and both keys.",
+            "已保存，但 OSS 尚未配置完整：请补齐 endpoint、bucket 与 AccessKey。"));
+      qc.invalidateQueries({ queryKey: ["oss-config"] });
+    },
+    onError: (e) => setError(e instanceof Error ? e.message : A("Save failed.", "保存失败。")),
+  });
+  if (query.isPending || form === null) {
+    return <p className="mt-5 rounded-xl border border-slate-200 bg-white px-6 py-10 text-slate-500 shadow-sm">{A("Loading OSS settings…", "正在加载 OSS 配置…")}</p>;
+  }
+  if (query.isError) {
+    return <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-6 py-8 text-sm text-red-700">{A("Could not load OSS settings. Refresh and try again.", "无法读取 OSS 配置，请刷新后重试。")}</p>;
+  }
+  const field = (
+    key: keyof typeof form, label: string, placeholder: string,
+    opts?: { type?: string; hint?: string },
+  ) => (
+    <label className="block">
+      <span className="mb-1.5 block text-sm font-bold text-slate-700">{label}</span>
+      <input className={inputCls} type={opts?.type ?? "text"} value={form[key]}
+        placeholder={placeholder} aria-label={label} autoComplete="off"
+        onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+      {opts?.hint && <span className="mt-1 block text-xs leading-5 text-slate-500">{opts.hint}</span>}
+    </label>
+  );
+  return (
+    <div className="mt-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <p className="text-sm leading-6 text-slate-600">
+        {A("Aliyun OSS bucket for site images. Once configured, every image replacement in this admin uploads to OSS and the public site loads it from your bucket / domain. Without OSS, replacements are stored in the site database as before.",
+          "用于存放前台图片的阿里云 OSS。配置完成后，后台每次换图都会上传到 OSS，前台从 bucket / 自定义域名加载图片；未配置时仍按原方式存入站点数据库。")}
+      </p>
+      <p role="status" className={`mt-4 rounded-lg px-4 py-3 text-sm font-semibold ${query.data?.configured ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>
+        {query.data?.configured
+          ? A(`OSS is active: ${query.data.bucket} @ ${query.data.endpoint}`, `OSS 已启用：${query.data.bucket} @ ${query.data.endpoint}`)
+          : A("OSS is not configured yet.", "OSS 尚未配置，换图暂存入站点数据库。")}
+      </p>
+      {notice && <p role="status" className="mt-4 rounded-lg bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-800">{notice}</p>}
+      {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p>}
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        {field("endpoint", "Endpoint", "oss-cn-hangzhou.aliyuncs.com", {
+          hint: A("Bucket region endpoint, without https://", "bucket 所在地域的 endpoint，不用带 https://"),
+        })}
+        {field("bucket", "Bucket", "my-site-images")}
+        {field("accessKeyId", "AccessKey ID", "LTAI…")}
+        {field("accessKeySecret", "AccessKey Secret",
+          query.data?.hasSecret ? A("Saved — leave blank to keep", "已保存，留空不修改") : "••••••••",
+          { type: "password", hint: A("Stored on the server only; never shown again.", "只保存在服务器端，保存后不再回显。") })}
+        {field("publicDomain", A("Public domain (optional)", "访问域名（可选）"), "img.universalah.com", {
+          hint: A("Custom/CDN domain bound to the bucket; blank uses bucket.endpoint.", "绑定 bucket 的自定义或 CDN 域名；留空则用 bucket.endpoint 访问。"),
+        })}
+        {field("prefix", A("Key prefix (folder)", "存储目录前缀"), "site-images")}
+      </div>
+      <button type="button" className={`${primaryCls} mt-6`} disabled={save.isPending}
+        onClick={() => save.mutate()}>
+        {save.isPending ? A("Saving…", "保存中…") : A("Save OSS settings", "保存 OSS 配置")}
+      </button>
+    </div>
+  );
+}
+
+/* ---- Image slots grouped by page/module -------------------------------- */
+
+interface ImageGroup { key: string; zh: string; en: string; match: (path: string, slot: string) => boolean }
+
+const IMAGE_GROUPS: ImageGroup[] = [
+  { key: "brand", zh: "品牌与页眉页脚", en: "Brand, header & footer", match: (_p, s) => s === "logo" || s === "logo-white" },
+  { key: "hero", zh: "首页 · 顶部轮播", en: "Home · hero slides", match: (p) => p.startsWith("hero/") },
+  { key: "home", zh: "首页 · 各板块", en: "Home · sections", match: (p) => p.startsWith("home/") },
+  { key: "headers", zh: "各页面 · 页头大图", en: "Page headers", match: (p) => p.startsWith("headers/") },
+  { key: "products", zh: "产品中心 · 产品图", en: "Products", match: (p) => p.startsWith("products/") },
+  { key: "portable", zh: "便携储能 · 场景图", en: "Portable storage scenes", match: (p) => p.startsWith("portable/") },
+  { key: "applications", zh: "解决方案 · 应用领域", en: "Solutions · applications", match: (p, s) => p.startsWith("applications/") || s === "solution-composition" },
+  { key: "empowerment", zh: "技术赋能", en: "Technology empowerment", match: (p) => p.startsWith("empowerment/") || p.startsWith("markets/") || p.startsWith("partners/") },
+  { key: "cases", zh: "案例", en: "Cases", match: (p) => p.startsWith("cases/") },
+  { key: "about", zh: "关于我们 · 制造能力", en: "About & manufacturing", match: (p) => p.startsWith("about/") || !p.includes("/") },
+];
+
+/** Human position names for the slots admins replace most; the rest fall
+ *  back to a readable form of the slot name. */
+const SLOT_LABELS: Record<string, { zh: string; en: string }> = {
+  "logo": { zh: "页眉 Logo（彩色）", en: "Header logo (colour)" },
+  "logo-white": { zh: "页脚 Logo（白色）", en: "Footer logo (white)" },
+  "empowerment-modern-factory": { zh: "首页技术赋能宽卡图（现代化工厂）", en: "Home empowerment wide-card image (modern factory)" },
+  "empowerment-local": { zh: "技术赋能页 · 本地工厂定位图", en: "Empowerment page · local factory image" },
+  "factory": { zh: "工厂实景（PACK 车间）", en: "Factory floor (PACK workshop)" },
+  "factory-building-new": { zh: "关于我们 · 厂房外观", en: "About · factory building" },
+  "mission-background": { zh: "关于我们 · 使命背景图", en: "About · mission background" },
+  "slide-vehicle-pack": { zh: "轮播 1 · 车辆动力", en: "Slide 1 · Vehicle power" },
+  "slide-ci-ess": { zh: "轮播 2 · 工商储能", en: "Slide 2 · C&I storage" },
+  "slide-residential-ess": { zh: "轮播 3 · 户用储能", en: "Slide 3 · Residential storage" },
+  "slide-portable-storage": { zh: "轮播 4 · 便携储能", en: "Slide 4 · Portable storage" },
+  "header-products-new": { zh: "产品中心页头", en: "Products page header" },
+  "header-solutions-new": { zh: "解决方案页头", en: "Solutions page header" },
+  "header-manufacturing-new": { zh: "制造能力页头", en: "Manufacturing page header" },
+  "header-empowerment": { zh: "技术赋能页头", en: "Empowerment page header" },
+  "header-cases-new": { zh: "案例页头", en: "Cases page header" },
+  "header-contact": { zh: "联系我们页头", en: "Contact page header" },
+  "header-battery-pack": { zh: "关于我们页头", en: "About page header" },
+  "section-main-products": { zh: "首页 · 主要产品板块图", en: "Home · main products section" },
+  "section-power-battery": { zh: "首页 · 动力电池板块图", en: "Home · power battery section" },
+  "section-energy-storage": { zh: "首页 · 储能板块图", en: "Home · energy storage section" },
+  "section-applications": { zh: "首页 · 应用场景板块图", en: "Home · applications section" },
+  "product-vehicle": { zh: "首页主推 · 车辆 PACK", en: "Home featured · vehicle PACK" },
+  "product-tractor": { zh: "首页主推 · 无人拖拉机电池", en: "Home featured · tractor battery" },
+  "product-ci-storage": { zh: "首页主推 · 工商储", en: "Home featured · C&I storage" },
+};
+
+function slotLabel(slot: string, zh: boolean): string {
+  const known = SLOT_LABELS[slot];
+  if (known) return zh ? known.zh : known.en;
+  return slot.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function ImageEditor({ doc, search, zh, onChange, clone }: {
@@ -518,61 +686,291 @@ function ImageEditor({ doc, search, zh, onChange, clone }: {
   onChange: (doc: CmsDoc) => void; clone: () => CmsDoc;
 }) {
   const [error, setError] = useState("");
-  const slots = IMAGE_SLOTS.filter((s) =>
-    !search || s.slot.includes(search) || s.path.toLowerCase().includes(search));
+  const [busySlot, setBusySlot] = useState("");
+  const [urlDraft, setUrlDraft] = useState<Record<string, string>>({});
+  const ossConfigured = useOssConfigured();
+  const visible = IMAGE_SLOTS.filter((s) =>
+    !search || s.slot.includes(search) || s.path.toLowerCase().includes(search)
+    || slotLabel(s.slot, true).includes(search) || slotLabel(s.slot, false).toLowerCase().includes(search));
+  const groups = IMAGE_GROUPS
+    .map((g) => ({ ...g, slots: visible.filter((s) => g.match(s.path, s.slot)) }))
+    .filter((g) => g.slots.length > 0);
+  const grouped = new Set(groups.flatMap((g) => g.slots.map((s) => s.slot)));
+  const rest = visible.filter((s) => !grouped.has(s.slot));
+  if (rest.length > 0) {
+    groups.push({ key: "other", zh: "其他图片", en: "Other images", match: () => false, slots: rest });
+  }
+  const setSlot = (slot: string, value: string | undefined) => {
+    const next = clone();
+    next.images = next.images ?? {};
+    if (value === undefined) delete next.images[slot];
+    else next.images[slot] = value;
+    onChange(next);
+  };
   const upload = async (slot: string, file: File | undefined) => {
     if (!file) return;
+    setBusySlot(slot);
     try {
-      const dataUrl = await fileToDataUrl(file);
-      const next = clone();
-      next.images = next.images ?? {};
-      next.images[slot] = dataUrl;
-      onChange(next);
+      setSlot(slot, await uploadSiteImage(file, slot, ossConfigured));
       setError("");
-    } catch {
-      setError(zh ? "图片读取失败，请换一张图片。" : "Could not read that image.");
+    } catch (e) {
+      setError(e instanceof Error && e.message
+        ? e.message
+        : (zh ? "图片读取失败，请换一张图片。" : "Could not read that image."));
+    } finally {
+      setBusySlot("");
     }
   };
   return (
     <>
       {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p>}
-      <p className="mt-5 text-sm font-medium text-slate-500">
+      <p className="mt-5 text-sm font-medium leading-6 text-slate-500">
         {zh
-          ? `全站 ${slots.length} 张图片。上传新图即替换对应位置（自动压缩），恢复默认即用回原图。`
-          : `${slots.length} images site-wide. Upload to replace a slot (auto-compressed); restore to use the original.`}
+          ? `全站 ${visible.length} 张图片，按页面分组。每张卡片显示它在前台的位置和当前图片；上传新图或填图片网址即可替换，恢复原图即用回默认图。${ossConfigured ? "当前已启用 OSS，上传的图片存到 OSS。" : "当前未配置 OSS，上传的图片存入站点数据库（可在「图片存储 OSS」里配置）。"}替换后记得点底部「保存并发布」。`
+          : `${visible.length} images grouped by page. Each card shows where the image appears and the current picture; upload or paste an image URL to replace it, or restore the original. ${ossConfigured ? "OSS is active — uploads go to your bucket." : "OSS is not configured — uploads are stored in the site database (see Image storage (OSS))."} Remember to Save & publish.`}
       </p>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {slots.map(({ slot, path }) => {
-          const override = doc.images?.[slot];
-          return (
-            <div key={slot} className={`rounded-xl border p-4 shadow-sm ${override ? "border-blue-400 bg-blue-50/60" : "border-slate-200 bg-white"}`}>
-              {override ? (
-                <img src={override} alt={slot} className="h-36 w-full rounded-lg object-cover" />
-              ) : (
-                <div className="flex h-36 w-full items-center justify-center rounded-lg bg-slate-100 px-3 text-center text-xs font-semibold text-slate-500">
-                  {zh ? "当前为原图" : "Original image"}<br />{path}
+      {groups.map((group) => (
+        <section key={group.key} className="mt-8">
+          <h3 className="text-base font-bold text-slate-800">
+            {zh ? group.zh : group.en}
+            <span className="ml-2 text-sm font-medium text-slate-400">{group.slots.length}</span>
+          </h3>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {group.slots.map(({ slot, path }) => {
+              const override = doc.images?.[slot];
+              const current = override ?? IMAGE_PREVIEWS[slot];
+              const isOss = Boolean(override && /^https?:\/\//.test(override));
+              return (
+                <div key={slot} className={`rounded-xl border p-4 shadow-sm ${override ? "border-blue-400 bg-blue-50/60" : "border-slate-200 bg-white"}`}>
+                  {current ? (
+                    <img src={current} alt={slotLabel(slot, zh)} loading="lazy"
+                      className="h-36 w-full rounded-lg bg-slate-100 object-cover" />
+                  ) : (
+                    <div className="flex h-36 w-full items-center justify-center rounded-lg bg-slate-100 px-3 text-center text-xs font-semibold text-slate-500">
+                      {path}
+                    </div>
+                  )}
+                  <p className="mt-3 text-sm font-bold leading-5 text-slate-800">{slotLabel(slot, zh)}</p>
+                  <p className="mt-0.5 truncate text-xs text-slate-400" title={path}>{slot} · {path}</p>
+                  <p className="mt-1.5 text-xs font-semibold">
+                    {override
+                      ? <span className="text-blue-700">{zh ? (isOss ? "当前为已替换图（OSS/网址）" : "当前为已替换图（本地上传）") : (isOss ? "Replaced (OSS / URL)" : "Replaced (uploaded)")}</span>
+                      : <span className="text-slate-400">{zh ? "当前为原图" : "Original image"}</span>}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <label className={`${btnCls} cursor-pointer ${busySlot === slot ? "pointer-events-none opacity-50" : ""}`}>
+                      {busySlot === slot ? (zh ? "上传中…" : "Uploading…") : (zh ? "上传替换" : "Upload replacement")}
+                      <input type="file" accept="image/*" className="hidden" aria-label={`${slotLabel(slot, zh)} ${zh ? "上传替换" : "upload replacement"}`}
+                        onChange={(e) => { void upload(slot, e.target.files?.[0]); e.target.value = ""; }} />
+                    </label>
+                    {override && (
+                      <button type="button" className={btnCls} onClick={() => setSlot(slot, undefined)}>
+                        {zh ? "恢复原图" : "Restore original"}
+                      </button>
+                    )}
+                  </div>
+                  <div className="mt-2.5 flex gap-2">
+                    <input className={`${inputCls} !py-2 text-xs`} value={urlDraft[slot] ?? ""}
+                      placeholder={zh ? "或粘贴图片网址 https://…" : "Or paste an image URL https://…"}
+                      aria-label={`${slotLabel(slot, zh)} ${zh ? "图片网址" : "image URL"}`}
+                      onChange={(e) => setUrlDraft({ ...urlDraft, [slot]: e.target.value })} />
+                    <button type="button" className={`${btnCls} shrink-0`}
+                      disabled={!/^https?:\/\/\S+$/.test((urlDraft[slot] ?? "").trim())}
+                      onClick={() => { setSlot(slot, (urlDraft[slot] ?? "").trim()); setUrlDraft({ ...urlDraft, [slot]: "" }); }}>
+                      {zh ? "用网址" : "Use URL"}
+                    </button>
+                  </div>
                 </div>
-              )}
-              <p className="mt-3 truncate text-sm font-bold" title={path}>{slot}</p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                <label className={`${btnCls} cursor-pointer`}>
-                  {zh ? "上传替换" : "Upload replacement"}
-                  <input type="file" accept="image/*" className="hidden" aria-label={`${slot} ${zh ? "上传替换" : "upload replacement"}`}
-                    onChange={(e) => { void upload(slot, e.target.files?.[0]); e.target.value = ""; }} />
-                </label>
-                {override && (
-                  <button type="button" className={btnCls} onClick={() => {
-                    const next = clone();
-                    if (next.images) delete next.images[slot];
-                    onChange(next);
-                  }}>
-                    {zh ? "恢复原图" : "Restore original"}
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      {visible.length === 0 && (
+        <p className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-slate-500">
+          {zh ? "没有匹配的图片。" : "No images match your search."}
+        </p>
+      )}
+    </>
+  );
+}
+
+
+/* ---- Home page modules: reorder, hide/restore, add/edit/delete ------- */
+
+const MODULE_LINK_PAGES: { key: string; zh: string; en: string }[] = [
+  { key: "", zh: "不加按钮", en: "No button" },
+  { key: "products", zh: "产品中心", en: "Products" },
+  { key: "solutions", zh: "解决方案", en: "Solutions" },
+  { key: "manufacturing", zh: "制造能力", en: "Manufacturing" },
+  { key: "empowerment", zh: "技术赋能", en: "Technology empowerment" },
+  { key: "cases", zh: "案例", en: "Cases" },
+  { key: "about", zh: "关于我们", en: "About" },
+  { key: "contact", zh: "联系我们 / 询价", en: "Contact / quote" },
+];
+
+function ModuleEditor({ doc, zh, onChange, clone }: {
+  doc: CmsDoc; zh: boolean;
+  onChange: (doc: CmsDoc) => void; clone: () => CmsDoc;
+}) {
+  const A = (en: string, cn: string) => (zh ? cn : en);
+  const [error, setError] = useState("");
+  const [draft, setDraft] = useState({ title: "", body: "", image: "", linkLabel: "", linkPage: "" });
+  const ossConfigured = useOssConfigured();
+  const layout = homeModuleLayout(doc);
+
+  const apply = (mutate: (next: CmsDoc) => void) => {
+    const next = clone();
+    next.homeModules = {
+      order: [...layout.order],
+      hidden: [...layout.hidden],
+      custom: layout.custom.map((m) => ({ ...m })),
+    };
+    mutate(next);
+    onChange(next);
+  };
+  const move = (index: number, dir: -1 | 1) => {
+    const target = index + dir;
+    if (target < 0 || target >= layout.order.length) return;
+    apply((next) => {
+      const order = next.homeModules?.order ?? [];
+      const [item] = order.splice(index, 1);
+      if (item) order.splice(target, 0, item);
+    });
+  };
+  const toggleHidden = (key: string) => apply((next) => {
+    const hidden = new Set(next.homeModules?.hidden ?? []);
+    if (hidden.has(key)) hidden.delete(key); else hidden.add(key);
+    if (next.homeModules) next.homeModules.hidden = [...hidden];
+  });
+  const updateCustom = (id: string, patch: Partial<CmsCustomModule>) => apply((next) => {
+    const list = next.homeModules?.custom ?? [];
+    const item = list.find((m) => m.id === id);
+    if (item) Object.assign(item, patch);
+  });
+  const deleteCustom = (id: string) => apply((next) => {
+    if (!next.homeModules) return;
+    next.homeModules.custom = (next.homeModules.custom ?? []).filter((m) => m.id !== id);
+    next.homeModules.order = (next.homeModules.order ?? []).filter((k) => k !== `custom:${id}`);
+    next.homeModules.hidden = (next.homeModules.hidden ?? []).filter((k) => k !== `custom:${id}`);
+  });
+  const addCustom = () => {
+    if (!draft.title.trim()) {
+      setError(A("Give the new module a title first.", "请先填写新模块标题。"));
+      return;
+    }
+    const id = `m${Date.now().toString(36)}`;
+    apply((next) => {
+      next.homeModules?.custom?.push({ id, ...draft, title: draft.title.trim() });
+      next.homeModules?.order?.push(`custom:${id}`);
+    });
+    setDraft({ title: "", body: "", image: "", linkLabel: "", linkPage: "" });
+    setError("");
+  };
+  const pickImage = async (file: File | undefined, slot: string, done: (image: string) => void) => {
+    if (!file) return;
+    try {
+      done(await uploadSiteImage(file, slot, ossConfigured));
+      setError("");
+    } catch (e) {
+      setError(e instanceof Error && e.message ? e.message : A("Image upload failed.", "图片上传失败。"));
+    }
+  };
+  const customFields = (
+    values: { title: string; body: string; image: string; linkLabel: string; linkPage: string },
+    set: (patch: Partial<typeof values>) => void, slot: string,
+  ) => (
+    <div className="mt-3 grid gap-3">
+      <input className={inputCls} value={values.title} aria-label={A("Module title", "模块标题")}
+        placeholder={A("Module title", "模块标题")}
+        onChange={(e) => set({ title: e.target.value })} />
+      <textarea className={inputCls} rows={3} value={values.body} aria-label={A("Module text", "模块正文")}
+        placeholder={A("Module text (optional)", "模块正文（可选）")}
+        onChange={(e) => set({ body: e.target.value })} />
+      <div className="flex flex-wrap items-center gap-3">
+        {values.image && <img src={values.image} alt="" className="h-16 w-24 rounded-lg object-cover" />}
+        <label className={`${btnCls} cursor-pointer`}>
+          {values.image ? A("Replace image", "更换图片") : A("Upload image", "上传图片")}
+          <input type="file" accept="image/*" className="hidden" aria-label={A("Module image", "模块图片")}
+            onChange={(e) => { void pickImage(e.target.files?.[0], slot, (image) => set({ image })); e.target.value = ""; }} />
+        </label>
+        {values.image && (
+          <button type="button" className={btnCls} onClick={() => set({ image: "" })}>
+            {A("Remove image", "去掉图片")}
+          </button>
+        )}
+        <input className={`${inputCls} min-w-52 flex-1`} value={values.image.startsWith("http") ? values.image : ""}
+          placeholder={A("…or paste an image URL https://…", "…或粘贴图片网址 https://…")}
+          aria-label={A("Module image URL", "模块图片网址")}
+          onChange={(e) => set({ image: e.target.value.trim() })} />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input className={inputCls} value={values.linkLabel} aria-label={A("Button label", "按钮文字")}
+          placeholder={A("Button label (optional)", "按钮文字（可选，如：了解更多）")}
+          onChange={(e) => set({ linkLabel: e.target.value })} />
+        <select className={inputCls} value={values.linkPage} aria-label={A("Button target page", "按钮跳转页面")}
+          onChange={(e) => set({ linkPage: e.target.value })}>
+          {MODULE_LINK_PAGES.map((p) => (
+            <option key={p.key} value={p.key}>{zh ? p.zh : p.en}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p>}
+      <p className="mt-5 text-sm font-medium leading-6 text-slate-500">
+        {A("Home page modules in display order. Move them up/down, hide one to remove it from the page (restore any time), or add your own image/text module. Text and images inside built-in modules are edited in their own modules above. Remember to Save & publish.",
+          "以下是首页模块的显示顺序：可上移/下移排序，隐藏即从前台删减（随时可恢复），也可新增图文模块。内置模块里的文字和图片在各自模块里改。改完记得点底部「保存并发布」。")}
+      </p>
+      <ol className="mt-4 grid gap-3">
+        {layout.order.map((key, index) => {
+          const builtin = HOME_MODULES.find((m) => m.key === key);
+          const custom = key.startsWith("custom:")
+            ? layout.custom.find((m) => `custom:${m.id}` === key) : undefined;
+          const hidden = layout.hidden.has(key);
+          const name = builtin ? (zh ? builtin.zh : builtin.en)
+            : (custom?.title || A("Custom module", "自定义模块"));
+          return (
+            <li key={key} className={`rounded-xl border p-4 shadow-sm ${hidden ? "border-dashed border-slate-300 bg-slate-50 opacity-70" : "border-slate-200 bg-white"}`}>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-500">{index + 1}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-bold text-slate-800">{name}</span>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${custom ? "bg-violet-100 text-violet-700" : "bg-slate-100 text-slate-500"}`}>
+                  {custom ? A("Custom", "自定义") : A("Built-in", "内置")}
+                </span>
+                {hidden && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">{A("Hidden", "已隐藏")}</span>}
+                <button type="button" className={btnCls} disabled={index === 0}
+                  aria-label={`${name} ${A("move up", "上移")}`} onClick={() => move(index, -1)}>↑</button>
+                <button type="button" className={btnCls} disabled={index === layout.order.length - 1}
+                  aria-label={`${name} ${A("move down", "下移")}`} onClick={() => move(index, 1)}>↓</button>
+                <button type="button" className={btnCls} onClick={() => toggleHidden(key)}>
+                  {hidden ? A("Restore", "恢复显示") : A("Hide (remove)", "隐藏（删减）")}
+                </button>
+                {custom && (
+                  <button type="button" className={`${btnCls} !border-red-200 !text-red-700`}
+                    onClick={() => deleteCustom(custom.id)}>
+                    {A("Delete module", "删除模块")}
                   </button>
                 )}
               </div>
-            </div>
+              {custom && customFields(custom, (patch) => updateCustom(custom.id, patch), `module-${custom.id}`)}
+            </li>
           );
         })}
+      </ol>
+      <div className="mt-6 rounded-xl border border-blue-200 bg-blue-50/50 p-5">
+        <h3 className="text-base font-bold text-slate-800">{A("Add a module", "新增模块")}</h3>
+        <p className="mt-1 text-sm text-slate-500">
+          {A("A title with optional text, image and button. It is added at the end of the home page; move it up to place it.",
+            "标题 + 可选正文、图片和按钮。新增后排在首页末尾，可用上移调整位置。")}
+        </p>
+        {customFields(draft, (patch) => setDraft({ ...draft, ...patch }), "module-new")}
+        <button type="button" className={`${primaryCls} mt-4`} onClick={addCustom}>
+          {A("Add module", "新增模块")}
+        </button>
       </div>
     </>
   );
@@ -667,6 +1065,7 @@ function CustomItems({ doc, zh, onChange, clone }: {
   const [kind, setKind] = useState<"products" | "cases" | "areas" | "markets">("products");
   const [form, setForm] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
+  const ossConfigured = useOssConfigured();
   const custom = doc.custom ?? {};
 
   const fieldsFor: Record<typeof kind, { key: string; label: string }[]> = {
@@ -784,7 +1183,9 @@ function CustomItems({ doc, zh, onChange, clone }: {
             aria-label={zh ? "条目图片" : "Item image"}
             onChange={(e) => {
               const file = e.target.files?.[0];
-              if (file) void fileToDataUrl(file).then((dataUrl) => setForm((prev) => ({ ...prev, image: dataUrl })));
+              if (file) void uploadSiteImage(file, `custom-${kind}`, ossConfigured)
+                .then((image) => setForm((prev) => ({ ...prev, image })))
+                .catch((e) => setError(e instanceof Error && e.message ? e.message : (zh ? "图片上传失败。" : "Image upload failed.")));
             }} />
         </label>
       </div>

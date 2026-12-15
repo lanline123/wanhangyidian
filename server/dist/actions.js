@@ -6085,6 +6085,16 @@ var siteContent = sqliteTable("site_content", {
   doc: text("doc").notNull().default("{}"),
   updatedAt: integer2("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date)
 });
+var ossConfig = sqliteTable("oss_config", {
+  id: integer2("id").primaryKey(),
+  endpoint: text("endpoint").notNull().default(""),
+  bucket: text("bucket").notNull().default(""),
+  accessKeyId: text("access_key_id").notNull().default(""),
+  accessKeySecret: text("access_key_secret").notNull().default(""),
+  publicDomain: text("public_domain").notNull().default(""),
+  prefix: text("prefix").notNull().default("site-images"),
+  updatedAt: integer2("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date)
+});
 var articles = sqliteTable("articles", {
   id: integer2("id").primaryKey({ autoIncrement: true }),
   title: text("title").notNull(),
@@ -6277,6 +6287,117 @@ var Actions = {
       await db.insert(siteContent).values({ id: 1, doc: args.doc, updatedAt: now }).onConflictDoUpdate({ target: siteContent.id, set: { doc: args.doc, updatedAt: now } });
       ctx.invalidateQueries();
       return { ok: true, updatedAt: now.toISOString() };
+    }
+  }),
+  getOssConfig: defineAction({
+    description: "Returns the admin OSS (object storage) settings for image uploads; the access key secret is never returned, only whether one is saved.",
+    request: object({}),
+    response: object({
+      configured: boolean2(),
+      endpoint: string2(),
+      bucket: string2(),
+      accessKeyId: string2(),
+      hasSecret: boolean2(),
+      publicDomain: string2(),
+      prefix: string2(),
+      updatedAt: string2().nullable()
+    }),
+    async handler(ctx) {
+      requireOwner(ctx);
+      const rows = await ctx.db().select().from(ossConfig).limit(1);
+      const row = rows[0];
+      return {
+        configured: Boolean(row?.endpoint && row?.bucket && row?.accessKeyId && row?.accessKeySecret),
+        endpoint: row?.endpoint ?? "",
+        bucket: row?.bucket ?? "",
+        accessKeyId: row?.accessKeyId ?? "",
+        hasSecret: Boolean(row?.accessKeySecret),
+        publicDomain: row?.publicDomain ?? "",
+        prefix: row?.prefix ?? "site-images",
+        updatedAt: row ? row.updatedAt.toISOString() : null
+      };
+    }
+  }),
+  saveOssConfig: defineAction({
+    description: "Saves the admin OSS settings (endpoint, bucket, access keys, public domain, key prefix); an empty secret keeps the previously saved one.",
+    request: object({
+      endpoint: string2().trim().max(200).default(""),
+      bucket: string2().trim().max(120).default(""),
+      accessKeyId: string2().trim().max(200).default(""),
+      accessKeySecret: string2().max(200).default(""),
+      publicDomain: string2().trim().max(300).default(""),
+      prefix: string2().trim().max(120).default("site-images")
+    }),
+    response: object({ ok: boolean2(), configured: boolean2() }),
+    async handler(ctx, args) {
+      requireOwner(ctx);
+      const db = ctx.db();
+      const rows = await db.select().from(ossConfig).limit(1);
+      const secret = args.accessKeySecret.trim() || rows[0]?.accessKeySecret || "";
+      const values = {
+        id: 1,
+        endpoint: args.endpoint.replace(/^https?:\/\//i, "").replace(/\/+$/, ""),
+        bucket: args.bucket,
+        accessKeyId: args.accessKeyId,
+        accessKeySecret: secret,
+        publicDomain: args.publicDomain.replace(/\/+$/, ""),
+        prefix: args.prefix.replace(/^\/+|\/+$/g, "") || "site-images",
+        updatedAt: new Date
+      };
+      await db.insert(ossConfig).values(values).onConflictDoUpdate({ target: ossConfig.id, set: values });
+      ctx.invalidateQueries();
+      return {
+        ok: true,
+        configured: Boolean(values.endpoint && values.bucket && values.accessKeyId && secret)
+      };
+    }
+  }),
+  uploadImageToOss: defineAction({
+    description: "Uploads one admin image (data URL) to the configured OSS bucket and returns its public URL for use as a site image replacement.",
+    request: object({
+      slot: string2().trim().min(1).max(120),
+      dataUrl: string2().min(1).max(12000000)
+    }),
+    response: object({ url: string2(), key: string2() }),
+    async handler(ctx, args) {
+      requireOwner(ctx);
+      const rows = await ctx.db().select().from(ossConfig).limit(1);
+      const cfg = rows[0];
+      if (!cfg?.endpoint || !cfg.bucket || !cfg.accessKeyId || !cfg.accessKeySecret) {
+        throw new Error("OSS \u5C1A\u672A\u914D\u7F6E\u5B8C\u6574\uFF0C\u8BF7\u5148\u5728\u540E\u53F0\u300C\u56FE\u7247\u5B58\u50A8 OSS\u300D\u91CC\u586B\u5199 endpoint\u3001bucket \u4E0E\u5BC6\u94A5\u3002");
+      }
+      const match = args.dataUrl.match(/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/);
+      if (!match)
+        throw new Error("\u56FE\u7247\u683C\u5F0F\u4E0D\u652F\u6301\uFF0C\u8BF7\u4E0A\u4F20 JPG / PNG / WebP / GIF\u3002");
+      const contentType = match[1] ?? "image/jpeg";
+      const ext = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : contentType === "image/gif" ? "gif" : "jpg";
+      const bytes = Uint8Array.from(atob(match[2] ?? ""), (c) => c.charCodeAt(0));
+      if (bytes.length === 0 || bytes.length > 8000000) {
+        throw new Error("\u56FE\u7247\u5927\u5C0F\u4E0D\u5408\u9002\uFF08\u9700\u5C0F\u4E8E 8 MB\uFF09\u3002");
+      }
+      const safeSlot = args.slot.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "image";
+      const key = `${cfg.prefix}/${safeSlot}-${Date.now()}.${ext}`;
+      const date = new Date().toUTCString();
+      const stringToSign = `PUT
+
+${contentType}
+${date}
+/${cfg.bucket}/${key}`;
+      const cryptoKey = await crypto.subtle.importKey("raw", new TextEncoder().encode(cfg.accessKeySecret), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+      const signature = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(stringToSign));
+      const authorization = `OSS ${cfg.accessKeyId}:${btoa(String.fromCharCode(...new Uint8Array(signature)))}`;
+      const host = `${cfg.bucket}.${cfg.endpoint}`;
+      const res = await fetch(`https://${host}/${key.split("/").map(encodeURIComponent).join("/")}`, {
+        method: "PUT",
+        headers: { Authorization: authorization, Date: date, "Content-Type": contentType },
+        body: bytes
+      });
+      if (!res.ok) {
+        const detail = (await res.text()).slice(0, 300);
+        throw new Error(`OSS \u4E0A\u4F20\u5931\u8D25\uFF08HTTP ${res.status}\uFF09\u3002\u8BF7\u68C0\u67E5 endpoint\u3001bucket \u4E0E\u5BC6\u94A5\u6743\u9650\u3002${detail ? ` ${detail}` : ""}`);
+      }
+      const base = cfg.publicDomain ? /^https?:\/\//i.test(cfg.publicDomain) ? cfg.publicDomain : `https://${cfg.publicDomain}` : `https://${host}`;
+      return { url: `${base}/${key}`, key };
     }
   }),
   listInquiries: defineAction({

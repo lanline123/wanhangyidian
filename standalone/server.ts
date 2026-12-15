@@ -83,6 +83,16 @@ db.exec(`
     doc TEXT NOT NULL DEFAULT '{}',
     updated_at INTEGER NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS oss_config (
+    id INTEGER PRIMARY KEY,
+    endpoint TEXT NOT NULL DEFAULT '',
+    bucket TEXT NOT NULL DEFAULT '',
+    access_key_id TEXT NOT NULL DEFAULT '',
+    access_key_secret TEXT NOT NULL DEFAULT '',
+    public_domain TEXT NOT NULL DEFAULT '',
+    prefix TEXT NOT NULL DEFAULT 'site-images',
+    updated_at INTEGER NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS articles (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
@@ -246,16 +256,24 @@ function recordLoginFailure(ip: string) {
 const ADMIN_ACTIONS = new Set([
   "listInquiries", "updateInquiryStatus", "deleteInquiry",
   "listAllArticles", "saveArticle", "deleteArticle", "saveSiteContent",
+  "getOssConfig", "saveOssConfig", "uploadImageToOss",
 ]);
+
+type OssRow = {
+  endpoint: string; bucket: string; access_key_id: string;
+  access_key_secret: string; public_domain: string; prefix: string;
+  updated_at: number;
+};
+const ossRow = () => db.query<OssRow, []>("SELECT * FROM oss_config WHERE id = 1").get();
 
 type ActionResult = { data: unknown; setCookie?: string };
 
-function runAction(
+async function runAction(
   action: string,
   args: Record<string, unknown>,
   req: Request,
   clientIp: string,
-): ActionResult {
+): Promise<ActionResult> {
   switch (action) {
     case "adminSession": {
       const user = sessionUsername(req);
@@ -344,6 +362,85 @@ function runAction(
          ON CONFLICT(id) DO UPDATE SET doc = excluded.doc, updated_at = excluded.updated_at`,
       ).run(doc, now);
       return { data: { ok: true, updatedAt: new Date(now).toISOString() } };
+    }
+    case "getOssConfig": {
+      const row = ossRow();
+      return {
+        data: {
+          configured: Boolean(row?.endpoint && row?.bucket && row?.access_key_id && row?.access_key_secret),
+          endpoint: row?.endpoint ?? "",
+          bucket: row?.bucket ?? "",
+          accessKeyId: row?.access_key_id ?? "",
+          hasSecret: Boolean(row?.access_key_secret),
+          publicDomain: row?.public_domain ?? "",
+          prefix: row?.prefix ?? "site-images",
+          updatedAt: row ? new Date(row.updated_at).toISOString() : null,
+        },
+      };
+    }
+    case "saveOssConfig": {
+      const secret = (typeof args.accessKeySecret === "string" ? args.accessKeySecret.trim() : "")
+        || ossRow()?.access_key_secret || "";
+      const values = {
+        endpoint: str(args, "endpoint", 200).replace(/^https?:\/\//i, "").replace(/\/+$/, ""),
+        bucket: str(args, "bucket", 120),
+        accessKeyId: str(args, "accessKeyId", 200),
+        publicDomain: str(args, "publicDomain", 300).replace(/\/+$/, ""),
+        prefix: str(args, "prefix", 120, "site-images").replace(/^\/+|\/+$/g, "") || "site-images",
+      };
+      db.query(
+        `INSERT INTO oss_config (id, endpoint, bucket, access_key_id, access_key_secret, public_domain, prefix, updated_at)
+         VALUES (1, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET endpoint = excluded.endpoint, bucket = excluded.bucket,
+           access_key_id = excluded.access_key_id, access_key_secret = excluded.access_key_secret,
+           public_domain = excluded.public_domain, prefix = excluded.prefix, updated_at = excluded.updated_at`,
+      ).run(values.endpoint, values.bucket, values.accessKeyId, secret,
+        values.publicDomain, values.prefix, Date.now());
+      return {
+        data: {
+          ok: true,
+          configured: Boolean(values.endpoint && values.bucket && values.accessKeyId && secret),
+        },
+      };
+    }
+    case "uploadImageToOss": {
+      const cfg = ossRow();
+      if (!cfg?.endpoint || !cfg.bucket || !cfg.access_key_id || !cfg.access_key_secret) {
+        throw bad("OSS 尚未配置完整，请先在后台「图片存储 OSS」里填写 endpoint、bucket 与密钥。");
+      }
+      const slot = requiredStr(args, "slot", 120);
+      const dataUrl = typeof args.dataUrl === "string" ? args.dataUrl : "";
+      if (!dataUrl || dataUrl.length > 12000000) throw bad("图片数据过大或为空。");
+      const match = dataUrl.match(/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/);
+      if (!match) throw bad("图片格式不支持，请上传 JPG / PNG / WebP / GIF。");
+      const contentType = match[1] ?? "image/jpeg";
+      const ext = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : contentType === "image/gif" ? "gif" : "jpg";
+      const bytes = Buffer.from(match[2] ?? "", "base64");
+      if (bytes.length === 0 || bytes.length > 8_000_000) throw bad("图片大小不合适（需小于 8 MB）。");
+      const safeSlot = slot.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "image";
+      const key = `${cfg.prefix}/${safeSlot}-${Date.now()}.${ext}`;
+      const date = new Date().toUTCString();
+      const stringToSign = `PUT\n\n${contentType}\n${date}\n/${cfg.bucket}/${key}`;
+      const cryptoKey = await crypto.subtle.importKey(
+        "raw", new TextEncoder().encode(cfg.access_key_secret),
+        { name: "HMAC", hash: "SHA-1" }, false, ["sign"],
+      );
+      const signature = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(stringToSign));
+      const authorization = `OSS ${cfg.access_key_id}:${Buffer.from(signature).toString("base64")}`;
+      const host = `${cfg.bucket}.${cfg.endpoint}`;
+      const res = await fetch(`https://${host}/${key.split("/").map(encodeURIComponent).join("/")}`, {
+        method: "PUT",
+        headers: { Authorization: authorization, Date: date, "Content-Type": contentType },
+        body: bytes,
+      });
+      if (!res.ok) {
+        const detail = (await res.text()).slice(0, 300);
+        throw new HttpError(502, `OSS 上传失败（HTTP ${res.status}）。请检查 endpoint、bucket 与密钥权限。${detail ? ` ${detail}` : ""}`);
+      }
+      const base = cfg.public_domain
+        ? (/^https?:\/\//i.test(cfg.public_domain) ? cfg.public_domain : `https://${cfg.public_domain}`)
+        : `https://${host}`;
+      return { data: { url: `${base}/${key}`, key } };
     }
     case "listInquiries": {
       const rows = db.query<InquiryRow, [number]>(
@@ -616,7 +713,7 @@ const server = Bun.serve({
       const clientIp = (req.headers.get("x-forwarded-for") || "").split(",")[0]?.trim() ||
         srv.requestIP(req)?.address || "unknown";
       try {
-        const result = runAction(action, args, req, clientIp);
+        const result = await runAction(action, args, req, clientIp);
         return json(
           { data: result.data },
           200,
