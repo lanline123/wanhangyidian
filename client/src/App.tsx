@@ -76,9 +76,6 @@ import marketBangladeshImg from "./assets/markets/bangladesh.jpg";
 import marketIndonesiaImg from "./assets/markets/indonesia.jpg";
 import marketVietnamImg from "./assets/markets/vietnam.jpg";
 import marketMexicoImg from "./assets/markets/mexico.jpg";
-import roadmapProveImg from "./assets/empowerment/roadmap-prove.jpg";
-import roadmapReplicateImg from "./assets/empowerment/roadmap-replicate.jpg";
-import roadmapPlatformImg from "./assets/empowerment/roadmap-platform.jpg";
 import milestoneSurveyImg from "./assets/empowerment/milestone-survey.jpg";
 import milestoneBuildImg from "./assets/empowerment/milestone-build.jpg";
 import milestoneInstallImg from "./assets/empowerment/milestone-install.jpg";
@@ -1120,7 +1117,8 @@ function AboutPage({ t, lang, copy, go, goProducts }: {
 
 
 /* ---------- scenario pages: one per home hero slide. The visitor picks an
-   application scenario first; the page matches it to a product, then lists
+   application scenario first; tapping a scene opens the matched product's
+   detail page directly. The page then lists
    the whole product line. Portable convenience points and scene photography
    moved here from the former Products-page showcase. ---------- */
 interface ScenarioScene {
@@ -1255,17 +1253,14 @@ const SCENARIOS: Scenario[] = [
   },
 ];
 
-function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduct, quote }: {
+function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduct }: {
   t: Strings; lang: LangCode; copy: PageCopy; scenarioKey: ScenarioKey;
   go: (p: Page) => void; openScenario: (key: ScenarioKey) => void;
-  openProduct: (id: string) => void; quote: (prefill: string) => void;
+  openProduct: (id: string) => void;
 }) {
   const scenario = SCENARIOS.find((s) => s.key === scenarioKey) ?? SCENARIOS[0];
   const slide = HOME_HERO_SLIDES.find((s) => s.scenario === scenarioKey) ?? HOME_HERO_SLIDES[0];
-  const [sceneIdx, setSceneIdx] = useState(0);
   if (!scenario || !slide) return null;
-  const scene = scenario.scenes[Math.min(sceneIdx, scenario.scenes.length - 1)] ?? scenario.scenes[0];
-  const recommended = scene ? productsList().find((p) => p.id === scene.productId) : undefined;
   const lineProducts = scenario.productIds
     .map((id) => productsList().find((p) => p.id === id))
     .filter((p): p is Product => Boolean(p));
@@ -1293,31 +1288,23 @@ function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduc
         </p>
       </section>
 
-      {/* pick a scenario, get the matched product */}
+      {/* pick a scenario, go straight to the matched product's detail page */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <SectionHead title={tr(lang, "Choose by application scenario", "按应用场景选产品")} />
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--dim)]">
-          {tr(lang, "Pick your scenario and we match the product — tap a scene to see the recommended model.",
-              "先选使用场景，再看匹配的产品——点选场景即可查看推荐型号。")}
+          {tr(lang, "Pick your scenario and we match the product — tap a scene to open the product details.",
+              "先选使用场景，再看匹配的产品——点选场景直接进入产品详情页。")}
         </p>
         <div className={`mt-9 grid gap-5 sm:grid-cols-2 ${scenario.scenes.length > 6 ? "lg:grid-cols-3 xl:grid-cols-5" : "xl:grid-cols-4"}`}>
-          {scenario.scenes.map((s, i) => {
+          {scenario.scenes.map((s) => {
             const matched = productsList().find((p) => p.id === s.productId);
-            const active = i === sceneIdx;
             return (
-              <button key={s.title.en} type="button" onClick={() => setSceneIdx(i)} aria-pressed={active}
+              <button key={s.title.en} type="button" onClick={() => openProduct(s.productId)}
                 aria-label={bi(s.title, lang)}
-                className={`group flex h-full flex-col overflow-hidden rounded-[14px] border bg-white text-start shadow-[var(--shadow-soft)] transition hover:-translate-y-1 hover:shadow-[var(--shadow-hover)] ${active
-                  ? "border-[#2456a6] ring-2 ring-[#2456a6]/40"
-                  : "border-[var(--border)] hover:border-[#2456a6]/30"}`}>
+                className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-[var(--border)] bg-white text-start shadow-[var(--shadow-soft)] transition hover:-translate-y-1 hover:border-[#2456a6]/30 hover:shadow-[var(--shadow-hover)]">
                 <span className="relative block overflow-hidden">
                   <img src={cmsImg(s.image)} alt={bi(s.alt, lang)} loading="lazy"
                     className={`aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.04] ${s.focal ?? ""}`} />
-                  {active && (
-                    <span className="absolute end-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-[#2456a6] text-white" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3"><path d="m4.5 12.5 5 5 10-11" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    </span>
-                  )}
                 </span>
                 <span className="flex flex-1 flex-col p-5">
                   <span className="font-display block text-lg font-bold leading-snug tracking-tight">{bi(s.title, lang)}</span>
@@ -1327,7 +1314,12 @@ function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduc
                       <span className="block text-[13px] font-semibold text-[#1b4b96]">
                         {tr(lang, "Matched product: {name}", "匹配产品：{name}").replace("{name}", bi(matched.name, lang))}
                       </span>
-                      <span className="tnum font-display mt-1 block text-sm font-bold text-[var(--text)]">{cmsPlain(lang, matched.headline)}</span>
+                      <span className="mt-1 flex items-center justify-between gap-3">
+                        <span className="tnum font-display block text-sm font-bold text-[var(--text)]">{cmsPlain(lang, matched.headline)}</span>
+                        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-bold text-[#1b4b96]">
+                          {t.viewDetails} {I.arrow}
+                        </span>
+                      </span>
                     </span>
                   )}
                 </span>
@@ -1335,49 +1327,6 @@ function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduc
             );
           })}
         </div>
-
-        {/* recommended product for the selected scene */}
-        {scene && recommended && (
-          <div className="mt-10 overflow-hidden rounded-[14px] bg-[var(--ink)] text-white shadow-[var(--shadow-card)]">
-            <div className="grid lg:grid-cols-2">
-              <div className="relative min-h-72 bg-white sm:min-h-80">
-                <img key={recommended.id} src={cmsImg(recommended.image.src)} alt={bi(recommended.image.alt, lang)}
-                  className="absolute inset-0 h-full w-full object-contain p-6 sm:p-8" />
-              </div>
-              <div className="flex flex-col justify-center p-7 sm:p-10">
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#7fd4e0]">
-                  {tr(lang, "Recommended for this scenario", "该场景推荐产品")} · {bi(scene.title, lang)}
-                </p>
-                <h3 className="font-display mt-3 text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
-                  {bi(recommended.name, lang)}
-                </h3>
-                <span className="tnum font-display mt-3 block text-xl font-bold text-[#7fd4e0]">
-                  {cmsPlain(lang, recommended.headline)}
-                </span>
-                <p className="mt-3 leading-relaxed text-white/75">{bi(recommended.tagline, lang)}</p>
-                {recommended.features && recommended.features.length > 0 && (
-                  <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-white/85">
-                    {recommended.features.slice(0, 4).map((f) => (
-                      <li key={f.en} className="flex gap-2.5">
-                        <span className="mt-0.5 shrink-0 text-[#7fd4e0]">{I.check}</span>{bi(f, lang)}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <button type="button" onClick={() => openProduct(recommended.id)}
-                    className="inline-flex items-center gap-2 rounded-[6px] bg-white px-6 py-3 text-sm font-bold text-[var(--ink)] transition hover:bg-[#b8edf2]">
-                    {t.viewDetails} {I.arrow}
-                  </button>
-                  <button type="button" onClick={() => quote(`${bi(recommended.name, lang)} · ${recommended.headline}`)}
-                    className="rounded-[6px] border border-white/40 px-6 py-3 text-sm font-bold text-white transition hover:border-white hover:bg-white/10">
-                    {t.getQuote}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* portable convenience points */}
         {scenario.points && (
@@ -1397,7 +1346,7 @@ function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduc
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div className="min-w-64 flex-1">
-              <SectionHead title={tr(lang, "All products in this line", "这一产品线的全部产品")} />
+              <SectionHead title={tr(lang, "Product line overview", "产品线一览")} />
             </div>
             <button type="button" onClick={() => go("products")}
               className="shrink-0 text-sm font-bold text-[#1b4b96] transition hover:text-[var(--ink)]">
@@ -1802,15 +1751,14 @@ function ManufacturingPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy
    Customer-facing distillation of the program document — positioning,
    partners & markets, advantages, cooperation models & line tiers,
    delivery milestones, partnership roadmap, safeguards and channels. ---------- */
-/* Country-card photos, aligned by index with copy.empowerment.markets;
-   roadmap illustrations aligned with copy.empowerment.roadmap. */
+/* Country-card photos, aligned by index with copy.empowerment.markets. */
 const MARKET_IMAGES = [
   marketTanzaniaImg, marketZambiaImg, marketGhanaImg, marketNigeriaImg,
   marketKenyaImg, marketBangladeshImg, marketIndonesiaImg, marketVietnamImg,
   marketMexicoImg,
 ];
-const ROADMAP_IMAGES = [roadmapProveImg, roadmapReplicateImg, roadmapPlatformImg];
-/* Partner-type illustrations, aligned by index with copy.empowerment.partners. */
+/* Partner-type scene photos (crops of existing site imagery), aligned by
+   index with copy.empowerment.partners. */
 const PARTNER_IMAGES = [partnerEmobilityImg, partnerSolarImg, partnerProjectsImg];
 const MILESTONE_IMAGES = [milestoneSurveyImg, milestoneBuildImg, milestoneInstallImg, milestoneProductionImg];
 
@@ -1861,9 +1809,9 @@ function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; co
                 <article className="empowerment-card flex h-full flex-col overflow-hidden rounded-[14px] border border-[var(--border)] bg-white">
                   <img src={cmsImg(PARTNER_IMAGES[i] ?? partnerEmobilityImg)} loading="lazy"
                     alt={[
-                      tr(lang, "Illustration of a battery-swap station with electric scooters and motorcycles", "换电站与电动两轮车插图"),
-                      tr(lang, "Illustration of rooftop solar panels and a residential storage battery", "屋顶光伏与户用储能电池插图"),
-                      tr(lang, "Illustration of a solar mini-grid with containerized storage powering a village", "光伏微电网与集装箱储能为村庄供电插图"),
+                      tr(lang, "Local battery factory with solar panels, e-scooters, a battery-swap station and storage cabinets", "本地电池工厂：光伏、电动车、换电站与储能柜"),
+                      tr(lang, "Rooftop solar home with wall-mounted storage batteries", "屋顶光伏住宅与壁挂户用储能"),
+                      tr(lang, "Aerial view of a containerized energy storage station", "储能电站航拍，橙白集装箱阵列"),
                     ][i] ?? partner.title}
                     className="aspect-[16/10] w-full object-cover" />
                   <div className="p-6 sm:p-7">
@@ -1974,9 +1922,7 @@ function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; co
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {e.roadmap.map((phase, i) => (
               <Reveal key={phase.title} delay={i * 70} className="h-full">
-                <article className="empowerment-card flex h-full flex-col overflow-hidden rounded-[14px] border border-[var(--border)] bg-white">
-                  <img src={cmsImg(ROADMAP_IMAGES[i])} loading="lazy" alt={phase.title}
-                    className="aspect-[16/10] w-full object-cover" />
+                <article className="empowerment-card flex h-full flex-col rounded-[14px] border border-[var(--border)] bg-white">
                   <div className="p-6 sm:p-7">
                     <span className="block h-1.5 w-8 rounded-full bg-[var(--volt)]" aria-hidden="true" />
                     <h3 className="font-display mt-4 text-xl font-bold leading-snug">{phase.title}</h3>
@@ -3004,7 +2950,7 @@ export function App() {
           back={() => go("products")} openProduct={openProduct} quote={quote} />
       ) : view.kind === "scenario" ? (
         <ScenarioPage key={view.id} t={t} lang={lang} copy={copy} scenarioKey={view.id}
-          go={go} openScenario={openScenario} openProduct={openProduct} quote={quote} />
+          go={go} openScenario={openScenario} openProduct={openProduct} />
       ) : view.kind === "about" ? (
         <AboutPage t={t} lang={lang} copy={copy} go={go} goProducts={goProducts} />
       ) : view.kind === "products" ? (

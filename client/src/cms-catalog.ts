@@ -544,18 +544,13 @@ export const INLINE_TEXTS: InlineText[] = [
  },
  {
   "module": "ScenarioPage",
-  "en": "Pick your scenario and we match the product — tap a scene to see the recommended model.",
-  "zh": "先选使用场景，再看匹配的产品——点选场景即可查看推荐型号。"
+  "en": "Pick your scenario and we match the product — tap a scene to open the product details.",
+  "zh": "先选使用场景，再看匹配的产品——点选场景直接进入产品详情页。"
  },
  {
   "module": "ScenarioPage",
-  "en": "Recommended for this scenario",
-  "zh": "该场景推荐产品"
- },
- {
-  "module": "ScenarioPage",
-  "en": "All products in this line",
-  "zh": "这一产品线的全部产品"
+  "en": "Product line overview",
+  "zh": "产品线一览"
  },
  {
   "module": "ScenarioPage",
@@ -792,18 +787,6 @@ export const IMAGE_SLOTS: ImageSlot[] = [
  {
   "slot": "milestone-survey",
   "path": "empowerment/milestone-survey.jpg"
- },
- {
-  "slot": "roadmap-platform",
-  "path": "empowerment/roadmap-platform.jpg"
- },
- {
-  "slot": "roadmap-prove",
-  "path": "empowerment/roadmap-prove.jpg"
- },
- {
-  "slot": "roadmap-replicate",
-  "path": "empowerment/roadmap-replicate.jpg"
  },
  {
   "slot": "partner-emobility",
