@@ -1342,36 +1342,19 @@ function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduc
               "先选使用场景，再看匹配的产品——点选场景直接进入产品详情页。")}
         </p>
         <div className={`mt-9 grid gap-5 sm:grid-cols-2 ${scenario.scenes.length > 6 ? "lg:grid-cols-3 xl:grid-cols-5" : "xl:grid-cols-4"}`}>
-          {scenario.scenes.map((s) => {
-            const matched = productsList().find((p) => p.id === s.productId);
-            return (
-              <button key={s.title.en} type="button" onClick={() => openProduct(s.productId)}
-                aria-label={bi(s.title, lang)}
-                className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-[var(--border)] bg-white text-start shadow-[var(--shadow-soft)] transition hover:-translate-y-1 hover:border-[#2456a6]/30 hover:shadow-[var(--shadow-hover)]">
-                <span className="relative block overflow-hidden">
-                  <img src={cmsImg(s.image)} alt={bi(s.alt, lang)} loading="lazy"
-                    className={`aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.04] ${s.focal ?? ""}`} />
-                </span>
-                <span className="flex flex-1 flex-col p-5">
-                  <span className="font-display block text-lg font-bold leading-snug tracking-tight">{bi(s.title, lang)}</span>
-                  {s.text && <span className="mt-2 block flex-1 text-sm leading-relaxed text-[var(--dim)]">{bi(s.text, lang)}</span>}
-                  {matched && (
-                    <span className="mt-4 block border-t border-[var(--border)] pt-3.5">
-                      <span className="block text-sm font-semibold text-[#1b4b96] sm:text-[15px]">
-                        {tr(lang, "Matched product: {name}", "匹配产品：{name}").replace("{name}", bi(matched.name, lang))}
-                      </span>
-                      <span className="mt-1 flex items-center justify-between gap-3">
-                        <span className="tnum font-display block text-sm font-bold text-[var(--text)]">{cmsPlain(lang, matched.headline)}</span>
-                        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-bold text-[#1b4b96]">
-                          {t.viewDetails} {I.arrow}
-                        </span>
-                      </span>
-                    </span>
-                  )}
-                </span>
-              </button>
-            );
-          })}
+          {scenario.scenes.map((s) => (
+            <button key={s.title.en} type="button" onClick={() => openProduct(s.productId)}
+              aria-label={bi(s.title, lang)}
+              className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-[var(--border)] bg-white text-start shadow-[var(--shadow-soft)] transition hover:-translate-y-1 hover:border-[#2456a6]/30 hover:shadow-[var(--shadow-hover)]">
+              <span className="relative block overflow-hidden">
+                <img src={cmsImg(s.image)} alt={bi(s.alt, lang)} loading="lazy"
+                  className={`aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.04] ${s.focal ?? ""}`} />
+              </span>
+              <span className="block p-5">
+                <span className="font-display block text-lg font-bold leading-snug tracking-tight">{bi(s.title, lang)}</span>
+              </span>
+            </button>
+          ))}
         </div>
 
         {/* portable convenience points */}
