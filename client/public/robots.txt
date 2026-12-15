@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /actions
 
-Sitemap: https://whyd.recy.cc/sitemap.xml
+Sitemap: https://universalah.com/sitemap.xml

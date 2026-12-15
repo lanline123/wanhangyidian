@@ -547,19 +547,23 @@ function indexResponse(): Response {
 }
 
 /** Sitemap fallback, identical to client/public/sitemap.xml: the home
- *  page plus the eight hash-routed pages (about / products / solutions /
- *  manufacturing / empowerment / cases / resources / contact). */
+ *  page plus the twelve hash-routed pages (about / products / scenario×4 /
+ *  solutions / manufacturing / empowerment / cases / resources / contact). */
 const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://whyd.recy.cc/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://whyd.recy.cc/#/about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://whyd.recy.cc/#/products</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://whyd.recy.cc/#/solutions</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://whyd.recy.cc/#/manufacturing</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://whyd.recy.cc/#/empowerment</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://whyd.recy.cc/#/cases</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://whyd.recy.cc/#/resources</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://whyd.recy.cc/#/contact</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://universalah.com/#/about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/#/products</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://universalah.com/#/scenario/vehicle</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/#/scenario/commercial</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/#/scenario/residential</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/#/scenario/portable</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/#/solutions</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/#/manufacturing</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://universalah.com/#/empowerment</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://universalah.com/#/cases</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://universalah.com/#/resources</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://universalah.com/#/contact</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
 `;
 
@@ -629,7 +633,7 @@ const server = Bun.serve({
       return new Response(
         req.method === "HEAD"
           ? null
-          : "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /actions\n\nSitemap: https://whyd.recy.cc/sitemap.xml\n",
+          : "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /actions\n\nSitemap: https://universalah.com/sitemap.xml\n",
         {
           headers: {
             "content-type": "text/plain; charset=utf-8",
@@ -657,7 +661,7 @@ const server = Bun.serve({
       // Prefer the built copy in client/dist; fall back to the source
       // file in client/public so the icon / share image survives a dist
       // rebuild that skipped the root-file copy step. /og-image.jpg is
-      // the absolute og:image target (https://whyd.recy.cc/og-image.jpg)
+      // the absolute og:image target (https://universalah.com/og-image.jpg)
       // that WeChat/LinkedIn/Twitter crawlers fetch directly.
       const file = staticResponse(pathname) ?? publicFileResponse(pathname);
       if (!file) return new Response("Not found", { status: 404 });

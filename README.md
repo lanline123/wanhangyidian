@@ -11,7 +11,7 @@
 - **首页** — 产品导向结构：三张场景图幻灯片轮播（车用动力电池系统、工商业储能、户用储能，统一固定高度 560 / 600 / 640px 不随图片跳动，图上只留标题、副标题——字号自适应各保持一行——与获取报价 / 查看产品，底部细进度线可点击切换，悬停 / 键盘聚焦暂停，`prefers-reduced-motion` 时不自动播放）、双业务线、主推产品、应用卡直达对应产品、OEM / ODM 定制流程、制造与质量、精选案例、FAQ / 资源、询价入口；产能 / 厂房面积 / 专利 / 认证等数字资质只在关于我们与制造与质量页展示，首页不放
 - **关于我们** — 公司介绍与使命、关键数字、动力 / 储能双业务、制造实力、证书、战略合作
 - **产品中心** — 10 款产品、5 大分类，支持按名称 / 型号 / 规格搜索（覆盖规格表中的电压、容量、电量、尺寸等，显示结果数）；详情页含规格表（额定电压 V、额定容量 Ah、额定能量 kWh 分列）
-- **直达链接** — hash 路由（`#/page`、`#/product/<id>`、`#/article/<id>`），可直接打开、分享，支持浏览器前进 / 后退；产品与文章详情同步页面标题、描述与 Open Graph 元信息，首页含 robots / OG / Twitter Card 元信息；每页恰一个语义 H1（首页主标题、各内页页头标题、产品/文章标题，原始 HTML 另含静态兜底 H1 供爬虫与无 JS 访问）。根目录 `/robots.txt` 允许抓取并屏蔽 `/admin`、`/actions`，并以 `Sitemap:` 行指向 `/sitemap.xml`（首页 + 关于/产品/解决方案/制造能力/技术赋能/案例/新闻/联系共 9 页，hash 路由地址）；站点图标为 logo 飞鸟 `/favicon.png` + `/favicon.ico`，分享预览图为 `/og-image.jpg`（1200×630，`og:image` / `twitter:image` 指向 `https://whyd.recy.cc/og-image.jpg`，`canonical` 与 `og:url` 为 `https://whyd.recy.cc/`；源文件均在 `client/public/`，构建时拷入 `client/dist/` 根目录，独立部署服务器亦直接返回，换正式域名时同步改 robots、sitemap 与 index.html 里的 canonical/og 域名）。后台为真实路径 `/admin`（独立部署时 `http://网站/admin`，见下文）
+- **直达链接** — hash 路由（`#/page`、`#/product/<id>`、`#/article/<id>`），可直接打开、分享，支持浏览器前进 / 后退；产品与文章详情同步页面标题、描述与 Open Graph 元信息，首页含 robots / OG / Twitter Card 元信息；每页恰一个语义 H1（首页主标题、各内页页头标题、产品/文章标题，原始 HTML 另含静态兜底 H1 供爬虫与无 JS 访问）。根目录 `/robots.txt` 允许抓取并屏蔽 `/admin`、`/actions`，并以 `Sitemap:` 行指向 `/sitemap.xml`（首页 + 关于/产品/4 个场景/解决方案/制造能力/技术赋能/案例/新闻/联系共 13 页，hash 路由地址）；站点图标为 logo 飞鸟 `/favicon.png` + `/favicon.ico`，分享预览图为 `/og-image.jpg`（1200×630，`og:image` / `twitter:image` 指向 `https://universalah.com/og-image.jpg`，`canonical` 与 `og:url` 为 `https://universalah.com/`；源文件均在 `client/public/`，构建时拷入 `client/dist/` 根目录，独立部署服务器亦直接返回，正式域名 universalah.com）。后台为真实路径 `/admin`（独立部署时 `http://网站/admin`，见下文）
 - **解决方案与应用** — 工商业储能、光储充、户用储能、农机 / 物流车 / 低速车等应用场景
 - **制造与质量** — 产能、生产工艺、核心技术、测试设备、资质认证
 - **案例** — 已落地运行的储能与站点项目（合作 / 集团项目单独标注）
@@ -137,7 +137,7 @@ bun --env-file=.env standalone/server.ts
 - 询价/文章接口与 Muse 托管版同名同形（`POST /actions`），校验规则一致；后台接口（询价读取/状态/删除、文章全量读取/保存/删除）必须带登录会话 cookie，未登录返回 401。
 - **IP 语言匹配**：现实现由浏览器请求 `https://api.country.is/` 取国家码；正式部署可改用 CDN / 反向代理的国家头（如 Cloudflare `CF-IPCountry`），并在隐私政策中说明。
 - **图片授权**：产品 / 应用 / 案例 / 工艺 / 证书图来自企业简介与公司提供素材；正式对外发布前建议逐张确认图片的商用授权并保留记录。
-- **域名与 SEO**：已含 `/robots.txt`（允许抓取、屏蔽 `/admin` 与 `/actions`、含 Sitemap 行）、`/sitemap.xml`（9 页）、飞鸟 favicon（png + ico）、`canonical` + `og:url`（https://whyd.recy.cc/）、分享预览图 `og:image` / `twitter:image`（/og-image.jpg，1200×630）、每页一个语义 H1、robots / Open Graph / Twitter Card 元信息与 hash 路由直达链接；仍可补各语言 hreflang，并考虑 SSR / 预渲染（hash 路由的 SEO 完整度依赖服务端渲染）。
+- **域名与 SEO**：已含 `/robots.txt`（允许抓取、屏蔽 `/admin` 与 `/actions`、含 Sitemap 行）、`/sitemap.xml`（13 页）、飞鸟 favicon（png + ico）、`canonical` + `og:url`（https://universalah.com/）、分享预览图 `og:image` / `twitter:image`（/og-image.jpg，1200×630）、每页一个语义 H1、robots / Open Graph / Twitter Card 元信息与 hash 路由直达链接；仍可补各语言 hreflang，并考虑 SSR / 预渲染（hash 路由的 SEO 完整度依赖服务端渲染）。
 
 ## 数据说明
 
