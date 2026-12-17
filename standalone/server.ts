@@ -547,82 +547,82 @@ const SEO_LANGS = [
 type SeoMeta = { title: string; titleZh: string; description: string; descriptionZh: string; ogType?: string };
 const PAGE_SEO: Record<string, SeoMeta> = {
   "/": {
-    title: "Lithium Battery PACK & Energy Storage Manufacturer | Universal Aerial Power",
-    titleZh: "万航益电｜锂电池 PACK 与储能系统制造商",
-    description: "Universal Aerial Power manufactures custom lithium battery packs and energy storage systems for vehicle, industrial and renewable energy applications. IATF 16949 certified, 400 packs/day.",
-    descriptionZh: "万航益电专注定制锂电池 PACK 与储能系统，服务车辆、工业与可再生能源应用。",
+    title: "Lithium Battery Pack Manufacturer | Universal Aerial Power",
+    titleZh: "万航益电｜锂电池 PACK 制造商",
+    description: "Universal Aerial Power is a lithium battery pack manufacturer in China — custom lithium battery packs and energy storage systems, IATF 16949 certified, 400 packs/day. Request a quote.",
+    descriptionZh: "万航益电是锂电池 PACK 制造商，提供定制锂电池与储能系统，IATF 16949 认证、标准产能 400 套/天。欢迎询价。",
   },
   "/about": {
-    title: "About Us – Battery PACK Manufacturer in Anhui, China | Universal Aerial Power",
-    titleZh: "关于万航益电｜安徽锂电池 PACK 制造商",
-    description: "Learn about Universal Aerial Power, our battery engineering capabilities, manufacturing facilities, quality systems and certifications.",
-    descriptionZh: "了解万航益电的电池工程能力、制造设施、质量体系与资质认证。",
+    title: "Lithium Battery Manufacturer in China | Universal Aerial Power",
+    titleZh: "关于万航益电｜中国锂电池制造商",
+    description: "Meet Universal Aerial Power, a lithium battery manufacturer in China with in-house PACK design, simulation, manufacturing and testing. Partner with our factory — contact us.",
+    descriptionZh: "万航益电是中国锂电池制造商，PACK 设计、仿真、制造与测试全流程自研。欢迎合作洽谈。",
   },
   "/products": {
-    title: "Custom Lithium Battery Packs & Energy Storage Products | Universal Aerial Power",
-    titleZh: "锂电池 PACK 与储能产品中心｜万航益电",
-    description: "Explore custom lithium battery packs, energy storage cabinets and battery solutions from Universal Aerial Power.",
-    descriptionZh: "浏览万航益电定制锂电池 PACK、储能柜与电池解决方案。",
+    title: "Custom Lithium Battery Pack Manufacturer | Universal Aerial Power",
+    titleZh: "定制锂电池 PACK｜磷酸铁锂电池制造商｜万航益电",
+    description: "Browse custom lithium battery pack options from a LiFePO4 battery pack manufacturer: vehicle packs, C&I and home storage, portable power. OEM/ODM welcome — request a quote.",
+    descriptionZh: "定制锂电池 PACK 产品中心：车用 PACK、工商业与家庭储能、便携式储能，磷酸铁锂电池制造商直供，支持 OEM/ODM，欢迎询价。",
   },
   "/solutions": {
-    title: "Battery & Energy Storage Solutions by Application | Universal Aerial Power",
-    titleZh: "电池与储能解决方案｜万航益电",
-    description: "Discover battery and energy storage solutions for commercial and industrial storage, solar charging, vehicle and off-grid applications.",
-    descriptionZh: "了解面向工商业储能、光储充、车辆与离网应用的电池与储能解决方案。",
+    title: "Solar PV Energy Storage Solution Design | Universal Aerial Power",
+    titleZh: "光伏储能方案设计｜锂电池储能解决方案｜万航益电",
+    description: "Solar PV energy storage solution design and lithium battery energy storage solutions for C&I storage, PV-storage-charging, vehicles and off-grid sites. Talk to our engineers.",
+    descriptionZh: "光伏储能方案设计与锂电池储能解决方案，覆盖工商业储能、光储充、车辆动力与离网供电。欢迎与工程师沟通。",
   },
   "/manufacturing": {
-    title: "Battery PACK Manufacturing, Testing & Quality | Universal Aerial Power",
-    titleZh: "制造能力与质量｜万航益电电池 PACK 工厂",
-    description: "Explore Universal Aerial Power manufacturing processes, testing capabilities, quality control and battery production facilities.",
-    descriptionZh: "了解万航益电制造工艺、测试能力、质量控制与电池生产设施。",
+    title: "OEM Lithium Battery Pack Manufacturer | Universal Aerial Power",
+    titleZh: "OEM 锂电池 PACK 制造商｜制造能力｜万航益电",
+    description: "OEM lithium battery pack manufacturer with a self-developed PACK line, 400 packs/day, full-process testing and an IATF 16949 quality system. Start your OEM/ODM project.",
+    descriptionZh: "OEM 锂电池 PACK 制造商：自主开发产线、标准产能 400 套/天、全流程测试与 IATF 16949 质量体系。欢迎 OEM/ODM 合作。",
   },
   "/empowerment": {
-    title: "Build Your Own Lithium Battery Factory & Local Brand | Universal Aerial Power",
-    titleZh: "技术赋能｜自建锂电池工厂与本土品牌｜万航益电",
-    description: "Technology empowerment — build your own local lithium battery brand: turnkey PACK factory EPC, localized R&D and supply-chain support from Universal Aerial Power.",
-    descriptionZh: "技术赋能：打造本土锂电品牌，万航益电提供产线 EPC 交付、本地化研发与供应链支持，赋能当地企业自建工厂。",
+    title: "Turnkey Lithium Battery Pack Factory | Universal Aerial Power",
+    titleZh: "技术赋能｜锂电池 PACK 工厂整厂交付｜万航益电",
+    description: "Build a turnkey lithium battery pack factory and your own local brand: PACK line EPC delivery, localized R&D and supply-chain support. Book a consultation.",
+    descriptionZh: "技术赋能：锂电池 PACK 工厂整厂交付，打造本土品牌——产线 EPC、本地化研发与供应链支持。欢迎预约咨询。",
   },
   "/cases": {
-    title: "Energy Storage Project Cases & Deployments | Universal Aerial Power",
+    title: "Energy Storage Project Case Studies | Universal Aerial Power",
     titleZh: "储能项目案例｜万航益电",
-    description: "Review energy storage and battery application projects delivered by Universal Aerial Power.",
-    descriptionZh: "查看万航益电已交付的储能与电池应用项目。",
+    description: "Energy storage project case study collection: deployed C&I storage, PV-storage-charging and backup systems from a lithium battery manufacturer. See what we can build for you.",
+    descriptionZh: "储能项目案例：已落地的工商业储能、光储充与应急备电项目。看看万航益电能为您的项目做什么。",
   },
   "/resources": {
     title: "Battery News & Technical Resources | Universal Aerial Power",
-    titleZh: "资源中心｜万航益电新闻与技术动态",
-    description: "Read company news and technical insights from Universal Aerial Power.",
-    descriptionZh: "阅读万航益电公司新闻与技术动态。",
+    titleZh: "锂电池新闻与技术资源｜万航益电",
+    description: "Lithium battery news, engineering notes and product updates from a lithium battery pack manufacturer. Read the latest from Universal Aerial Power.",
+    descriptionZh: "锂电池行业新闻、工程笔记与产品动态，来自万航益电锂电池 PACK 制造商。",
   },
   "/contact": {
-    title: "Contact Us – Get a Battery Pack Quote | Universal Aerial Power",
-    titleZh: "联系我们｜获取电池 PACK 报价｜万航益电",
-    description: "Contact Universal Aerial Power for custom battery pack engineering, energy storage solutions and project quotations.",
-    descriptionZh: "联系万航益电，获取定制电池 PACK 工程、储能方案与项目报价。",
+    title: "Lithium Battery Pack Supplier – Get a Quote | Universal Aerial Power",
+    titleZh: "联系我们｜锂电池 PACK 供应商询价｜万航益电",
+    description: "Contact a lithium battery pack supplier for custom pack engineering, energy storage solutions and project quotations. Request a quote — engineers reply within 1 business day.",
+    descriptionZh: "联系锂电池 PACK 供应商，获取定制电池工程、储能方案与项目报价。提交询价，工程师 1 个工作日内回复。",
   },
   "/scenario/vehicle": {
-    title: "Vehicle Power Battery Systems | Universal Aerial Power",
-    titleZh: "车用动力电池系统 | Universal Aerial Power",
-    description: "Vehicle LFP battery packs designed around your platform, operating conditions and integration requirements.",
-    descriptionZh: "围绕整车平台、运行工况与集成要求，提供车用磷酸铁锂电池 PACK 方案。",
+    title: "Electric Vehicle Lithium Battery Pack | Universal Aerial Power",
+    titleZh: "电动汽车锂电池 PACK｜车用动力电池｜万航益电",
+    description: "Electric vehicle lithium battery pack systems for commercial vehicles, logistics fleets and agricultural machinery, custom-built by our factory. Request a quote.",
+    descriptionZh: "电动汽车锂电池 PACK 系统，服务商用车、物流车与农机，工厂定制。欢迎询价。",
   },
   "/scenario/commercial": {
-    title: "Storage solutions built for demanding sites | Universal Aerial Power",
-    titleZh: "面向复杂工商业场景的储能方案 | Universal Aerial Power",
-    description: "Liquid-cooled storage systems and integrated battery solutions for commercial and industrial projects.",
-    descriptionZh: "液冷储能系统及面向工商业项目的电池系统方案。",
+    title: "Commercial and Industrial Energy Storage System | Universal Aerial Power",
+    titleZh: "工商业储能系统｜液冷储能柜｜万航益电",
+    description: "Commercial and industrial energy storage system (C&I BESS) cabinets, liquid-cooled for peak shaving, demand response and backup. Factory-direct supply — request a quote.",
+    descriptionZh: "工商业储能系统液冷储能柜，用于削峰填谷、需求响应与应急备电，工厂直供。欢迎询价。",
   },
   "/scenario/residential": {
-    title: "Reliable energy storage for the home | Universal Aerial Power",
-    titleZh: "为家庭能源提供可靠储备 | Universal Aerial Power",
-    description: "Wall-mounted and floor-standing battery systems for residential solar and backup power.",
-    descriptionZh: "壁挂与落地户用储能产品，适配户用光伏与家庭备电场景。",
+    title: "Home Energy Storage System Wholesale | Universal Aerial Power",
+    titleZh: "家庭储能系统批发｜户用储能制造商｜万航益电",
+    description: "Home energy storage system wholesale from a residential energy storage system manufacturer: 5–16 kWh wall-mount and all-in-one home energy storage for distributors. Request wholesale pricing.",
+    descriptionZh: "家庭储能系统批发：5–16 kWh 壁挂与一体式家庭储能，户用储能制造商面向经销商直供。欢迎索取批发报价。",
   },
   "/scenario/portable": {
-    title: "Portable Energy Storage, Power Anywhere | Universal Aerial Power",
-    titleZh: "便携式储能，电力随行 | Universal Aerial Power",
-    description: "1 / 2 / 4.5 kWh all-in-one portable power stations — grab the handle or pull the trolley, plug in and go.",
-    descriptionZh: "1 / 2 / 4.5 度电户外移动电源一体机——拎起把手或拉起拉杆，插上电就出发。",
+    title: "Portable Power Station Wholesale | Universal Aerial Power",
+    titleZh: "便携式储能电源批发｜户外移动电源｜万航益电",
+    description: "Portable power station wholesale and OEM portable power station manufacturing: 1 / 2 / 4.5 kWh portable energy storage for distributors and private label. Request a quote.",
+    descriptionZh: "便携式储能电源批发与 OEM 制造：1 / 2 / 4.5 kWh 便携式储能，支持经销与贴牌。欢迎询价。",
   },
 };
 /** id -> [name, nameZh, tagline, taglineZh, headline]; mirrors content.ts PRODUCTS. */
@@ -642,6 +642,26 @@ const PRODUCT_SEO: Record<string, [string, string, string, string, string]> = {
   "portable-2kwh": ["2 kWh Portable Power Station", "2 kWh 户外移动电源一体机", "Double the energy, same grab-and-go ease: 2 kWh and 1000 W AC for market stalls, photo shoots, sites and weekend trips.", "电量翻倍，依然拎起就走：2 度电、1000 W 交流输出，摆摊、拍摄、工地与周末出游都够用。", "2.0096 kWh · 1000 W AC"],
   "portable-45kwh": ["4.5 kWh Trolley Portable Power Station", "4.5 kWh 拉杆户外移动电源一体机", "4.5 kWh on wheels: pull it like a suitcase, then power a whole camp, stall or work crew for hours.", "4.5 度电装上轮子：像拉杆箱一样拖着走，一台带起整个营地、摊位或施工班组。", "4.5 kWh · 1000 W AC"],
   "ess-522-liquid-cooled": ["522 kWh Liquid-Cooled C&I Storage System", "522 kWh 工商储液冷储能系统", "522.496 kWh and 250 kW in one liquid-cooled cabinet, with two-level BMS, fire protection and grid-connected / islanded switching for peak shaving.", "522.496 kWh、250 kW 液冷一体柜，二级 BMS、消防防护与并离网切换，削峰填谷。", "832 V · 522.496 kWh · 250 kW"],
+};
+/* Keyword-led product title/description (SEO map 2026-12-17); mirrors
+   client/src/content.ts PRODUCT_SEO_META. Product JSON-LD name/tagline
+   above stay unchanged. */
+const PRODUCT_SEO_META: Record<string, [string, string, string, string]> = {
+  "vehicle-lfp-pack": ["LFP Battery Pack for Commercial Vehicles | Universal Aerial Power", "商用车磷酸铁锂电池 PACK｜万航益电", "LFP battery pack for commercial vehicles and passenger EVs: 76.8–332.8 V, 8–34.6 kWh, IP67 with heating film. Custom-built by our factory — request a quote.", "商用车与乘用车磷酸铁锂电池 PACK：76.8–332.8 V、8–34.6 kWh，IP67 带加热膜，工厂定制。欢迎询价。"],
+  "parking-start-battery": ["Truck Parking Air Conditioner Battery | Universal Aerial Power", "货车驻车空调锂电池｜驻启电池｜万航益电", "Truck parking air conditioner battery with engine starting: 24/36 V, 3.6–7.168 kWh anti-idling sleeper-cab power for trucks. OEM supply — request a quote.", "货车驻车空调锂电池兼启动：24/36 V、3.6–7.168 kWh，驻车不停机供电。支持 OEM，欢迎询价。"],
+  "laser-mower-battery": ["Lithium Battery for Robotic Lawn Mower | Universal Aerial Power", "割草机锂电池｜激光割草机电池｜万航益电", "Lithium battery for robotic lawn mower and laser-guided mowing equipment: 320 V, 9.81 kWh prismatic LFP pack, IP67. Custom supply — request a quote.", "割草机锂电池，适用于激光割草设备：320 V、9.81 kWh 方形磷酸铁锂电池包，IP67。欢迎定制询价。"],
+  "autonomous-tractor-battery": ["Electric Tractor Lithium Battery | Universal Aerial Power", "电动拖拉机锂电池｜无人农机电池｜万航益电", "Electric tractor lithium battery system for autonomous agricultural machinery: 537.6 V prismatic LFP, scalable 123–369 kWh. OEM supply — request a quote.", "电动拖拉机锂电池系统，适用于无人农机：537.6 V 方形磷酸铁锂，123–369 kWh 可扩展。支持 OEM，欢迎询价。"],
+  "ess-261-liquid-cooled": ["261 kWh Liquid-Cooled Energy Storage Cabinet | Universal Aerial Power", "261 kWh 液冷储能柜｜工商业储能｜万航益电", "261 kWh liquid-cooled energy storage cabinet for commercial and industrial peak shaving, demand response and backup, 125 kW AC. Factory-direct — request a quote.", "261 kWh 液冷储能柜，面向工商业削峰填谷、需求响应与应急备电，125 kW AC，工厂直供。欢迎询价。"],
+  "pv-storage-charging-unit": ["Solar Storage and EV Charging System | Universal Aerial Power", "光储充一体机｜光伏储能方案设计｜万航益电", "Solar storage and EV charging system integrating PV, storage and charging for stations and microgrids, 206/209 kWh — with solar PV energy storage solution design support. Request a quote.", "光储充一体机：光伏、储能与充电一体化，206/209 kWh，适用于充电站与微电网，提供光伏储能方案设计支持。欢迎询价。"],
+  "diesel-storage-system": ["Diesel Hybrid Energy Storage System | Universal Aerial Power", "柴储混合储能系统｜万航益电", "Diesel hybrid energy storage system pairing air-cooled storage with diesel generation for resilient off-grid site power, 76.8/153.6 kWh. Request a quote.", "柴储混合储能系统：风冷储能与柴油发电配套，76.8/153.6 kWh，保障离网站点供电。欢迎询价。"],
+  "residential-storage": ["5 kWh 10 kWh 16 kWh Home Battery Storage | Universal Aerial Power", "家庭储能 5/10/16 kWh｜户用储能｜万航益电", "5 kWh, 10 kWh and 16 kWh home battery storage, wall-mount and floor-standing for rooftop PV, home backup and peak-valley arbitrage. Wholesale supply — request a quote.", "家庭储能 5/10/16 kWh，壁挂与落地式，配户用光伏、家庭备电与峰谷套利，批发直供。欢迎询价。"],
+  "home-5kwh-all-in-one": ["5 kWh All-in-One Home Energy Storage System | Universal Aerial Power", "5 kWh 家庭储能一体机｜万航益电", "5 kWh all-in-one home energy storage system with built-in 3 kW PCS inverter, stackable up to 16 packs. Wholesale and OEM supply — request a quote.", "5 kWh 家庭储能一体机，内置 3 kW PCS 逆变器，最多堆叠 16 个电池包，支持批发与 OEM。欢迎询价。"],
+  "mobile-construction-storage": ["Mobile Energy Storage System for Construction Sites | Universal Aerial Power", "工地移动储能系统｜万航益电", "Mobile energy storage system for construction sites and field work: 11.776 kWh, 6 kW, PV input, AC sockets and grid charging. Request a quote.", "工地移动储能系统：11.776 kWh、6 kW，支持光伏接入、交流输出与市电直充。欢迎询价。"],
+  "base-station-backup": ["Telecom Base Station Backup Battery | Universal Aerial Power", "通信基站应急备电锂电池｜万航益电", "Telecom base station backup battery: 51.2 V, 100 Ah, 5.12 kWh lithium backup with RS485 communication and parallel operation. OEM supply — request a quote.", "通信基站应急备电锂电池：51.2 V、100 Ah、5.12 kWh，RS485 通讯、支持并机。支持 OEM，欢迎询价。"],
+  "portable-1kwh": ["1 kWh Portable Power Station Wholesale | Universal Aerial Power", "1 kWh 便携式储能电源批发｜万航益电", "1 kWh portable power station wholesale: portable energy storage with 550 W AC and USB output for camping, livestreaming and home backup. OEM/private label — request a quote.", "1 kWh 便携式储能电源批发：550 W 交流与 USB 输出，露营、直播与家庭备电，支持 OEM 贴牌。欢迎询价。"],
+  "portable-2kwh": ["2 kWh Portable Power Station Wholesale | Universal Aerial Power", "2 kWh 便携式储能电源批发｜万航益电", "2 kWh portable power station wholesale: portable energy storage with 1000 W AC for market stalls, shoots, sites and trips. OEM/private label — request a quote.", "2 kWh 便携式储能电源批发：1000 W 交流输出，摆摊、拍摄、工地与出游，支持 OEM 贴牌。欢迎询价。"],
+  "portable-45kwh": ["4.5 kWh Portable Power Station | Universal Aerial Power", "4.5 kWh 便携式储能电源｜拉杆移动电源｜万航益电", "4.5 kWh portable power station on wheels: portable energy storage with 1000 W AC to power a camp, stall or work crew for hours. Wholesale/OEM — request a quote.", "4.5 kWh 便携式储能电源，拉杆带轮、1000 W 交流输出，一台带起营地、摊位或施工班组，支持批发与 OEM。欢迎询价。"],
+  "ess-522-liquid-cooled": ["522 kWh Liquid-Cooled BESS Cabinet | Universal Aerial Power", "522 kWh 液冷储能柜｜工商业储能｜万航益电", "522 kWh liquid-cooled BESS cabinet, 250 kW, two-level BMS, fire protection and grid/island switching for C&I peak shaving. Factory-direct — request a quote.", "522 kWh 液冷储能柜，250 kW，二级 BMS、消防防护与并离网切换，面向工商业削峰填谷，工厂直供。欢迎询价。"],
 };
 const escHtml = (v: string) =>
   v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -685,12 +705,13 @@ function seoForPath(pathname: string): { meta: SeoMeta; jsonLd: Record<string, u
     const product = PRODUCT_SEO[productMatch[1] ?? ""];
     if (!product) return null;
     const [name, nameZh, tagline, taglineZh, headline] = product;
+    const seoMeta = PRODUCT_SEO_META[productMatch[1] ?? ""];
     return {
       meta: {
-        title: `${name} | Universal Aerial Power`,
-        titleZh: `${nameZh} | Universal Aerial Power`,
-        description: `${tagline} ${headline}`,
-        descriptionZh: `${taglineZh} ${headline}`,
+        title: seoMeta?.[0] ?? `${name} | Universal Aerial Power`,
+        titleZh: seoMeta?.[1] ?? `${nameZh} | Universal Aerial Power`,
+        description: seoMeta?.[2] ?? `${tagline} ${headline}`,
+        descriptionZh: seoMeta?.[3] ?? `${taglineZh} ${headline}`,
         ogType: "product",
       },
       jsonLd: [
@@ -811,6 +832,12 @@ function indexResponse(pathname = "/", langParam = "en"): Response {
     `${alternates ? `${alternates}\n` : ""}${jsonLd ? `${jsonLd}\n` : ""}` +
     "    <script>window.__UAP_STANDALONE__=true;</script></head>",
   );
+  if (seo) {
+    const h1 = title.replace(/\s*\|\s*Universal Aerial Power$/, "").replace(/^万航益电｜/, "");
+    html = html
+      .replace(/<h1>[^<]*<\/h1>/, `<h1>${escHtml(h1)}</h1>`)
+      .replace(/(<\/h1>\s*)<p>[^<]*<\/p>/, `$1<p>${escHtml(description)}</p>`);
+  }
   return new Response(html, {
     status,
     headers: {

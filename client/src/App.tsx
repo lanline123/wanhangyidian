@@ -9,7 +9,7 @@ type LangCode, type Strings,
 } from "./i18n";
 import {
 AREAS, BRAND, BRAND_CN, CASES, CATEGORIES, addressLine, companyName,
-CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, SLOGAN, bi, pageCopy, tr,
+CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, PRODUCT_SEO_META, SCENARIO_SEO_META, SLOGAN, bi, pageCopy, tr,
 type Area, type BiText, type CaseStudy, type CatKey, type PageCopy, type Product, type SpecTable,
 } from "./content";
 import { applySeo, articleLd, breadcrumbLd, faqLd, itemListLd, productLd, webPageLd } from "./seo";
@@ -1398,7 +1398,7 @@ function ScenarioPage({ t, lang, copy, scenarioKey, go, openScenario, openProduc
   const others = HOME_HERO_SLIDES.filter((s) => s.scenario !== scenarioKey);
   return (
     <main className="page-scenario">
-      <PageHead title={bi(slide.title, lang)} sub={bi(slide.subtitle, lang)}
+      <PageHead title={(lang === "en" || lang === "zh-Hans" || lang === "zh-Hant") && SCENARIO_SEO_META[scenarioKey] ? bi(SCENARIO_SEO_META[scenarioKey]!.h1, lang) : bi(slide.title, lang)} sub={(lang === "en" || lang === "zh-Hans" || lang === "zh-Hant") && SCENARIO_SEO_META[scenarioKey] ? bi(SCENARIO_SEO_META[scenarioKey]!.sub, lang) : bi(slide.subtitle, lang)}
         image={{ src: slide.image, focal: "object-[68%_50%]", alt: bi(slide.alt, lang) }} />
 
       {/* scenario switcher + intro */}
@@ -2116,7 +2116,7 @@ function EmpowermentPage({ t, lang, copy, go }: { t: Strings; lang: LangCode; co
 function CasesPage({ t, lang, copy }: { t: Strings; lang: LangCode; copy: PageCopy }) {
   return (
     <main className="page-cases">
-      <PageHead title={t.cases} sub={copy.casesIntro}
+      <PageHead title={lang === "en" || lang === "zh-Hans" || lang === "zh-Hant" ? tr(lang, "Energy Storage Project Case Studies", "储能项目案例") : t.cases} sub={copy.casesIntro}
         image={{ src: headerCasesImg, focal: "object-[68%_55%]",
           alt: tr(lang, "Aerial view of a solar plant and energy storage project site", "航拍光伏电站与储能系统项目现场") }} />
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
@@ -2389,7 +2389,7 @@ function ContactPage({ t, lang, copy, prefill, clearPrefill }: {
   const [open, setOpen] = useState(0);
   return (
     <main>
-      <PageHead title={t.contact}
+      <PageHead title={lang === "en" || lang === "zh-Hans" || lang === "zh-Hant" ? tr(lang, "Contact Our Lithium Battery Pack Supplier Team", "联系锂电池 PACK 供应商") : t.contact}
         image={{ src: headerContactImg, focal: "object-[80%_50%]",
           alt: tr(lang, "Engineer inspecting an open energy storage cabinet beside a solar plant", "工程师在光伏电站旁检查打开的储能柜") }} />
       <QuoteForm t={t} lang={lang} copy={copy} prefill={prefill} clearPrefill={clearPrefill} />
@@ -3281,17 +3281,24 @@ export function App() {
        keep their localized page label (their body copy is translated in
        translations.ts, but a new English title string would not be). */
     const seoTitles: Record<Page, string> = {
-      home: tr(lang, "Lithium Battery PACK & Energy Storage Manufacturer | Universal Aerial Power", "万航益电｜锂电池 PACK 与储能系统制造商"),
-      about: tr(lang, "About Us – Battery PACK Manufacturer in Anhui, China | Universal Aerial Power", "关于万航益电｜安徽锂电池 PACK 制造商"),
-      products: tr(lang, "Custom Lithium Battery Packs & Energy Storage Products | Universal Aerial Power", "锂电池 PACK 与储能产品中心｜万航益电"),
-      solutions: tr(lang, "Battery & Energy Storage Solutions by Application | Universal Aerial Power", "电池与储能解决方案｜万航益电"),
-      manufacturing: tr(lang, "Battery PACK Manufacturing, Testing & Quality | Universal Aerial Power", "制造能力与质量｜万航益电电池 PACK 工厂"),
-      empowerment: tr(lang, "Build Your Own Lithium Battery Factory & Local Brand | Universal Aerial Power", "技术赋能｜自建锂电池工厂与本土品牌｜万航益电"),
-      cases: tr(lang, "Energy Storage Project Cases & Deployments | Universal Aerial Power", "储能项目案例｜万航益电"),
-      resources: tr(lang, "Battery News & Technical Resources | Universal Aerial Power", "资源中心｜万航益电新闻与技术动态"),
-      contact: tr(lang, "Contact Us – Get a Battery Pack Quote | Universal Aerial Power", "联系我们｜获取电池 PACK 报价｜万航益电"),
+      home: tr(lang, "Lithium Battery Pack Manufacturer | Universal Aerial Power", "万航益电｜锂电池 PACK 制造商"),
+      about: tr(lang, "Lithium Battery Manufacturer in China | Universal Aerial Power", "关于万航益电｜中国锂电池制造商"),
+      products: tr(lang, "Custom Lithium Battery Pack Manufacturer | Universal Aerial Power", "定制锂电池 PACK｜磷酸铁锂电池制造商｜万航益电"),
+      solutions: tr(lang, "Solar PV Energy Storage Solution Design | Universal Aerial Power", "光伏储能方案设计｜锂电池储能解决方案｜万航益电"),
+      manufacturing: tr(lang, "OEM Lithium Battery Pack Manufacturer | Universal Aerial Power", "OEM 锂电池 PACK 制造商｜制造能力｜万航益电"),
+      empowerment: tr(lang, "Turnkey Lithium Battery Pack Factory | Universal Aerial Power", "技术赋能｜锂电池 PACK 工厂整厂交付｜万航益电"),
+      cases: tr(lang, "Energy Storage Project Case Studies | Universal Aerial Power", "储能项目案例｜万航益电"),
+      resources: tr(lang, "Battery News & Technical Resources | Universal Aerial Power", "锂电池新闻与技术资源｜万航益电"),
+      contact: tr(lang, "Lithium Battery Pack Supplier – Get a Quote | Universal Aerial Power", "联系我们｜锂电池 PACK 供应商询价｜万航益电"),
     };
-    const title = activeProduct
+    const authored = lang === "en" || lang === "zh-Hans" || lang === "zh-Hant";
+    const productSeo = activeProduct && authored ? PRODUCT_SEO_META[activeProduct.id] : undefined;
+    const scenarioSeo = view.kind === "scenario" && authored ? SCENARIO_SEO_META[view.id] : undefined;
+    const title = productSeo
+      ? bi(productSeo.title, lang)
+      : scenarioSeo
+        ? bi(scenarioSeo.title, lang)
+        : activeProduct
       ? `${bi(activeProduct.name, lang)} | ${BRAND}`
       : activeSlide
         ? `${bi(activeSlide.title, lang)} | ${BRAND}`
@@ -3301,17 +3308,21 @@ export function App() {
             ? seoTitles[page === "other" ? "home" : page]
             : `${pageLabel[page === "other" ? "home" : page]} | ${BRAND}`;
     const descriptions: Record<Page, string> = {
-      home: tr(lang, "Universal Aerial Power manufactures custom lithium battery packs and energy storage systems for vehicle, industrial and renewable energy applications.", "万航益电专注定制锂电池 PACK 与储能系统，服务车辆、工业与可再生能源应用。"),
-      about: tr(lang, "Learn about Universal Aerial Power, our battery engineering capabilities, manufacturing facilities, quality systems and certifications.", "了解万航益电的电池工程能力、制造设施、质量体系与资质认证。"),
-      products: tr(lang, "Explore custom lithium battery packs, energy storage cabinets and battery solutions from Universal Aerial Power.", "浏览万航益电定制锂电池 PACK、储能柜与电池解决方案。"),
-      solutions: tr(lang, "Discover battery and energy storage solutions for commercial and industrial storage, solar charging, vehicle and off-grid applications.", "了解面向工商业储能、光储充、车辆与离网应用的电池与储能解决方案。"),
-      manufacturing: tr(lang, "Explore Universal Aerial Power manufacturing processes, testing capabilities, quality control and battery production facilities.", "了解万航益电制造工艺、测试能力、质量控制与电池生产设施。"),
-      empowerment: tr(lang, "Technology empowerment — build your own local lithium battery brand: turnkey PACK factory EPC, localized R&D and supply-chain support from Universal Aerial Power.", "技术赋能：打造本土锂电品牌，万航益电提供产线 EPC 交付、本地化研发与供应链支持，赋能当地企业自建工厂。"),
-      cases: tr(lang, "Review energy storage and battery application projects delivered by Universal Aerial Power.", "查看万航益电已交付的储能与电池应用项目。"),
-      resources: tr(lang, "Read company news and technical insights from Universal Aerial Power.", "阅读万航益电公司新闻与技术动态。"),
-      contact: tr(lang, "Contact Universal Aerial Power for custom battery pack engineering, energy storage solutions and project quotations.", "联系万航益电，获取定制电池 PACK 工程、储能方案与项目报价。"),
+      home: tr(lang, "Universal Aerial Power is a lithium battery pack manufacturer in China — custom lithium battery packs and energy storage systems, IATF 16949 certified, 400 packs/day. Request a quote.", "万航益电是锂电池 PACK 制造商，提供定制锂电池与储能系统，IATF 16949 认证、标准产能 400 套/天。欢迎询价。"),
+      about: tr(lang, "Meet Universal Aerial Power, a lithium battery manufacturer in China with in-house PACK design, simulation, manufacturing and testing. Partner with our factory — contact us.", "万航益电是中国锂电池制造商，PACK 设计、仿真、制造与测试全流程自研。欢迎合作洽谈。"),
+      products: tr(lang, "Browse custom lithium battery pack options from a LiFePO4 battery pack manufacturer: vehicle packs, C&I and home storage, portable power. OEM/ODM welcome — request a quote.", "定制锂电池 PACK 产品中心：车用 PACK、工商业与家庭储能、便携式储能，磷酸铁锂电池制造商直供，支持 OEM/ODM，欢迎询价。"),
+      solutions: tr(lang, "Solar PV energy storage solution design and lithium battery energy storage solutions for C&I storage, PV-storage-charging, vehicles and off-grid sites. Talk to our engineers.", "光伏储能方案设计与锂电池储能解决方案，覆盖工商业储能、光储充、车辆动力与离网供电。欢迎与工程师沟通。"),
+      manufacturing: tr(lang, "OEM lithium battery pack manufacturer with a self-developed PACK line, 400 packs/day, full-process testing and an IATF 16949 quality system. Start your OEM/ODM project.", "OEM 锂电池 PACK 制造商：自主开发产线、标准产能 400 套/天、全流程测试与 IATF 16949 质量体系。欢迎 OEM/ODM 合作。"),
+      empowerment: tr(lang, "Build a turnkey lithium battery pack factory and your own local brand: PACK line EPC delivery, localized R&D and supply-chain support. Book a consultation.", "技术赋能：锂电池 PACK 工厂整厂交付，打造本土品牌——产线 EPC、本地化研发与供应链支持。欢迎预约咨询。"),
+      cases: tr(lang, "Energy storage project case study collection: deployed C&I storage, PV-storage-charging and backup systems from a lithium battery manufacturer. See what we can build for you.", "储能项目案例：已落地的工商业储能、光储充与应急备电项目。看看万航益电能为您的项目做什么。"),
+      resources: tr(lang, "Lithium battery news, engineering notes and product updates from a lithium battery pack manufacturer. Read the latest from Universal Aerial Power.", "锂电池行业新闻、工程笔记与产品动态，来自万航益电锂电池 PACK 制造商。"),
+      contact: tr(lang, "Contact a lithium battery pack supplier for custom pack engineering, energy storage solutions and project quotations. Request a quote — engineers reply within 1 business day.", "联系锂电池 PACK 供应商，获取定制电池工程、储能方案与项目报价。提交询价，工程师 1 个工作日内回复。"),
     };
-    const descriptionText = activeProduct
+    const descriptionText = productSeo
+      ? bi(productSeo.description, lang)
+      : scenarioSeo
+        ? bi(scenarioSeo.description, lang)
+        : activeProduct
       ? `${bi(activeProduct.tagline, lang)} ${cmsPlain(lang, activeProduct.headline)}`
       : activeSlide
         ? bi(activeSlide.subtitle, lang)
