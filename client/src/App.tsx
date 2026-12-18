@@ -12,7 +12,8 @@ AREAS, BRAND, BRAND_CN, CASES, CATEGORIES, addressLine, companyName,
 CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, PRODUCT_SEO_META, SCENARIO_SEO_META, SLOGAN, bi, pageCopy, tr,
 type Area, type BiText, type CaseStudy, type CatKey, type PageCopy, type Product, type SpecTable,
 } from "./content";
-import { applySeo, articleLd, breadcrumbLd, faqLd, itemListLd, productLd, webPageLd } from "./seo";
+import { applySeo, articleLd, breadcrumbLd, faqLd, itemListLd, webPageLd } from "./seo";
+import { PRODUCT_GEO } from "./geo";
 import { cmsCollection, cmsCustom, cmsHidden, cmsImg, cmsPlain, cmsSetting, cmsText, cnPhoneHref, formatCnPhone, homeModuleLayout, parseCmsDoc, setCmsDoc, type CmsCustomModule } from "./cms";
 import { AdminContent, ADMIN_CONTENT_MODULES, type AdminModuleKey } from "./AdminContent";
 import solutionCompositionImg from "./assets/solutions/solution-composition.webp";
@@ -1646,6 +1647,19 @@ function ProductDetailPage({ t, lang, copy, id, back, go, openProduct, quote }: 
                 </li>
               ))}
             </ul>
+          </>
+        )}
+        {PRODUCT_GEO[product.id] && (
+          <>
+            <h2 className="font-display mt-14 text-2xl font-bold tracking-tight">{tr(lang, "Frequently asked questions", "常见问题")}</h2>
+            <div className="mt-6 grid gap-3 md:grid-cols-2">
+              {PRODUCT_GEO[product.id]!.faq.map((item) => (
+                <details key={item.q.en} className="rounded-lg border border-[var(--border)] bg-white p-5">
+                  <summary className="cursor-pointer font-semibold text-[var(--ink)]">{bi(item.q, lang)}</summary>
+                  <p className="mt-3 text-sm leading-7 text-[var(--dim)]">{bi(item.a, lang)}</p>
+                </details>
+              ))}
+            </div>
           </>
         )}
         {related.length > 0 && (
@@ -3340,13 +3354,10 @@ export function App() {
       breadcrumbLd(crumbs, lang),
     ];
     if (activeProduct) {
-      jsonLd.push(productLd({
-        name: bi(activeProduct.name, lang),
-        description: bi(activeProduct.tagline, lang),
-        headline: cmsPlain(lang, activeProduct.headline),
-        category: t[activeProduct.category],
-        path, lang,
-      }));
+      const geo = PRODUCT_GEO[activeProduct.id];
+      if (geo) {
+        jsonLd.push(faqLd(geo.faq.map((f) => ({ q: bi(f.q, lang), a: bi(f.a, lang) }))));
+      }
     }
     if (view.kind === "products") {
       jsonLd.push(itemListLd(t.products,

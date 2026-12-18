@@ -134,22 +134,6 @@ export function webPageLd(title: string, description: string, path: string, lang
   };
 }
 
-export function productLd(args: {
-  name: string; description: string; path: string; lang: string;
-  category: string; headline: string;
-}) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: args.name,
-    description: `${args.description} ${args.headline}`.trim(),
-    category: args.category,
-    brand: { "@type": "Brand", name: "Universal Aerial Power" },
-    manufacturer: { "@type": "Organization", name: "Anhui Universal Aerial Power Co., Ltd." },
-    url: canonicalUrl(args.path, args.lang),
-    image: `${SITE_ORIGIN}/og-image.jpg`,
-  };
-}
 
 export function itemListLd(name: string, items: { name: string; path: string }[], lang: string) {
   return {

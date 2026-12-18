@@ -663,13 +663,84 @@ const PRODUCT_SEO_META: Record<string, [string, string, string, string]> = {
   "portable-45kwh": ["4.5 kWh Portable Power Station | Universal Aerial Power", "4.5 kWh 便携式储能电源｜拉杆移动电源｜万航益电", "4.5 kWh portable power station on wheels: portable energy storage with 1000 W AC to power a camp, stall or work crew for hours. Wholesale/OEM — request a quote.", "4.5 kWh 便携式储能电源，拉杆带轮、1000 W 交流输出，一台带起营地、摊位或施工班组，支持批发与 OEM。欢迎询价。"],
   "ess-522-liquid-cooled": ["522 kWh Liquid-Cooled BESS Cabinet | Universal Aerial Power", "522 kWh 液冷储能柜｜工商业储能｜万航益电", "522 kWh liquid-cooled BESS cabinet, 250 kW, two-level BMS, fire protection and grid/island switching for C&I peak shaving. Factory-direct — request a quote.", "522 kWh 液冷储能柜，250 kW，二级 BMS、消防防护与并离网切换，面向工商业削峰填谷，工厂直供。欢迎询价。"],
 };
+/* GEO mirror of client/src/geo.ts (spec summary + FAQ per product).
+   Injected into the initial HTML inside <noscript> — the same text the
+   React page renders visibly — plus FAQPage
+   JSON-LD, so AI crawlers that do not run JavaScript can still read
+   the specifications. Update both tables together. */
+const PRODUCT_GEO: Record<string, {
+  specs: [string, string, string][];
+  faq: [string, string, string, string][];
+}> = {
+  "vehicle-lfp-pack": {
+    specs: [["Rated voltage", "额定电压", "76.8–332.8 V"], ["Rated capacity", "额定容量", "100–200 Ah"], ["Rated energy", "额定电量", "8–34.6 kWh"], ["Chemistry", "电芯体系", "LFP (lithium iron phosphate)"], ["Protection", "防护等级", "IP67"], ["Heating", "加热", "Heating film"]],
+    faq: [["What vehicles is this LFP battery pack for?", "It is built for passenger and commercial electric vehicles, with variants from 76.8 V / 8 kWh up to 332.8 V / 34.6 kWh.", "这款 LFP 电池 PACK 适用于哪些车辆？", "适用于乘用与商用电动汽车，型号覆盖 76.8 V / 8 kWh 至 332.8 V / 34.6 kWh。"], ["Does the pack work in cold climates?", "Yes. A heating film is fitted across the range and the enclosure is IP67 sealed.", "低温环境能用吗？", "可以。全系带加热膜，壳体 IP67 防护。"], ["Can voltage, capacity and dimensions be customized?", "Yes. As the manufacturer we customize voltage, capacity, enclosure dimensions and communication to your vehicle platform.", "电压、容量和尺寸可以定制吗？", "可以。我们是制造商，可按您的车型平台定制电压、容量、壳体尺寸与通讯。"], ["What do you need for a quotation?", "Send the target voltage (V), capacity (Ah), energy (kWh), installation space and estimated quantity via the contact page.", "询价需要提供什么？", "请通过联系页提供目标电压（V）、容量（Ah）、电量（kWh）、安装空间与预计数量。"]],
+  },
+  "parking-start-battery": {
+    specs: [["Rated voltage", "额定电压", "25.6–38.4 V"], ["Rated energy", "额定电量", "3.6–7.168 kWh"], ["Voltage classes", "电压等级", "24 V / 36 V"], ["Application", "应用", "Truck parking air conditioning and engine starting"]],
+    faq: [["What does a parking and starting battery do?", "It powers the truck parking air conditioner while parked without idling the engine, and also supports engine starting.", "驻启电池是做什么的？", "停车时为货车驻车空调供电、无需怠速，同时支持发动机启动。"], ["What voltage and energy options are available?", "24 V and 36 V classes, rated 25.6–38.4 V and 3.6–7.168 kWh depending on model.", "有哪些电压和电量可选？", "有 24 V 与 36 V 等级，额定 25.6–38.4 V、3.6–7.168 kWh，视型号而定。"], ["Is OEM supply available?", "Yes. We supply truck fleets, dealers and equipment makers on an OEM basis with customized capacity and enclosure.", "支持 OEM 供货吗？", "支持。面向车队、经销商与设备厂 OEM 供货，容量与壳体可定制。"], ["How do I choose the right model?", "Tell us the air-conditioner power, nightly runtime target and battery-box dimensions; our engineers will match a model.", "怎么选型号？", "告诉我们空调功率、夜间续航目标与电池仓尺寸，工程师会匹配型号。"]],
+  },
+  "laser-mower-battery": {
+    specs: [["Rated voltage", "额定电压", "320 V"], ["Rated energy", "额定电量", "9.81 kWh"], ["Chemistry", "电芯体系", "Prismatic LFP"], ["Protection", "防护等级", "IP67"], ["Heating", "加热", "Heating film"]],
+    faq: [["What equipment is this battery for?", "It is a 320 V prismatic LFP pack for laser-guided mowing equipment and robotic lawn mowers.", "这款电池用于什么设备？", "这是 320 V 方形磷酸铁锂电池包，用于激光割草设备与割草机器人。"], ["What are the key ratings?", "Rated voltage 320 V and rated energy 9.81 kWh, with heating film and IP67 sealing.", "主要参数是什么？", "额定电压 320 V、额定电量 9.81 kWh，带加热膜、IP67 防护。"], ["Can it be adapted to our mower platform?", "Yes. Voltage, capacity, enclosure and communication can be customized to your equipment.", "能适配我们的割草机平台吗？", "可以。电压、容量、壳体与通讯均可按设备定制。"], ["How do I request a quote?", "Send equipment type, target voltage and energy, dimensions and quantity via the contact page.", "如何询价？", "请通过联系页提供设备类型、目标电压与电量、尺寸和数量。"]],
+  },
+  "autonomous-tractor-battery": {
+    specs: [["Rated voltage", "额定电压", "537.6 V"], ["Rated energy", "额定电量", "123 / 246 / 369 kWh"], ["Chemistry", "电芯体系", "Prismatic LFP"], ["Protection", "防护等级", "IP67"], ["Heating", "加热", "Heating film"]],
+    faq: [["What is this battery system designed for?", "Autonomous electric tractors and agricultural machinery needing a high-voltage 537.6 V LFP system.", "这套电池系统是为什么设计的？", "为无人电动拖拉机与农机设计的高压 537.6 V 磷酸铁锂系统。"], ["How much energy is available?", "Energy options are 123 kWh, 246 kWh and 369 kWh, scalable to the machine and duty cycle.", "电量有哪些规格？", "电量可选 123 kWh、246 kWh 与 369 kWh，按机型与工况扩展。"], ["Is it suitable for field conditions?", "Yes. Heating film and IP67 sealing are fitted for outdoor agricultural work.", "适应田间工况吗？", "适应。带加热膜与 IP67 防护，面向户外农机作业。"], ["Do you supply agricultural machinery makers?", "Yes, on an OEM basis. Send machine power, voltage, energy target and quantity for a quotation.", "给农机厂供货吗？", "供货，OEM 方式。请提供整机功率、电压、电量目标与数量询价。"]],
+  },
+  "ess-261-liquid-cooled": {
+    specs: [["Rated energy", "额定电量", "261 kWh"], ["AC rated power", "交流额定功率", "125 kW"], ["Voltage range", "电压范围", "702–936 V"], ["Cooling", "冷却方式", "Liquid cooling"], ["Grid connection", "并网", "380 / 400 V, three-phase four-wire"], ["Frequency", "频率", "50 Hz"]],
+    faq: [["What is a 261 kWh liquid-cooled storage cabinet used for?", "Commercial and industrial peak shaving, demand response and backup power, with 125 kW AC output.", "261 kWh 液冷储能柜用在什么场景？", "工商业削峰填谷、需求响应与应急备电，交流输出 125 kW。"], ["Why liquid cooling?", "Liquid cooling keeps cell temperatures uniform in a high-density 261 kWh cabinet, supporting stable daily cycling.", "为什么用液冷？", "液冷让高密度 261 kWh 柜内电芯温度均匀，支撑稳定的日常充放电循环。"], ["Can several cabinets be combined for a larger project?", "Yes. Cabinets can be combined for larger C&I projects; our engineers size the system to your load and tariff.", "多台柜子能组合成大项目吗？", "可以。多台组合面向更大工商业项目，工程师按负荷与电价结构做容量设计。"], ["What information is needed for sizing and a quote?", "Site load profile, peak demand, tariff structure, available space and grid connection details.", "容量设计和询价需要什么信息？", "站点负荷曲线、峰值需量、电价结构、可用场地与并网条件。"]],
+  },
+  "pv-storage-charging-unit": {
+    specs: [["Rated voltage", "额定电压", "665.6 V"], ["Rated capacity", "额定容量", "314 Ah"], ["Rated energy", "额定电量", "209 kWh"], ["DC voltage range", "直流电压范围", "600–1000 V"], ["Rated AC power", "交流额定功率", "125 kVA"], ["Chemistry", "电芯体系", "LFP (lithium iron phosphate)"]],
+    faq: [["What does a PV-storage-charging unit integrate?", "Photovoltaic generation, battery storage and EV charging in one unit for charging stations and microgrids.", "光储充一体机集成什么？", "将光伏发电、电池储能与电动汽车充电集成于一体，适用于充电站与微电网。"], ["What are the storage ratings?", "665.6 V, 314 Ah and 209 kWh, with a 600–1000 V DC range and 125 kVA rated AC power.", "储能参数是多少？", "665.6 V、314 Ah、209 kWh，直流范围 600–1000 V，交流额定功率 125 kVA。"], ["Do you support solar PV energy storage solution design?", "Yes. Our engineers support solution design for PV, storage and charging sizing together, not just equipment supply.", "提供光伏储能方案设计支持吗？", "提供。工程师可做光伏、储能与充电的整体方案设计，不只是供设备。"], ["What should I send for a project quotation?", "Site location, PV capacity, charger count and power, grid capacity and daily charging demand.", "项目询价要提供什么？", "站点位置、光伏容量、充电桩数量与功率、电网容量与日充电需求。"]],
+  },
+  "diesel-storage-system": {
+    specs: [["Rated voltage", "额定电压", "768 V"], ["Rated capacity", "额定容量", "200 Ah"], ["Rated energy", "额定电量", "153.6 kWh"], ["Options", "可选电量", "76.8 / 153.6 kWh"], ["Cooling", "冷却方式", "Air cooling"], ["Chemistry", "电芯体系", "Prismatic LFP"]],
+    faq: [["What is a diesel hybrid energy storage system?", "Battery storage paired with a diesel generator, so the generator runs less and site power stays resilient off-grid.", "柴储混合储能系统是什么？", "电池储能与柴油发电机配套，减少发电机运行时间，保障离网站点供电。"], ["What ratings are available?", "76.8 kWh and 153.6 kWh options; the 153.6 kWh system is rated 768 V and 200 Ah, air-cooled.", "有哪些规格？", "可选 76.8 kWh 与 153.6 kWh；153.6 kWh 系统额定 768 V、200 Ah，风冷。"], ["Where is it typically used?", "Remote sites, construction and industrial locations where grid power is weak or unavailable.", "典型应用在哪里？", "电网薄弱或无电的偏远站点、工地与工业场所。"], ["How is it sized for a site?", "Send generator rating, load profile and required backup hours; we size storage to the duty.", "如何按站点选型？", "提供发电机功率、负荷曲线与所需备电时长，我们按工况定容量。"]],
+  },
+  "residential-storage": {
+    specs: [["Rated voltage", "额定电压", "51.2 V"], ["Rated energy", "额定电量", "5.12 / 10.547 / 16.076 kWh"], ["Installation", "安装方式", "Wall-mounted / floor-standing"], ["Parallel units (max.)", "最大并机数", "6"], ["PV input voltage", "光伏输入电压", "100–500 V"]],
+    faq: [["What home battery sizes are available?", "5 kWh, 10 kWh and 16 kWh class systems (5.12, 10.547 and 16.076 kWh), wall-mounted or floor-standing.", "家庭储能有哪些容量？", "5 kWh、10 kWh、16 kWh 级别（5.12、10.547、16.076 kWh），壁挂或落地安装。"], ["What is it used for at home?", "Rooftop PV self-consumption, backup power during outages and peak-valley tariff arbitrage.", "家庭里用来做什么？", "户用光伏自发自用、停电备电与峰谷电价套利。"], ["Can capacity be expanded later?", "Yes, up to 6 units in parallel, so a home system can grow with demand.", "以后能扩容吗？", "可以，最多 6 台并机，家庭系统可随需求扩展。"], ["Do you supply distributors wholesale?", "Yes. We supply home energy storage wholesale to distributors and installers; request wholesale pricing via the contact page.", "面向经销商批发吗？", "批发。面向经销商与安装商供应家庭储能，请通过联系页索取批发报价。"]],
+  },
+  "home-5kwh-all-in-one": {
+    specs: [["Rated voltage", "额定电压", "51.2 V"], ["Rated energy", "额定电量", "5.12 kWh"], ["Inverter output", "逆变器输出", "3 kW"], ["PV input voltage", "光伏输入电压", "100–500 V"], ["PV input power (max.)", "光伏输入功率（最大）", "6600 W"], ["Max. stack", "最大堆叠", "16 packs"]],
+    faq: [["What does all-in-one mean here?", "Battery and 3 kW PCS inverter are in one unit, so there is no separate inverter to wire up.", "一体机是什么意思？", "电池与 3 kW PCS 逆变器合为一体，无需另配逆变器接线。"], ["What are the key ratings?", "51.2 V, 5.12 kWh and 3 kW inverter output, with 100–500 V PV input.", "主要参数是什么？", "51.2 V、5.12 kWh、逆变器输出 3 kW，光伏输入 100–500 V。"], ["Can I add more capacity later?", "Yes. Battery packs stack up to 16 high as the home needs more energy.", "以后能加容量吗？", "可以。电池包最多堆叠 16 个，容量随家庭需求扩展。"], ["Is wholesale or OEM supply available?", "Yes, for distributors and private-label brands. Request a quote with your estimated quantity.", "支持批发或 OEM 吗？", "支持，面向经销商与贴牌品牌。请带预计数量询价。"]],
+  },
+  "mobile-construction-storage": {
+    specs: [["Rated voltage", "额定电压", "51.2 V"], ["Rated capacity", "额定容量", "206 Ah"], ["Rated energy", "额定电量", "11.776 kWh"], ["Continuous discharge power", "持续放电功率", "6 kW"], ["PV input voltage", "光伏输入电压", "100–500 V"], ["Charging", "充电方式", "PV input and grid direct charging"]],
+    faq: [["What is mobile construction-site storage for?", "Powering tools, lighting and site equipment where grid power is unavailable or unstable.", "工地移动储能用来做什么？", "在无电或供电不稳的工地，为工具、照明与设备供电。"], ["What are the key ratings?", "51.2 V, 206 Ah, 11.776 kWh and 6 kW continuous discharge power, with AC sockets.", "主要参数是什么？", "51.2 V、206 Ah、11.776 kWh，持续放电功率 6 kW，带交流插座。"], ["How is it recharged?", "By PV input (100–500 V) or direct grid charging when power is available.", "怎么充电？", "可光伏接入充电（100–500 V），有电时也可市电直充。"], ["Can it be customized for a fleet or rental business?", "Yes. Capacity, output and enclosure can be customized; send your use case and quantity for a quote.", "能为车队或租赁业务定制吗？", "可以。容量、输出与壳体可定制，请提供使用场景与数量询价。"]],
+  },
+  "base-station-backup": {
+    specs: [["Rated voltage", "额定电压", "51.2 V"], ["Rated capacity", "额定容量", "100 Ah"], ["Rated energy", "额定电量", "5.12 kWh"], ["Discharge current", "放电电流", "100 A"], ["Communication", "通讯", "RS485, parallel operation supported"], ["Chemistry", "电芯体系", "LFP (lithium iron phosphate)"]],
+    faq: [["What is this backup battery for?", "Telecom base stations that need reliable 51.2 V backup power during grid outages.", "这款备电电池用于什么？", "通信基站停电时提供可靠的 51.2 V 应急备电。"], ["What are the key ratings?", "51.2 V, 100 Ah, 5.12 kWh and 100 A discharge current, with RS485 communication.", "主要参数是什么？", "51.2 V、100 Ah、5.12 kWh，放电电流 100 A，RS485 通讯。"], ["Can units run in parallel for longer backup?", "Yes, parallel operation is supported to extend backup capacity.", "能并机延长备电吗？", "可以，支持并机扩展备电容量。"], ["Do you supply telecom projects on an OEM basis?", "Yes. Send site load, backup hours and quantity for a project quotation.", "面向通信项目 OEM 供货吗？", "供货。请提供站点负荷、备电时长与数量获取项目报价。"]],
+  },
+  "portable-1kwh": {
+    specs: [["Rated energy", "额定电量", "1.0048 kWh"], ["AC output", "交流输出", "230 V AC, 550 W max."], ["PV charging input", "光伏充电输入", "11–55 V DC, 10 A max."], ["Grid charging input", "市电充电输入", "220 V, 550 W max."], ["Weight", "重量", "10.6 kg"]],
+    faq: [["What can a 1 kWh portable power station run?", "Camping, fishing, livestreaming and home backup loads within its 550 W AC output.", "1 kWh 便携式储能能带什么？", "露营、钓鱼、直播与家庭备电等 550 W 交流输出以内的负载。"], ["How is it recharged?", "By solar panel (11–55 V DC input) or grid charging at up to 550 W.", "怎么充电？", "可太阳能板充电（11–55 V 直流输入），也可市电充电，最大 550 W。"], ["Is wholesale or private-label supply available?", "Yes. We manufacture portable power stations wholesale and OEM/private label for distributors.", "支持批发或贴牌吗？", "支持。我们批发制造便携式储能，支持经销商 OEM/贴牌。"], ["How do I get wholesale pricing?", "Send estimated quantity and target market via the contact page.", "如何获取批发价？", "请通过联系页提供预计数量与目标市场。"]],
+  },
+  "portable-2kwh": {
+    specs: [["Rated energy", "额定电量", "2.0096 kWh"], ["AC output", "交流输出", "230 V AC, 1000 W max."], ["PV charging input", "光伏充电输入", "11–55 V DC, 15 A max."], ["Grid charging input", "市电充电输入", "220 V, 1000 W max."], ["Weight", "重量", "20.6 kg"]],
+    faq: [["What can a 2 kWh portable power station run?", "Market stalls, photo shoots, work sites and trips needing up to 1000 W AC output.", "2 kWh 便携式储能能带什么？", "摆摊、拍摄、工地与出游等 1000 W 交流输出以内的负载。"], ["How is it recharged?", "By solar panel (11–55 V DC input) or grid charging at up to 1000 W.", "怎么充电？", "可太阳能板充电（11–55 V 直流输入），也可市电充电，最大 1000 W。"], ["Is wholesale or private-label supply available?", "Yes. We manufacture portable power stations wholesale and OEM/private label for distributors.", "支持批发或贴牌吗？", "支持。我们批发制造便携式储能，支持经销商 OEM/贴牌。"], ["How do I get wholesale pricing?", "Send estimated quantity and target market via the contact page.", "如何获取批发价？", "请通过联系页提供预计数量与目标市场。"]],
+  },
+  "portable-45kwh": {
+    specs: [["Rated energy", "额定电量", "4.5 kWh"], ["Form factor", "形态", "Trolley portable power station on wheels"], ["PV charging input", "光伏充电输入", "11–55 V DC, 10 A max."], ["Weight", "重量", "40 kg"]],
+    faq: [["What is the 4.5 kWh trolley power station for?", "Powering a whole camp, market stall or work crew for hours, moved like a suitcase on wheels.", "4.5 kWh 拉杆储能用来做什么？", "像拉杆箱一样拖着走，一台为营地、摊位或施工班组供电数小时。"], ["How is it recharged?", "By solar panel (11–55 V DC input) or grid charging.", "怎么充电？", "可太阳能板充电（11–55 V 直流输入），也可市电充电。"], ["Is wholesale or OEM supply available?", "Yes, for distributors and private-label brands.", "支持批发或 OEM 吗？", "支持，面向经销商与贴牌品牌。"], ["How do I get a quotation?", "Send estimated quantity and target market via the contact page; our engineers confirm the configuration with you.", "如何询价？", "请通过联系页提供预计数量与目标市场，工程师会与您确认配置。"]],
+  },
+  "ess-522-liquid-cooled": {
+    specs: [["Rated voltage", "额定电压", "832 V DC"], ["Rated capacity", "额定容量", "628 Ah"], ["Rated energy", "额定电量", "522.496 kWh"], ["AC output power", "交流输出功率", "250 kW"], ["Cooling", "冷却方式", "Liquid cooling"], ["Grid/island switching", "并离网切换", "Supported"]],
+    faq: [["What is a 522 kWh liquid-cooled BESS cabinet for?", "Large commercial and industrial peak shaving, demand management and backup at 250 kW per cabinet.", "522 kWh 液冷储能柜用在什么场景？", "大型工商业削峰填谷、需量管理与备电，单柜 250 kW。"], ["What are the key ratings?", "832 V DC, 628 Ah, 522.496 kWh and 250 kW AC output, liquid-cooled with two-level BMS and fire protection.", "主要参数是什么？", "832 V DC、628 Ah、522.496 kWh、交流输出 250 kW，液冷、二级 BMS 与消防防护。"], ["Can it switch between grid-connected and islanded operation?", "Yes, grid-connected / islanded switching is supported.", "支持并离网切换吗？", "支持并网与离网切换。"], ["What is needed for project sizing?", "Load profile, peak demand, tariff, space and grid connection details for engineering sizing and a quote.", "项目选型需要什么？", "负荷曲线、峰值需量、电价、场地与并网条件，用于工程选型与报价。"]],
+  },
+};
+const LLMS_TXT = "# Universal Aerial Power (万航益电)\n\n> Anhui Universal Aerial Power Co., Ltd. is a lithium battery pack manufacturer in Bengbu, Anhui, China. Custom lithium battery packs (LFP) and energy storage systems for vehicles, agricultural machinery, commercial & industrial storage, home storage and portable power. IATF 16949 certified PACK line, 400 packs/day. OEM/ODM and wholesale supply; turnkey lithium battery pack factory delivery for overseas partners.\n\n## Key pages\n- [Home](https://universalah.com/): lithium battery pack manufacturer overview\n- [Products](https://universalah.com/products): custom lithium battery pack catalogue\n- [Solutions](https://universalah.com/solutions): solar PV energy storage solution design\n- [Manufacturing](https://universalah.com/manufacturing): OEM lithium battery pack manufacturing capability\n- [Technology Empowerment](https://universalah.com/empowerment): turnkey lithium battery pack factory and local brand building\n- [Cases](https://universalah.com/cases): deployed energy storage projects\n- [Contact](https://universalah.com/contact): request a quote\n\n## Products\n- [Passenger & Commercial Vehicle LFP PACK — 76.8–332.8 V, 8–34.6 kWh](https://universalah.com/product/vehicle-lfp-pack)\n- [Parking & Starting Battery (truck parking AC) — 25.6–38.4 V, 3.6–7.168 kWh](https://universalah.com/product/parking-start-battery)\n- [Laser Mower Battery — 320 V, 9.81 kWh](https://universalah.com/product/laser-mower-battery)\n- [Autonomous Electric Tractor Battery — 537.6 V, 123–369 kWh](https://universalah.com/product/autonomous-tractor-battery)\n- [261 kWh Liquid-Cooled C&I Storage System — 125 kW AC](https://universalah.com/product/ess-261-liquid-cooled)\n- [206 / 209 kWh PV-Storage-Charging Unit — 665.6 V, 314 Ah](https://universalah.com/product/pv-storage-charging-unit)\n- [76.8 / 153.6 kWh Diesel-Storage System — 768 V, 200 Ah](https://universalah.com/product/diesel-storage-system)\n- [Residential Storage 5 / 10 / 16 kWh — 51.2 V home battery](https://universalah.com/product/residential-storage)\n- [WH-5 kWh · 3 kW All-in-One Home Storage — 51.2 V, 5.12 kWh](https://universalah.com/product/home-5kwh-all-in-one)\n- [6 kW Construction-Site Mobile Storage — 51.2 V, 206 Ah, 11.776 kWh](https://universalah.com/product/mobile-construction-storage)\n- [Base-Station Backup Power — 51.2 V, 100 Ah, 5.12 kWh](https://universalah.com/product/base-station-backup)\n- [1 kWh Portable Power Station — 550 W AC](https://universalah.com/product/portable-1kwh)\n- [2 kWh Portable Power Station — 1000 W AC](https://universalah.com/product/portable-2kwh)\n- [4.5 kWh Trolley Portable Power Station](https://universalah.com/product/portable-45kwh)\n- [522 kWh Liquid-Cooled C&I Storage System — 832 V, 628 Ah, 250 kW](https://universalah.com/product/ess-522-liquid-cooled)\n\n## Contact\n- Email: lichunsong@universalah.com\n- Phone: +86 552-7158818\n- Address: Building 3, Yuhui New Material Industrial Park, Xinghua Road, Changqing Township, Yuhui District, Bengbu, Anhui, China\n- Languages: 25 site languages; English and Simplified Chinese are the authored versions (add ?lang=<code>, e.g. ?lang=zh-Hans)\n";
 const escHtml = (v: string) =>
   v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const canonicalFor = (path: string, lang: string) =>
   `${SITE_ORIGIN}${path}${lang === "en" ? "" : `?lang=${lang}`}`;
 
 /** Resolve a request path to its SEO meta; null = unknown route (404). */
-function seoForPath(pathname: string): { meta: SeoMeta; jsonLd: Record<string, unknown>[] } | null {
+function seoForPath(pathname: string, zh = false): { meta: SeoMeta; jsonLd: Record<string, unknown>[] } | null {
   const page = PAGE_SEO[pathname];
   if (page) {
     const crumbs = pathname === "/"
@@ -705,6 +776,7 @@ function seoForPath(pathname: string): { meta: SeoMeta; jsonLd: Record<string, u
     const product = PRODUCT_SEO[productMatch[1] ?? ""];
     if (!product) return null;
     const [name, nameZh, tagline, taglineZh, headline] = product;
+    const geo = PRODUCT_GEO[productMatch[1] ?? ""];
     const seoMeta = PRODUCT_SEO_META[productMatch[1] ?? ""];
     return {
       meta: {
@@ -723,14 +795,16 @@ function seoForPath(pathname: string): { meta: SeoMeta; jsonLd: Record<string, u
             { "@type": "ListItem", position: 3, name, item: `${SITE_ORIGIN}${pathname}` },
           ],
         },
-        {
-          "@context": "https://schema.org", "@type": "Product",
-          name, description: `${tagline} ${headline}`,
-          brand: { "@type": "Brand", name: "Universal Aerial Power" },
-          manufacturer: { "@type": "Organization", name: "Anhui Universal Aerial Power Co., Ltd." },
-          url: `${SITE_ORIGIN}${pathname}`,
-          image: `${SITE_ORIGIN}/og-image.jpg`,
-        },
+        ...(geo
+          ? [{
+              "@context": "https://schema.org", "@type": "FAQPage",
+              mainEntity: geo.faq.map(([qEn, aEn, qZh, aZh]) => ({
+                "@type": "Question",
+                name: zh ? qZh : qEn,
+                acceptedAnswer: { "@type": "Answer", text: zh ? aZh : aEn },
+              })),
+            }]
+          : []),
       ],
     };
   }
@@ -789,7 +863,7 @@ function indexResponse(pathname = "/", langParam = "en"): Response {
   const lang = SEO_LANGS.includes(langParam) ? langParam : "en";
   const zh = lang === "zh-Hans" || lang === "zh-Hant";
   const isAdmin = pathname === "/admin";
-  const seo = isAdmin ? null : seoForPath(pathname);
+  const seo = isAdmin ? null : seoForPath(pathname, zh);
   const status = isAdmin || seo ? 200 : 404; // unknown path: real 404, no soft-404
   const meta: SeoMeta = seo?.meta ?? PAGE_SEO["/"]!;
   const title = zh ? meta.titleZh : meta.title;
@@ -837,6 +911,18 @@ function indexResponse(pathname = "/", langParam = "en"): Response {
     html = html
       .replace(/<h1>[^<]*<\/h1>/, `<h1>${escHtml(h1)}</h1>`)
       .replace(/(<\/h1>\s*)<p>[^<]*<\/p>/, `$1<p>${escHtml(description)}</p>`);
+    const geoMatch = pathname.match(/^\/product\/([a-z0-9-]+)$/);
+    const geo = geoMatch ? PRODUCT_GEO[geoMatch[1] ?? ""] : undefined;
+    if (geo) {
+      const specItems = geo.specs.map(([labelEn, labelZh, value]) =>
+        `<li>${escHtml(zh ? labelZh : labelEn)}: ${escHtml(value)}</li>`).join("");
+      const faqItems = geo.faq.map(([qEn, aEn, qZh, aZh]) =>
+        `<dt>${escHtml(zh ? qZh : qEn)}</dt><dd>${escHtml(zh ? aZh : aEn)}</dd>`).join("");
+      const geoHtml =
+        `<section><h2>${zh ? "规格摘要" : "Specification summary"}</h2><ul>${specItems}</ul>` +
+        `<h2>${zh ? "常见问题" : "Frequently asked questions"}</h2><dl>${faqItems}</dl></section>`;
+      html = html.replace("</noscript>", `${geoHtml}</noscript>`);
+    }
   }
   return new Response(html, {
     status,
@@ -963,6 +1049,15 @@ const server = Bun.serve({
           },
         },
       );
+    }
+    if ((req.method === "GET" || req.method === "HEAD") && pathname === "/llms.txt") {
+      return new Response(req.method === "HEAD" ? null : LLMS_TXT, {
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "public, max-age=3600",
+          "x-content-type-options": "nosniff",
+        },
+      });
     }
     if ((req.method === "GET" || req.method === "HEAD") && pathname === "/sitemap.xml") {
       return new Response(req.method === "HEAD" ? null : sitemapXml(), {
