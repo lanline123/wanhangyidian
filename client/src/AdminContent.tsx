@@ -435,6 +435,7 @@ export function AdminContent({ lang, module, onModuleChange }: {
           {settingField("email", A("Contact email", "联系邮箱"), "lichunsong@universalah.com")}
           {settingField("phone", A("Contact phone", "联系电话"), "+86 552-7158818")}
           {settingField("slogan", A("Footer slogan", "页脚标语"), "Driving the energy revolution, Create a Better Life.")}
+          {settingField("geoTargeting", A("Geo targeting (on/off — home featured order by visitor country)", "定向推（on/off——按访客国家排首页主推）"), "on")}
           {settingField("contact1Name", A("Business contact 1 · name", "业务联系人1 · 姓名"), "李经理")}
           {settingField("contact1Wechat", A("Business contact 1 · WeChat", "业务联系人1 · 微信"), "song_414")}
           {settingField("contact1Mobile", A("Business contact 1 · mobile", "业务联系人1 · 手机"), "+86 18168798052")}

@@ -248,3 +248,60 @@ export const PRODUCT_GEO: Record<string, ProductGeo> = {
     ],
   },
 };
+
+/* ---------- targeted push (lightweight): market segment by IP country ----------
+   Reuses the existing country-code lookup (api.country.is, code only,
+   IP never stored). Only the ORDER of the four home featured products
+   and one inquiry-guidance line change; every product stays on the
+   page, URLs never redirect, and crawlers see the complete default
+   page. Admin can turn it off with site setting geoTargeting=off.
+   ?geo=<CC> previews a segment (e.g. ?geo=DE) without changing language. */
+export type GeoSegment = "residential" | "commercial" | "factory" | "default";
+
+const GEO_RESIDENTIAL = new Set([
+  "DE", "AT", "CH", "NL", "BE", "LU", "PL", "CZ", "SK", "HU", "ES", "PT",
+  "IT", "FR", "GB", "IE", "AU", "NZ", "JP", "KR", "US", "CA", "SE", "NO",
+  "DK", "FI",
+]);
+const GEO_COMMERCIAL = new Set([
+  "SA", "AE", "QA", "KW", "OM", "BH", "EG", "MA", "DZ", "TN", "ZA", "IN",
+  "PK", "TR", "BR", "AR", "CL", "CO", "PE", "TH", "MY", "PH", "SG",
+]);
+/* The nine priority markets named on the empowerment page. */
+const GEO_FACTORY = new Set(["TZ", "ZM", "GH", "NG", "KE", "BD", "ID", "VN", "MX"]);
+
+export function geoSegment(country: string | null | undefined): GeoSegment {
+  const cc = (country ?? "").trim().toUpperCase();
+  if (GEO_FACTORY.has(cc)) return "factory";
+  if (GEO_RESIDENTIAL.has(cc)) return "residential";
+  if (GEO_COMMERCIAL.has(cc)) return "commercial";
+  return "default";
+}
+
+export const GEO_FEATURED_ORDER: Record<GeoSegment, string[]> = {
+  default: ["vehicle-lfp-pack", "autonomous-tractor-battery", "residential-storage", "ess-261-liquid-cooled"],
+  residential: ["residential-storage", "ess-261-liquid-cooled", "vehicle-lfp-pack", "autonomous-tractor-battery"],
+  commercial: ["ess-261-liquid-cooled", "residential-storage", "vehicle-lfp-pack", "autonomous-tractor-battery"],
+  factory: ["residential-storage", "ess-261-liquid-cooled", "vehicle-lfp-pack", "autonomous-tractor-battery"],
+};
+
+export const GEO_GUIDANCE: Record<Exclude<GeoSegment, "default">, { title: BiText; text: BiText }> = {
+  residential: {
+    title: L("Home energy storage for your market", "面向您所在市场的家庭储能"),
+    text: L(
+      "Distributors and installers: 5–16 kWh wall-mount and all-in-one home storage, wholesale from our factory. Tell us your market and quantity for pricing.",
+      "经销商与安装商：5–16 kWh 壁挂与一体式家庭储能，工厂批发直供。告诉我们您的市场与数量获取报价。"),
+  },
+  commercial: {
+    title: L("C&I storage for peak shaving and backup", "工商业储能：削峰填谷与备电"),
+    text: L(
+      "261 / 522 kWh liquid-cooled cabinets for factories, charging stations and microgrids. Send your load profile and our engineers will size the system.",
+      "261 / 522 kWh 液冷储能柜，面向工厂、充电站与微电网。发送负荷情况，工程师为您做容量设计。"),
+  },
+  factory: {
+    title: L("Build lithium batteries locally, with our support", "在本地建锂电池工厂，我们全程支持"),
+    text: L(
+      "Your market is one of our priority markets for local PACK manufacturing. Start with home storage supply, or talk to us about a turnkey battery pack factory and your own local brand.",
+      "您所在市场是我们本地化 PACK 制造的重点市场。可先从家庭储能供货开始，或与我们谈整厂交付、打造本土品牌。"),
+  },
+};

@@ -13,7 +13,7 @@ CONTACT_EMAIL, CONTACT_PHONE, PRODUCTS, PRODUCT_SEO_META, SCENARIO_SEO_META, SLO
 type Area, type BiText, type CaseStudy, type CatKey, type PageCopy, type Product, type SpecTable,
 } from "./content";
 import { applySeo, articleLd, breadcrumbLd, faqLd, itemListLd, webPageLd } from "./seo";
-import { PRODUCT_GEO } from "./geo";
+import { PRODUCT_GEO, GEO_FEATURED_ORDER, GEO_GUIDANCE, geoSegment } from "./geo";
 import { cmsCollection, cmsCustom, cmsHidden, cmsImg, cmsPlain, cmsSetting, cmsText, cnPhoneHref, formatCnPhone, homeModuleLayout, parseCmsDoc, setCmsDoc, type CmsCustomModule } from "./cms";
 import { AdminContent, ADMIN_CONTENT_MODULES, type AdminModuleKey } from "./AdminContent";
 import solutionCompositionImg from "./assets/solutions/solution-composition.webp";
@@ -254,23 +254,42 @@ function useLanguage() {
     return "en";
   });
   const manualRef = useRef(false);
+  /* IP country code for targeted-push ordering (geo.ts). ?geo=<CC>
+     previews a market segment; it never changes language or URL. */
+  const [country, setCountry] = useState<string | null>(() => {
+    try {
+      const preview = new URLSearchParams(window.location.search).get("geo");
+      if (preview && /^[A-Za-z]{2}$/.test(preview)) return preview.toUpperCase();
+    } catch { /* ignore */ }
+    return null;
+  });
   useEffect(() => {
+    let manual = false;
     try {
-      if (isLangCode(new URLSearchParams(window.location.search).get("lang"))) { manualRef.current = true; return; }
+      if (isLangCode(new URLSearchParams(window.location.search).get("lang"))) manual = true;
     } catch { /* ignore */ }
     try {
-      if (isLangCode(localStorage.getItem(LANG_STORAGE_KEY)) || isLangCode(localStorage.getItem(LEGACY_LANG_STORAGE_KEY))) { manualRef.current = true; return; }
+      if (isLangCode(localStorage.getItem(LANG_STORAGE_KEY)) || isLangCode(localStorage.getItem(LEGACY_LANG_STORAGE_KEY))) manual = true;
     } catch { /* ignore */ }
-    // Provisional: browser language, until the IP-country result lands.
-    for (const tag of navigator.languages ?? [navigator.language]) {
-      const hit = langFromBrowserTag(tag);
-      if (hit) { if (!manualRef.current) setLangState(hit); break; }
+    manualRef.current = manual;
+    if (!manual) {
+      // Provisional: browser language, until the IP-country result lands.
+      for (const tag of navigator.languages ?? [navigator.language]) {
+        const hit = langFromBrowserTag(tag);
+        if (hit) { if (!manualRef.current) setLangState(hit); break; }
+      }
     }
+    // Country lookup always runs (targeted push needs it even when the
+    // language was chosen manually); it only sets the language when the
+    // visitor has not chosen one — manual language always wins.
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2500);
     fetch("https://api.country.is/", { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { country?: string } | null) => {
+        if (data?.country) {
+          setCountry((prev) => prev ?? data.country!.toUpperCase());
+        }
         const hit = langFromCountry(data?.country);
         if (hit && !manualRef.current) setLangState(hit);
       })
@@ -288,7 +307,7 @@ function useLanguage() {
     document.documentElement.lang = lang;
     document.documentElement.dir = langMeta(lang).dir;
   }, [lang]);
-  return { lang, setLang, t: STRINGS[lang] };
+  return { lang, setLang, t: STRINGS[lang], country };
 }
 
 /* ---------- small building blocks ---------- */
@@ -722,8 +741,11 @@ function HomeHero({ t, lang, go, openScenario }: { t: Strings; lang: LangCode; g
   );
 }
 
-function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings; lang: LangCode; copy: PageCopy; go: (p: Page) => void; openProduct: (id: string) => void; openScenario: (key: ScenarioKey) => void }) {
-  const featuredIds = ["vehicle-lfp-pack", "autonomous-tractor-battery", "residential-storage", "ess-261-liquid-cooled"];
+function HomePage({ t, lang, copy, go, openProduct, openScenario, country }: { t: Strings; lang: LangCode; copy: PageCopy; go: (p: Page) => void; openProduct: (id: string) => void; openScenario: (key: ScenarioKey) => void; country: string | null }) {
+  /* Targeted push: order + guidance only, admin can disable
+     (site setting geoTargeting=off); default order is complete. */
+  const segment = cmsSetting("geoTargeting", "on") === "off" ? "default" : geoSegment(country);
+  const featuredIds = GEO_FEATURED_ORDER[segment];
   const featured = featuredIds.map((id) => productsList().find((p) => p.id === id)).filter((p): p is Product => Boolean(p));
   const homeCases = [CASES[1], CASES[3]].filter((c): c is CaseStudy => c !== undefined && !cmsHidden("cases").has(c.title.en));
   /* home product cards use scene imagery (generated from the original
@@ -782,9 +804,22 @@ function HomePage({ t, lang, copy, go, openProduct, openScenario }: { t: Strings
       </section>
     ),
     products: (
-      <section className="bg-white py-16 sm:py-20">
+      <section className="bg-white py-16 sm:py-20" data-geo-segment={segment}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-5"><div className="min-w-64 flex-1"><SectionHead title={tr(lang, "Main Products", "主要产品")} /></div>{sectionLink(copy.viewAllProducts, "products")}</div>
+          {segment !== "default" && (
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border)] bg-[#f4f7fb] px-5 py-4">
+              <div className="min-w-64 flex-1">
+                <p className="font-display text-base font-bold text-[var(--ink)]">{bi(GEO_GUIDANCE[segment].title, lang)}</p>
+                <p className="mt-1 text-sm leading-6 text-[var(--dim)]">{bi(GEO_GUIDANCE[segment].text, lang)}</p>
+                <p className="mt-1 text-sm text-[var(--dim)]">{tr(lang, "Business contacts", "业务联系人")}：{cmsSetting("contact1Name", "李经理")} · {cmsSetting("contact2Name", "孙经理")}</p>
+              </div>
+              <a href={pageHref("contact")} onClick={(e) => spaNav(e, () => go("contact"))}
+                className="shrink-0 rounded-md bg-[var(--accent)] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1b4b96]">
+                {t.requestQuote}
+              </a>
+            </div>
+          )}
           <div className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2">
             {featured.map((product, i) => {
               const scene = featuredScenes[product.id];
@@ -3199,7 +3234,7 @@ function Admin({ back, lang, setLang, t }: {
 
 /* ---------- root: multi-page shell ---------- */
 export function App() {
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, country } = useLanguage();
   // Admin-customized content overrides; empty doc = built-in site unchanged.
   const siteContent = useQuery({
     queryKey: ["site-content"], queryFn: () => api.getSiteContent({}),
@@ -3414,7 +3449,7 @@ export function App() {
       ) : view.kind === "contact" ? (
         <ContactPage t={t} lang={lang} copy={copy} prefill={prefill} clearPrefill={() => setPrefill("")} />
       ) : (
-        <HomePage t={t} lang={lang} copy={copy} go={go} openProduct={openProduct} openScenario={openScenario} />
+        <HomePage t={t} lang={lang} copy={copy} go={go} openProduct={openProduct} openScenario={openScenario} country={country} />
       )}
       <Footer t={t} lang={lang} go={go} goAdmin={() => setView({ kind: "admin" })} openScenario={openScenario} />
       {(view.kind === "home" || view.kind === "products" || view.kind === "product" || view.kind === "scenario") && showStickyCta && (
